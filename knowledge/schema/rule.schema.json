@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DooDuang Knowledge Rule",
+  "type": "object",
+  "required": ["rule_id", "tradition", "category", "conditions", "themes", "interpretation", "source_ids"],
+  "properties": {
+    "rule_id": {"type": "string"},
+    "tradition": {"enum": ["thai", "chinese", "western"]},
+    "category": {"type": "string"},
+    "conditions": {"type": "object"},
+    "themes": {"type": "array", "items": {"type": "string"}},
+    "interpretation": {"type": "string"},
+    "source_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+  },
+  "additionalProperties": false
+}

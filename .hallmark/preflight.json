@@ -1,0 +1,9 @@
+{
+  "date": "2026-08-31",
+  "framework": "FastAPI, Jinja, vanilla HTML/CSS/JavaScript",
+  "font_stack": "Gilda Display, Manrope, Noto Serif Thai, Noto Sans Thai, IBM Plex Mono",
+  "palette": "Existing OKLCH atmospheric night/paper tokens in static/css/tokens.css",
+  "motion": "Project-authored Three.js instrument with reduced-motion fallback; no motion library",
+  "spacing": "Named 4-point scale in static/css/tokens.css",
+  "preserve": ["API contracts", "calculation engines", "guardrails", "local storage keys", "brand assets"]
+}

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090b13" />
+    <meta
+      name="description"
+      content="DooDuang combines deterministic Thai calendar, BaZi, and Western astronomical calculations in one grounded astrology conversation."
+    />
+    <title>DooDuang | Thai, BaZi, and Western astrology</title>
+    <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600&display=swap&subset=latin,thai"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script type="module" src="/static/js/celestial.js"></script>
+    <script src="/static/js/chat.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#message-input">Skip to the question box</a>
+
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="DooDuang home">
+          <img src="/static/brand/logo-mark.svg" alt="" width="42" height="42" />
+          <span class="brand-copy">
+            <strong>DooDuang</strong>
+            <small>Thai · BaZi · Western</small>
+          </span>
+        </a>
+
+        <nav class="header-actions" aria-label="Main navigation">
+          <a class="nav-link method-nav" href="#method">Method</a>
+          <button id="sources-button" class="nav-link sources-nav-button" type="button" data-open-sources aria-label="Sources">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h5l1.5 2H19v10H5z" /><path d="M5 6.5v-1h5l1.5 2" /></svg>
+            <span>Sources</span>
+          </button>
+          <button id="profile-button" class="profile-button" type="button">
+            <span id="profile-dot" class="profile-dot" aria-hidden="true"></span>
+            <span id="profile-button-label">Birth details</span>
+          </button>
+          <button id="new-chat-button" class="new-chat-button" type="button" aria-label="Start a new conversation" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7.5h14M5 12h9M5 16.5h6" />
+              <path d="M18 14v6m-3-3h6" />
+            </svg>
+            <span>New</span>
+          </button>
+        </nav>
+      </header>
+
+      <main id="conversation" class="conversation" tabindex="-1">
+        <section id="empty-state" class="hero" aria-labelledby="welcome-title">
+          <div class="hero-visual" data-three-state="loading">
+            <canvas id="celestial-canvas" aria-hidden="true"></canvas>
+            <div class="visual-fallback"></div>
+            <div class="hero-vignette"></div>
+            <div class="hero-grain"></div>
+          </div>
+
+          <button
+            id="celestial-control"
+            class="celestial-control"
+            type="button"
+            aria-label="Rotate the celestial model. Drag, click, or use the arrow keys."
+          >
+            <span>Drag or use arrow keys</span>
+            <small>Rotate the model</small>
+          </button>
+
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <p class="hero-kicker">
+                <span></span>
+                Calculated charts · Source-linked readings
+              </p>
+              <h1 id="welcome-title">Read one question<br />through <span>three traditions.</span></h1>
+              <p class="hero-lead">
+                Ask about a relationship, career choice, money habit, or life change. DooDuang calculates
+                Thai calendar facts, Four Pillars, and Western sky positions before the model writes.
+              </p>
+              <div class="hero-actions">
+                <button id="focus-composer-button" class="primary-cta" type="button">
+                  Ask your question
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                </button>
+                <button id="add-profile-button" class="secondary-cta" type="button">Add birth details</button>
+              </div>
+              <p class="hero-privacy">
+                No account required. Your birth profile stays in this browser. An unknown birth time stays unknown.
+              </p>
+            </div>
+
+            <aside class="instrument-card" aria-label="DooDuang calculation protocol">
+              <div class="instrument-head">
+                <span class="live-dot"></span>
+                <span>How your reading is built</span>
+                <span>3 steps</span>
+              </div>
+              <ol>
+                <li><span>01</span><strong>Calculate</strong><small>Three engines produce chart facts</small></li>
+                <li><span>02</span><strong>Compare</strong><small>Shared themes and differences remain separate</small></li>
+                <li><span>03</span><strong>Interpret</strong><small>The model receives the computed evidence</small></li>
+              </ol>
+              <button type="button" class="instrument-link" data-open-sources>
+                Inspect the source register
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+              </button>
+            </aside>
+          </div>
+
+          <div class="hero-footer">
+            <span>pythaidate · lunar_python · Skyfield + DE421</span>
+            <a href="#landing-details">See the calculation method <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+
+        <section class="conversation-panel" aria-label="DooDuang conversation">
+          <section id="messages-list" class="messages-list" role="log" aria-live="polite" aria-label="Conversation"></section>
+
+          <div id="loading-indicator" class="loading-indicator hidden" role="status">
+            <div class="calculation-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span id="loading-label">Routing the question...</span>
+          </div>
+
+          <section class="composer-zone" aria-label="Ask DooDuang">
+            <button id="profile-status" class="profile-context" type="button"></button>
+            <form id="chat-form" class="chat-form">
+              <label class="sr-only" for="message-input">Your question</label>
+              <textarea
+                id="message-input"
+                rows="1"
+                maxlength="4000"
+                aria-describedby="composer-disclaimer"
+                placeholder="Ask about a relationship, work, money, or a life change."
+              ></textarea>
+              <div class="composer-actions">
+                <span class="enter-hint" aria-hidden="true">Enter to send</span>
+                <button id="send-button" class="send-button" type="submit" aria-label="Send question">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 6l6 6-6 6" /></svg>
+                </button>
+                <button id="stop-button" class="stop-button hidden" type="button">Stop</button>
+              </div>
+            </form>
+
+            <div class="starter-prompts" aria-label="Question starters">
+              <button type="button" data-prompt="What pattern is shaping my relationships right now?">Relationships</button>
+              <button type="button" data-prompt="Where should I focus in my career right now?">Career</button>
+              <button type="button" data-prompt="What does my chart suggest about my money habits?">Money habits</button>
+              <button type="button" data-prompt="Read my birth chart using only computed facts." data-requires-profile="true">Birth chart</button>
+            </div>
+            <p id="composer-disclaimer" class="disclaimer">
+              Reflective and cultural interpretation only. Do not use it for medical, legal, or investment decisions.
+            </p>
+          </section>
+        </section>
+
+        <section id="landing-details" class="landing-details" aria-label="Product method">
+          <div class="tradition-intro">
+            <h2>The evidence stays<br />separate by tradition.</h2>
+            <p>
+              Thai calendar, BaZi, and Western positions are computed independently. The trace marks
+              agreement, disagreement, and any facts that could not be calculated from your details.
+            </p>
+          </div>
+
+          <div class="tradition-grid">
+            <article>
+              <div class="tradition-symbol thai-symbol" aria-hidden="true">
+                <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="23" /><path d="M16 36h40M36 13v46M24 21c7 8 17 8 24 0M24 51c7-8 17-8 24 0" /></svg>
+              </div>
+              <h3>Thai</h3>
+              <p>Lunisolar date, Chulasakarat, lunar phase, and calendar facts from pythaidate.</p>
+              <small>Computed by pythaidate</small>
+            </article>
+            <article>
+              <div class="tradition-symbol bazi-symbol" aria-hidden="true">
+                <svg viewBox="0 0 72 72"><path d="M18 14h36v44H18zM18 28h36M18 44h36M36 14v44" /><circle cx="27" cy="21" r="2" /><circle cx="45" cy="36" r="2" /><circle cx="27" cy="51" r="2" /></svg>
+              </div>
+              <h3>BaZi</h3>
+              <p>Year, Month, Day, and Hour Pillars when birth time is known, plus a Five Elements summary.</p>
+              <small>Computed by lunar_python</small>
+            </article>
+            <article>
+              <div class="tradition-symbol western-symbol" aria-hidden="true">
+                <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="6" /><ellipse cx="36" cy="36" rx="28" ry="14" /><ellipse cx="36" cy="36" rx="14" ry="28" transform="rotate(35 36 36)" /><circle cx="59" cy="30" r="3" /></svg>
+              </div>
+              <h3>Western</h3>
+              <p>Geocentric tropical Sun and Moon positions calculated with Skyfield and JPL DE421.</p>
+              <small>Computed by Skyfield + DE421</small>
+            </article>
+          </div>
+
+          <section id="method" class="method-section">
+            <div class="method-visual" aria-hidden="true">
+              <div class="method-axis"><span></span><span></span><span></span></div>
+              <p>Scope router</p>
+              <p>Chart engines</p>
+              <p>Language model</p>
+            </div>
+            <div class="method-copy">
+              <h2>The model receives<br />computed facts.</h2>
+              <p>
+                A rule-based router checks the question before any model call. Supported questions move through
+                three chart engines and a source-linked knowledge layer. The model then writes from that evidence.
+              </p>
+              <dl class="method-rules">
+                <div><dt>Other topics</dt><dd>The router offers four relevant prompts without calling the model.</dd></div>
+                <div><dt>High-stakes decisions</dt><dd>Medical, legal, investment, gambling, and mortality answers stay outside the reading.</dd></div>
+                <div><dt>Missing birth time</dt><dd>Time-dependent facts are omitted from the evidence.</dd></div>
+              </dl>
+              <button class="text-link" type="button" data-open-sources>See engines, sources, and licenses →</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="notice" class="notice hidden" role="status"></div>
+
+    <dialog id="profile-dialog" class="sheet-dialog" aria-labelledby="profile-title">
+      <form id="profile-form" class="dialog-panel">
+        <header class="dialog-header">
+          <div>
+            <h2 id="profile-title">Your birth details</h2>
+          </div>
+          <button class="dialog-close" type="button" data-close-dialog="profile-dialog" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <p class="dialog-intro">
+          Add only what you know. An unknown time stays unknown, and any calculation that depends on it is omitted.
+        </p>
+
+        <div class="form-grid">
+          <label class="field full">
+            <span>Name <small>optional, local only</small></span>
+            <input id="nickname-input" name="nickname" type="text" maxlength="60" autocomplete="nickname" placeholder="How should we address you?" />
+          </label>
+          <label class="field">
+            <span>Birth date <strong aria-label="required">*</strong></span>
+            <input id="birth-date-input" name="birth_date" type="date" required />
+          </label>
+          <label class="field">
+            <span>Approximate time</span>
+            <input id="birth-time-input" name="birth_time" type="time" />
+          </label>
+          <label class="check-field full">
+            <input id="unknown-time-input" name="unknown_time" type="checkbox" />
+            <span>I don't know my birth time <small>Time-dependent facts will be left out.</small></span>
+          </label>
+          <label class="field">
+            <span>Birthplace <small>optional</small></span>
+            <input id="place-input" name="place" type="text" maxlength="160" placeholder="City, country" autocomplete="address-level2" />
+          </label>
+          <label class="field">
+            <span>Timezone <strong aria-label="required">*</strong></span>
+            <input id="timezone-input" name="timezone" type="text" list="timezone-options" value="Asia/Bangkok" required />
+            <small>Use an IANA timezone such as Asia/Bangkok.</small>
+          </label>
+        </div>
+
+        <datalist id="timezone-options">
+          <option value="Asia/Bangkok"></option>
+          <option value="Asia/Singapore"></option>
+          <option value="Asia/Tokyo"></option>
+          <option value="Asia/Shanghai"></option>
+          <option value="Europe/London"></option>
+          <option value="America/New_York"></option>
+          <option value="America/Los_Angeles"></option>
+        </datalist>
+
+        <p id="profile-form-error" class="form-error hidden" role="alert"></p>
+        <div class="privacy-strip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2" /><rect x="5" y="10" width="14" height="10" rx="3" /></svg>
+          <p><strong>Stored in this browser.</strong><span>Your name and birthplace are not sent to the language model.</span></p>
+        </div>
+        <footer class="dialog-actions">
+          <button id="clear-profile-button" class="danger-link hidden" type="button">Clear details</button>
+          <span></span>
+          <button class="secondary-button" type="button" data-close-dialog="profile-dialog">Not now</button>
+          <button id="save-profile-button" class="save-button" type="submit">Calculate my chart</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="sources-dialog" class="sheet-dialog sources-dialog" aria-labelledby="sources-title">
+      <section class="dialog-panel">
+        <header class="dialog-header">
+          <div>
+            <h2 id="sources-title">What powers the reading</h2>
+          </div>
+          <button class="dialog-close" type="button" data-close-dialog="sources-dialog" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <p class="dialog-intro">
+          Calculation engines, interpretation references, and cross-check material are labeled separately.
+          A source listed here is never proof that astrology is scientific.
+        </p>
+        <div id="sources-list" class="sources-list"><p>Opening the register...</p></div>
+        <p class="sources-footnote">
+          Every calculated response also includes “Reading evidence” with the exact facts used for that turn.
+        </p>
+      </section>
+    </dialog>
+
+    <noscript>
+      <div class="noscript-note">DooDuang needs JavaScript for chart interaction and streaming chat.</div>
+    </noscript>
+  </body>
+</html>

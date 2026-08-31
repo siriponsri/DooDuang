@@ -24,9 +24,10 @@ This is the shared visual and interaction contract for the single-page DooDuang 
 - Use the existing 4-point spacing tokens and named widths in `static/css/tokens.css`.
 - Keep content measures between 65 and 75ch for reading surfaces.
 - Keep the primary action visible and keyboard reachable. Preserve loading, stop, error, disabled, reduced-motion, and recovery states.
+- The composer accepts Enter to send and Shift+Enter for a new line. High-confidence birth details typed in chat update the browser profile; incomplete dates always get a concrete recovery message.
 - Do not use decorative scroll reveals, gradient text, glass surfaces, uniform feature-card grids, or pill-shaped prompt controls.
 - Mobile targets are 320, 375, 414, and 768px with no horizontal overflow or overlapping text.
 
 ## Boundaries
 
-Do not change API schemas, calculation engines, guardrails, local storage keys, Three.js controls, or the English-only product copy in this iteration. New font sources must be recorded in `SOURCES.md` and `THIRD_PARTY_NOTICES.md`.
+Preserve the existing calculation engines, local storage keys, Three.js controls, and English-only static product copy. The chat API remains backward-compatible; the streaming contract may add a `profile` event. Hard safety routes stay deterministic, while safe general questions may reach the interpreter for a natural answer or redirect. New font sources must be recorded in `SOURCES.md` and `THIRD_PARTY_NOTICES.md`.

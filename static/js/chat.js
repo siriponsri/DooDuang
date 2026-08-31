@@ -127,6 +127,28 @@ function humanValue(value) {
   return String(value);
 }
 
+function normalizeProfile(profile) {
+  if (!profile || !profile.birth_date) return null;
+  const normalized = { ...profile };
+  if (normalized.birth_time && normalized.birth_time.length > 5) {
+    normalized.birth_time = normalized.birth_time.slice(0, 5);
+  }
+  if (!normalized.birth_time_known || !normalized.birth_time) {
+    normalized.birth_time_known = false;
+    normalized.birth_time = null;
+  }
+  normalized.timezone = normalized.timezone || "Asia/Bangkok";
+  return normalized;
+}
+
+function storeProfile(profile) {
+  const normalized = normalizeProfile(profile);
+  if (!normalized) return;
+  state.profile = normalized;
+  localStorage.setItem(STORAGE.profile, JSON.stringify(normalized));
+  updateProfileUI();
+}
+
 function renderTrace(reading) {
   if (!reading || !(reading.traditions || []).length) return "";
   const traditions = reading.traditions.map((tradition) => {
@@ -219,6 +241,8 @@ function setBusy(busy) {
   elements.send.classList.toggle("hidden", busy);
   elements.stop.classList.toggle("hidden", !busy);
   elements.loading.classList.toggle("hidden", !busy);
+  elements.form.classList.toggle("is-busy", busy);
+  elements.input.setAttribute("aria-busy", String(busy));
   elements.messages.setAttribute("aria-busy", String(busy));
 }
 
@@ -308,9 +332,7 @@ async function saveProfile(event) {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(formatApiError(payload));
-    state.profile = profile;
-    localStorage.setItem(STORAGE.profile, JSON.stringify(profile));
-    updateProfileUI();
+    storeProfile(profile);
     closeDialog(elements.profileDialog);
     appendMessage("assistant", payload.summary, payload);
     if (state.pendingPrompt) {
@@ -404,15 +426,25 @@ async function sendMessage(rawMessage) {
         guardrail = event.guardrail;
         assistant.guidanceNode.innerHTML = renderGuidance(guardrail);
         applyScriptLanguage(assistant.guidanceNode, (guardrail?.suggestions || []).join(" "));
-        elements.loadingLabel.textContent = guardrail.allow_llm
+        elements.loadingLabel.textContent = guardrail.route === "profile_capture"
+          ? "Saving the birth details..."
+          : guardrail.route === "profile_clarification"
+            ? "Checking the birth details..."
+            : guardrail.allow_llm
           ? "Calculating Thai, BaZi, and Western layers..."
           : "Preparing a guided path back into scope...";
+      } else if (event.type === "profile") {
+        if (event.status === "complete" && event.profile) {
+          storeProfile(event.profile);
+        }
       } else if (event.type === "reading") {
         reading = event.reading;
         assistant.traceNode.innerHTML = renderTrace(reading);
         applyScriptLanguage(assistant.traceNode, JSON.stringify(reading || {}));
         if ((reading?.traditions || []).length) {
           elements.loadingLabel.textContent = "Chart facts ready. Writing the interpretation...";
+        } else {
+          elements.loadingLabel.textContent = "Writing a response...";
         }
       } else if (event.type === "delta") {
         answer += event.content || "";
@@ -454,7 +486,7 @@ async function sendMessage(rawMessage) {
     if (!answer && !reading) {
       assistant.article.remove();
     } else {
-      state.messages.push({ role: "assistant", content: answer || reading.summary, reading, guardrail });
+      state.messages.push({ role: "assistant", content: answer || reading?.summary || "No response was received.", reading, guardrail });
       persistMessages();
     }
     elements.input.focus();
@@ -530,6 +562,8 @@ elements.messages.addEventListener("click", (event) => {
   if (button) sendMessage(button.dataset.guidedPrompt);
 });
 
+state.profile = normalizeProfile(state.profile);
+if (state.profile) localStorage.setItem(STORAGE.profile, JSON.stringify(state.profile));
 updateProfileUI();
 if (Array.isArray(state.messages) && state.messages.length) {
   const stored = [...state.messages];

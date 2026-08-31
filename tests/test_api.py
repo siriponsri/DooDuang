@@ -98,6 +98,65 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.json()["code"], "provider_rate_limited")
         self.assertNotIn("traceback", response.text.lower())
 
+    def test_chat_captures_profile_from_message(self):
+        with patch("app.routers.chat.llm_client.complete", AsyncMock()) as complete:
+            response = client.post(
+                "/api/v1/chat",
+                json={"message": "เกิดวันที่ 23 ธันวาคม 2548 เวลา 08:37 ที่กรุงเทพ"},
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["guardrail"]["route"], "profile_capture")
+        self.assertEqual(body["profile"]["birth_date"], "2005-12-23")
+        self.assertEqual(body["profile"]["birth_time"], "08:37")
+        self.assertEqual(body["profile"]["place"], "กรุงเทพ")
+        self.assertEqual(len(body["reading"]["traditions"]), 3)
+        complete.assert_not_awaited()
+
+    def test_profile_event_is_emitted_for_streaming_capture(self):
+        response = client.post(
+            "/api/v1/chat/stream",
+            json={"message": "เกิดวันที่ 23 ธันวาคม 2548 เวลา 08:37"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"type":"profile"', response.text)
+        self.assertIn('"status":"complete"', response.text)
+        self.assertIn('"birth_date":"2005-12-23"', response.text)
+
+    def test_incomplete_profile_gets_specific_recovery(self):
+        with patch("app.routers.chat.llm_client.complete", AsyncMock()) as complete:
+            response = client.post("/api/v1/chat", json={"message": "เกิดปี 2548"})
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["guardrail"]["route"], "profile_clarification")
+        self.assertIn("วัน เดือน และปีเกิด", body["answer_markdown"])
+        complete.assert_not_awaited()
+
+    def test_safe_general_request_calls_llm(self):
+        with patch("app.routers.chat.llm_client.complete", AsyncMock(return_value="A concise answer.")) as complete:
+            response = client.post("/api/v1/chat", json={"message": "Write a pancake recipe"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["guardrail"]["route"], "open_conversation")
+        complete.assert_awaited_once()
+
+    def test_profile_in_question_is_used_before_model_call(self):
+        with patch("app.routers.chat.llm_client.complete", AsyncMock(return_value="A chart-based answer.")) as complete:
+            response = client.post(
+                "/api/v1/chat",
+                json={
+                    "message": "เกิดวันที่ 23 ธันวาคม 2548 เวลา 08:37 ที่กรุงเทพ อยากรู้เรื่องความรัก",
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["guardrail"]["route"], "astrology")
+        self.assertEqual(body["reading"]["profile"]["birth_date"], "2005-12-23")
+        self.assertEqual(body["profile"]["birth_time"], "08:37")
+        complete.assert_awaited_once()
+        payload = complete.await_args.args[0][-1]["content"]
+        self.assertIn('"birth_date":"2005-12-23"', payload)
+        self.assertNotIn("กรุงเทพ", payload)
+
     def test_stream_contract_and_no_key_error(self):
         original = settings.LLM_API_KEY
         settings.LLM_API_KEY = ""
@@ -111,14 +170,6 @@ class ApiTests(unittest.TestCase):
         finally:
             settings.LLM_API_KEY = original
 
-    def test_guided_redirect_does_not_call_llm(self):
-        with patch("app.routers.chat.llm_client.complete", AsyncMock()) as complete:
-            response = client.post("/api/v1/chat", json={"message": "Write a pancake recipe"})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["guardrail"]["route"], "guided_redirect")
-        self.assertGreaterEqual(len(response.json()["guardrail"]["suggestions"]), 3)
-        complete.assert_not_awaited()
-
     def test_high_stakes_route_does_not_call_llm(self):
         with patch("app.routers.chat.llm_client.complete", AsyncMock()) as complete:
             response = client.post("/api/v1/chat", json={"message": "Should I invest in this company?"})
@@ -126,15 +177,15 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.json()["guardrail"]["route"], "high_stakes_reflection")
         complete.assert_not_awaited()
 
-    def test_guided_stream_works_without_api_key(self):
+    def test_open_conversation_stream_reports_missing_api_key(self):
         original = settings.LLM_API_KEY
         settings.LLM_API_KEY = ""
         try:
             response = client.post("/api/v1/chat/stream", json={"message": "Write a pancake recipe"})
             self.assertEqual(response.status_code, 200)
-            self.assertIn('"route":"guided_redirect"', response.text)
-            self.assertIn('"type":"delta"', response.text)
-            self.assertNotIn("llm_not_configured", response.text)
+            self.assertIn('"route":"open_conversation"', response.text)
+            self.assertIn('"type":"error"', response.text)
+            self.assertIn("llm_not_configured", response.text)
         finally:
             settings.LLM_API_KEY = original
 

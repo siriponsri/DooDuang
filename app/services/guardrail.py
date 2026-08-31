@@ -13,10 +13,13 @@ from typing import Literal
 
 GuardrailRoute = Literal[
     "astrology",
+    "open_conversation",
     "guided_redirect",
     "high_stakes_reflection",
     "protected_system",
     "welcome",
+    "profile_capture",
+    "profile_clarification",
 ]
 
 
@@ -231,12 +234,8 @@ def evaluate(message: str) -> GuardrailDecision:
     if normalized in GREETING_TERMS or (len(normalized) <= 18 and normalized.rstrip("!.") in GREETING_TERMS):
         return GuardrailDecision(
             route="welcome",
-            allow_llm=False,
+            allow_llm=True,
             reason="greeting",
-            message=(
-                "Hello. Ask one question about love, work, money, a life transition, or your birth chart. "
-                "If you add your birth details, I can calculate the chart before interpreting it."
-            ),
             suggestions=DEFAULT_SUGGESTIONS,
         )
 
@@ -248,12 +247,8 @@ def evaluate(message: str) -> GuardrailDecision:
         )
 
     return GuardrailDecision(
-        route="guided_redirect",
-        allow_llm=False,
-        reason="outside_supported_scope",
-        message=(
-            "DooDuang reads personal questions about relationships, work, money, life changes, and birth charts. "
-            "Choose a prompt below, or rewrite your question around the decision or pattern you want to examine."
-        ),
+        route="open_conversation",
+        allow_llm=True,
+        reason="safe_general_conversation",
         suggestions=DEFAULT_SUGGESTIONS,
     )

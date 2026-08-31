@@ -20,10 +20,17 @@ class LlmContractTests(unittest.TestCase):
             nickname="Private nickname",
             place="Private birthplace",
         )
-        messages = build_messages([], "Read my career pattern", compute_reading(profile), {"route": "astrology"})
+        messages = build_messages(
+            [{"role": "user", "content": "My private birthplace is Private birthplace."}],
+            "Read my career pattern from Private birthplace",
+            compute_reading(profile),
+            {"route": "astrology"},
+            profile,
+        )
         payload = messages[-1]["content"]
         self.assertNotIn(profile.nickname, payload)
         self.assertNotIn(profile.place, payload)
+        self.assertNotIn(profile.place, messages[-2]["content"])
         self.assertIn("structured_reading", payload)
         self.assertIn("do not alter or complete", payload)
         self.assertIn("<guardrail>", payload)

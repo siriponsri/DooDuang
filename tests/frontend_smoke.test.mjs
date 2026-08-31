@@ -53,6 +53,8 @@ test("streaming, profile compute, evidence, and guardrail flows exist", () => {
   assert.ok(chat.includes("renderTrace"));
   assert.ok(chat.includes("renderGuidance"));
   assert.ok(chat.includes('event.type === "guardrail"'));
+  assert.ok(chat.includes('event.type === "profile"'));
+  assert.ok(chat.includes("storeProfile"));
   assert.equal(html.includes('class="reading-trace"'), false, "evidence is rendered only from server metadata");
 });
 
@@ -71,6 +73,8 @@ test("script-aware typography and layout contracts exist", () => {
   assert.ok(html.includes("sources-nav-button"));
   assert.match(html, /id="sources-button"[^>]*aria-label="Sources"/);
   assert.ok(html.includes('aria-describedby="composer-disclaimer"'));
+  assert.ok(html.includes("composer-input-row"));
+  assert.ok(html.includes("composer-footer"));
 });
 
 test("Three.js is local, interactive, finite, and motion-aware", () => {
@@ -89,7 +93,7 @@ test("English-only product UI uses direct product-specific copy", () => {
   for (const phrase of [
     "Thai calendar facts, Four Pillars, and Western sky positions",
     "pythaidate · lunar_python · Skyfield + DE421",
-    "The router offers four relevant prompts without calling the model.",
+    "Safe questions move through the model and return a natural redirect when needed.",
     "Reading evidence",
   ]) assert.ok((html + chat).includes(phrase), phrase);
 });

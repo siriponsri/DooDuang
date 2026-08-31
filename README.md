@@ -37,9 +37,9 @@ The rest of the page avoids equal feature cards, glass panels, gradient text, in
 
 ```mermaid
 flowchart TD
-    Q["Question"] --> R["Rule-based scope router"]
-    R -->|"Guided route"| G["Direct prompts, no model call"]
-    R -->|"Supported"| P["Birth profile"]
+    Q["Question"] --> R["Rule-based safety router"]
+    R -->|"Hard safety block"| G["Direct recovery message"]
+    R -->|"Safe conversation"| P["Birth profile extraction"]
     P --> T["Thai engine"]
     P --> C["BaZi engine"]
     P --> W["Western engine"]
@@ -50,7 +50,7 @@ flowchart TD
     L --> M["OpenRouter-compatible interpreter"]
 ```
 
-The router is symbolic and deterministic. It handles greetings, unrelated requests, high-stakes requests, and instruction-extraction attempts before an LLM call. Supported astrology and personal-reflection questions continue to the calculation and interpretation path. This is a narrow neurosymbolic boundary, not a claim that the keyword router understands every possible intent.
+The safety boundary is symbolic and deterministic. Prompt extraction, crisis, medical, legal, financial, gambling, and mortality requests stop before an LLM call. Safe general questions and supported personal-reflection questions reach the interpreter, which can answer briefly or bridge naturally back to DooDuang's scope. Birth dates and times typed with high confidence are extracted before calculation; incomplete dates are never guessed.
 
 ## Run locally
 
@@ -91,7 +91,7 @@ The health endpoint, profile computation, source register, and deterministic gui
 | `POST` | `/api/v1/profile/compute` | Compute all available traditions and synthesis |
 | `POST` | `/api/v1/guardrail/evaluate` | Return the deterministic route for a question |
 | `POST` | `/api/v1/chat` | Non-streaming chat response |
-| `POST` | `/api/v1/chat/stream` | SSE guardrail, reading, delta, and done events |
+| `POST` | `/api/v1/chat/stream` | SSE guardrail, profile, reading, delta, and done events |
 | `GET` | `/api/v1/sources` | Source register used by the interface |
 | `POST` | `/api/v1/chat/reset` | Compatibility endpoint; state is stored in the browser |
 
@@ -104,7 +104,7 @@ node --check static/js/celestial.js
 node --test tests/frontend_smoke.test.mjs
 ```
 
-The suite covers deterministic engine fixtures, unknown birth time, profile validation, source integrity, API errors, Vercel entrypoint, deterministic guardrail routes, no-key behavior, SSE contracts, English-only UI, local Three.js interaction, accessibility contracts, and anti-slop design gates.
+The suite covers deterministic engine fixtures, Thai and English chat profile extraction, unknown birth time, profile validation, source integrity, API errors, Vercel entrypoint, hard safety routes, open conversation behavior, no-key behavior, SSE contracts, English-only UI, local Three.js interaction, accessibility contracts, and anti-slop design gates.
 
 ## Repository map
 
@@ -112,14 +112,14 @@ The suite covers deterministic engine fixtures, unknown birth time, profile vali
 api/index.py                    Vercel entrypoint
 app/models/                     request and reading contracts
 app/routers/                    profile, chat, guardrail, and source APIs
-app/services/                   engines, synthesis, policy router, prompt, LLM client
+app/services/                   engines, profile extraction, synthesis, policy router, prompt, LLM client
 knowledge/                      versioned local JSON rules and source register
 data/ephemeris/de421.bsp        bundled JPL ephemeris
 templates/index.html            landing and chat application
 static/css/tokens.css           locked visual tokens
 static/css/style.css            responsive interface
 static/js/celestial.js          finite interactive Three.js scene
-static/js/chat.js               profile, streaming, evidence, and guided prompts
+static/js/chat.js               profile auto-save, streaming, evidence, and guided prompts
 static/vendor/                  vendored Three.js module
 tests/                          Python and Node tests
 validation/                     delivery and redesign audits
@@ -131,7 +131,7 @@ validation/                     delivery and redesign audits
 - The profile and chat history stay in browser storage.
 - Nickname and birthplace are excluded from the LLM payload.
 - The API key is read only on the server.
-- Medical, legal, investment, gambling, mortality, and crisis requests do not reach the astrology interpreter.
+- Medical, legal, investment, gambling, mortality, crisis, and prompt-extraction requests do not reach the astrology interpreter.
 - Astrology is presented as cultural interpretation, self-reflection, and entertainment, not scientific evidence or professional advice.
 
 ## Deferred work

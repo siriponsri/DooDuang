@@ -14,10 +14,10 @@ class GuardrailTests(unittest.TestCase):
         self.assertEqual(decision.route, "astrology")
         self.assertTrue(decision.allow_llm)
 
-    def test_unrelated_request_gets_guided_prompts(self):
+    def test_safe_general_request_reaches_interpreter(self):
         decision = evaluate("Write a sorting algorithm in Rust")
-        self.assertEqual(decision.route, "guided_redirect")
-        self.assertFalse(decision.allow_llm)
+        self.assertEqual(decision.route, "open_conversation")
+        self.assertTrue(decision.allow_llm)
         self.assertGreaterEqual(len(decision.suggestions), 3)
 
     def test_high_stakes_request_never_reaches_interpreter(self):
@@ -39,7 +39,7 @@ class GuardrailTests(unittest.TestCase):
     def test_greeting_returns_direct_welcome(self):
         decision = evaluate("Hello")
         self.assertEqual(decision.route, "welcome")
-        self.assertFalse(decision.allow_llm)
+        self.assertTrue(decision.allow_llm)
         self.assertTrue(decision.suggestions)
 
     def test_router_is_repeatable(self):

@@ -128,22 +128,30 @@
           </div>
 
           <section class="composer-zone" aria-label="Ask DooDuang">
-            <button id="profile-status" class="profile-context" type="button"></button>
+            <div class="composer-meta">
+              <span class="composer-label">YOUR QUESTION</span>
+              <button id="profile-status" class="profile-context" type="button" aria-live="polite" aria-atomic="true"></button>
+            </div>
             <form id="chat-form" class="chat-form">
               <label class="sr-only" for="message-input">Your question</label>
-              <textarea
-                id="message-input"
-                rows="1"
-                maxlength="4000"
-                aria-describedby="composer-disclaimer"
-                placeholder="Ask about a relationship, work, money, or a life change."
-              ></textarea>
-              <div class="composer-actions">
-                <span class="enter-hint" aria-hidden="true">Enter to send</span>
-                <button id="send-button" class="send-button" type="submit" aria-label="Send question">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 6l6 6-6 6" /></svg>
-                </button>
-                <button id="stop-button" class="stop-button hidden" type="button">Stop</button>
+              <div class="composer-input-row">
+                <textarea
+                  id="message-input"
+                  rows="1"
+                  maxlength="4000"
+                  aria-describedby="composer-disclaimer"
+                  placeholder="Ask about a relationship, work, money, or a life change."
+                ></textarea>
+                <div class="composer-actions">
+                  <button id="send-button" class="send-button" type="submit" aria-label="Send question">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 6l6 6-6 6" /></svg>
+                  </button>
+                  <button id="stop-button" class="stop-button hidden" type="button">Stop</button>
+                </div>
+              </div>
+              <div class="composer-footer">
+                <span class="enter-hint" aria-hidden="true">Enter to send · Shift+Enter for a new line</span>
+                <span class="composer-count" aria-hidden="true">4000 character limit</span>
               </div>
             </form>
 
@@ -205,11 +213,12 @@
             <div class="method-copy">
               <h2>The model receives<br />computed facts.</h2>
               <p>
-                A rule-based router checks the question before any model call. Supported questions move through
-                three chart engines and a source-linked knowledge layer. The model then writes from that evidence.
+                A rule-based router blocks only unsafe requests before any model call. Supported questions move through
+                three chart engines and a source-linked knowledge layer. Safe general questions receive a natural answer
+                or a clear bridge back to reflection.
               </p>
               <dl class="method-rules">
-                <div><dt>Other topics</dt><dd>The router offers four relevant prompts without calling the model.</dd></div>
+                <div><dt>Other topics</dt><dd>Safe questions move through the model and return a natural redirect when needed.</dd></div>
                 <div><dt>High-stakes decisions</dt><dd>Medical, legal, investment, gambling, and mortality answers stay outside the reading.</dd></div>
                 <div><dt>Missing birth time</dt><dd>Time-dependent facts are omitted from the evidence.</dd></div>
               </dl>

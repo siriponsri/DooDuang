@@ -30,6 +30,16 @@ Open `http://127.0.0.1:8000`. For visual QA, check 1440, 1024, 768, 414, 375, an
 
 The 2026-08-31 browser pass found `data-three-state="ready"`, zero failed requests, nonblank rendered screenshots, no viewport overflow, no kicker/control overlap, working `Escape` dialog close, and Thai user/assistant nodes using `Noto Sans Thai` with `lang="th"`.
 
+## Production Deployment
+
+- Vercel project: `siripon/dooduang`
+- Production URL: `https://dooduang-ten.vercel.app`
+- Latest deployment: `https://vercel.com/siripon/dooduang/C5vSyQYHX4oN9SZSQiY7Xcp3Gy5L`
+- Source commit: `ebed2f0d6378fbf1f4ed4397a37a6e63dc7c7268`
+- Production variables configured: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `APP_ENV`, `SYSTEM_PROMPT`, `LLM_APP_TITLE`, and `LLM_HTTP_REFERER`.
+- `LLM_API_KEY` is stored as a Vercel Secret. `APP_ENV` is explicitly `production`; local `.env` remains development-only and ignored.
+- Production smoke checks passed for health, assets, known and unknown birth times, sources, configured SSE chat, and client-side key exposure.
+
 ## Boundaries and Delivery
 
 Do not commit `.env`, API keys, `.venv`, caches, or generated screenshots. Keep UI copy English-only unless it is dynamic user/model content. Before delivery run `git status --short`, review the diff, commit with a concise Conventional Commit subject, and push `main` to the configured `origin` without force.

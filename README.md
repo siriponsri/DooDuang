@@ -4,6 +4,12 @@
 
 วันเกิดและบันทึกคำถามอยู่ในเบราว์เซอร์ คำอ่านอิงหัวข้อที่เลือก หากเลือกบันทึกข้อมูลเกิดไว้ สามารถลบได้ในคู่มือ หลีกเลี่ยงการแชร์รายละเอียดผังส่วนตัว ตัวเลขและสีเป็นสัญลักษณ์ ไม่มีหลักฐานว่าทำนายผลสลาก สุขภาพ หรือการลงทุนได้
 
+## Live service
+
+[ดูดวง](https://dooduang-prod.srihangpiboon-siri.workers.dev/) · [Admin](https://dooduang-prod.srihangpiboon-siri.workers.dev/admin) · [Release health](https://dooduang-prod.srihangpiboon-siri.workers.dev/api/health)
+
+The production links become available on promotion. Use the health response to confirm the active Git revision.
+
 ## Local development
 
 Use Node 24 and npm on a private development machine. Run from the checkout root. Commands below initialize only local D1 and an ignored random synthetic fixture. Do not upload development files or pass real credentials to browser tests.

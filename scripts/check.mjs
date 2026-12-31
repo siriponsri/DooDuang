@@ -1,0 +1,92 @@
+import { localLogin } from "./test-credential.mjs";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+const base = "http://127.0.0.1:18763";
+const call = (url, data, cookie = "", csrf = "", origin = base) =>
+	fetch(base + "/api/" + url, {
+		method: data ? "POST" : "GET",
+		headers: {
+			cookie,
+			origin,
+			"Content-Type": "application/json",
+			"X-CSRF": csrf,
+		},
+		body: data ? JSON.stringify(data) : undefined,
+	});
+const cookie = (r) => r.headers.get("set-cookie").split(";")[0];
+const first = await call("today"),
+	guest = cookie(first),
+	{ day } = await first.json();
+const q = {
+	id: randomUUID(),
+	mode: "general",
+	day,
+	deck: "tarot",
+	system: "cards",
+	topic: "today",
+	facts: {},
+	binding: "0".repeat(64),
+	consent: false,
+	count: 3,
+};
+const read = (x = {}) => call("read", { ...q, ...x }, guest);
+for (const path of ["state", "version/0", "change", "lab", "rate", "logout"]) {
+	const r = await call(
+		"admin/" + path,
+		["state", "version/0"].includes(path) ? null : {},
+	);
+	assert.equal(r.status, 401, path);
+}
+assert.equal((await read({ question: "raw" })).status, 400);
+assert.equal((await read({ day: "2000-01-01" })).status, 409);
+assert.equal((await read({ deck: "" })).status, 400);
+const copies = await Promise.all(Array.from({ length: 4 }, () => read()));
+assert(copies.some((r) => r.status === 200));
+const one = await copies.find((r) => r.status === 200).json();
+assert.deepEqual(await (await read()).json(), one);
+assert.equal((await read({ count: 5 })).status, 409);
+assert.equal(
+	(
+		await read({
+			mode: "overview",
+			facts: { thai: 1, life: 3 },
+			id: randomUUID(),
+		})
+	).status,
+	429,
+);
+for (let i = 0; i < 3; i++)
+	assert.equal((await read({ id: randomUUID() })).status, 200);
+const last = await Promise.all(
+	Array.from({ length: 4 }, () => read({ id: randomUUID() })),
+);
+assert.deepEqual(last.map((r) => r.status).sort(), [200, 429, 429, 429]);
+assert.equal((await (await call("today", null, guest)).json()).used, 5);
+console.log(
+	"PASS duplicate, replay, shape, day, mode lock, final-slot race and admin denial",
+);
+const qa = await localLogin(JSON.parse(readFileSync(".local/qa.json")));
+const login = await call("login", qa);
+assert.equal(login.status, 200);
+const admin = cookie(login);
+const s = await (await call("admin/state", null, admin)).json();
+assert(s.csrf);
+assert.equal((await call("admin/logout", {}, admin)).status, 403);
+assert.equal(
+	(await call("admin/logout", {}, admin, s.csrf, "https://invalid.example"))
+		.status,
+	403,
+);
+const save = () =>
+	call(
+		"admin/change",
+		{ action: "save", body: s.active, generation: s.generation },
+		admin,
+		s.csrf,
+	);
+s.active.general[0].prompt = "{{unknown}}";
+assert.equal((await save()).status, 400);
+assert.equal((await call("admin/logout", {}, admin, s.csrf)).status, 200);
+assert.equal((await call("admin/state", null, admin)).status, 401);
+console.log("PASS CSRF, origin, invalid prompt, logout");

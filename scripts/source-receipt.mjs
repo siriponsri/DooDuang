@@ -1,0 +1,75 @@
+import { readFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+const manifest = JSON.parse(readFileSync("package-lock.json"));
+function hash(file) {
+	return createHash("sha256").update(readFileSync(file)).digest("hex");
+}
+const packages = Object.entries(manifest.packages)
+	.filter(([dir, p]) => dir && !p.dev)
+	.map(([dir, p]) => {
+		const f = [
+			"LICENSE",
+			"LICENSE.md",
+			"LICENSE.txt",
+			"OFL.txt",
+			"LICENSE.MD",
+			"astronomy.js",
+		]
+			.map((x) => dir + "/" + x)
+			.find(existsSync);
+		if (
+			!f ||
+			!["MIT", "OFL-1.1", "ISC", "Apache-2.0", "BSD-3-Clause"].includes(
+				p.license,
+			)
+		)
+			throw Error(dir + " verify " + p.license);
+		return {
+			package: dir.slice(13),
+			version: p.version,
+			license: p.license,
+			archive: p.integrity,
+			notice: hash(f),
+		};
+	});
+const original = [
+	"src/Almanac.tsx",
+	"src/reading.tsx",
+	"src/engines.ts",
+	"src/cards.ts",
+	"src/catalog.ts",
+	"public/method.html",
+].map((file) => ({
+	file,
+	sha256: createHash("sha256")
+		.update(readFileSync(file, "utf8").replace(/\r\n/g, "\n"))
+		.digest("hex"),
+}));
+const { decks } = await import("../src/cards.ts");
+const { sources, rules, editorial } = await import("../src/catalog.ts");
+const inventory = Object.entries(decks).flatMap(([deck, cards]) =>
+	cards.map((card, i) => ({
+		id: card.id,
+		position: i + 1,
+		roster: sources[deck]?.[0] ?? "DD-ORIGINAL",
+		writing: "DD-ORIGINAL/" + editorial[deck][0],
+		sha256: createHash("sha256").update(JSON.stringify(card)).digest("hex"),
+	})),
+);
+if (new Set(inventory.map((c) => c.id)).size !== 138)
+	throw Error("Card inventory");
+const methods = Object.entries(rules).flatMap(([key, ids]) =>
+	ids.map((id) => ({
+		id,
+		source: sources[key][0],
+		scope: sources[key][5],
+		rights: sources[key][6],
+	})),
+);
+console.log(
+	JSON.stringify(
+		{ packages, original, methods, editorial, inventory },
+		null,
+		2,
+	),
+);

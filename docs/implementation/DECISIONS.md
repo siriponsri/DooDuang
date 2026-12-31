@@ -1,0 +1,14 @@
+# Rebuild decisions, 31 Dec 2026
+
+Read AGENTS, GOAL, original docs 00 through 04, t3-main, routing v1.4, owner-design-rules, owner-illustration-motion and Thai writing guidance. Astra High owns acceptance. Native Codex default subscription only. Scoped Luna Low card catalog and Terra Low illustration. No cross-provider delegation or paid overflow.
+
+Git fetch and ls-remote confirmed siriponsri/DooDuang main at 6d8f2a37b29e710e6822a10f18bc1c526c0fa106. A mixed reset of the unborn feature branch preserved all local inputs. Reviewed remote tree, README, AGENTS, SOURCES, notices and test contracts. The prior FastAPI, English static app and Vercel plan are retired by forward change. Historical code and tests remain available via git show at that revision. Carry over numeric JPL and calendar checks, safety and missing-input behavior. No source or asset reuse from the coursework starter chacharin/chatbot-it-kmitl b5dc31dff48293aec5ae76cc90292cba9ad50f1e, whose license was not observed. Do not infer redistribution permission.
+
+| Option | Boundary | Decision |
+|---|---|---|
+| Existing Python site | Server receives profile, Vercel entry | Incompatible with selected platform |
+| All calculations on Worker | Server sees birth data, heavy calendars consume CPU | Avoid for privacy and 10 ms budget |
+| Local TS calculations and Hono on Workers | Untrusted browser computes charts, only typed codes cross boundary. D1 authorizes readings, draws and publishes versions | Selected. No client facts are credentials. Local math cannot be made secret. |
+
+React/Vite static assets and same-origin Worker. Exact dependency pins in package.json and lockfile. No KV consistency dependency. Separate staging and production D1 and secrets. No public provisioning endpoint. Official [limits](https://developers.cloudflare.com/workers/platform/limits/) give 100k requests/day, 10 ms CPU, 50 subrequests. [D1](https://developers.cloudflare.com/d1/platform/pricing/) gives 5M reads and 100k writes daily, 5 GB total, [500 MB per free DB](https://developers.cloudflare.com/d1/platform/limits/). These limits are shared. OAuth email and the pinned personal account matched via Wrangler 4.177.0. Account type standard alone cannot confirm billing. No release before independent review, staging and account admission.
+Read-only account checks returned HTTP 200, zero subscriptions, standard default usage model, 11 scripts, zero D1 databases and one KV namespace. No matching project resources. Workers Free follows from no subscriptions and default pricing, recheck before writes. Owner authorized independent native Terra Medium read-only review and rechecks specifically.

@@ -1,0 +1,644 @@
+import { useState } from "react";
+import {
+	thai,
+	life,
+	western,
+	bazi,
+	normalize,
+	signs,
+	symbol,
+	type Profile,
+} from "./engines";
+import {
+	evidence,
+	systems,
+	deckNames,
+	topics,
+	colors,
+	disclaimer,
+	type Source,
+	type System,
+} from "./catalog";
+import { api, type Receipt } from "./client";
+import type { RequestData } from "./config";
+export function compute(
+	p: Profile,
+	day: string,
+	system: System,
+	overview: boolean,
+) {
+	const birth = system === "cards" && !overview ? null : normalize(p, day);
+	const use = (s: System) => !!birth && (overview || system === s);
+	const th =
+		birth && use("thai") && birth.zone === "Asia/Bangkok" ? thai(birth) : null;
+	const gr =
+		birth && use("life") && birth.zone === "Asia/Bangkok" && birth.dayKnown
+			? life(birth)
+			: null;
+	const cn = birth && use("bazi") ? bazi(birth, p.yun) : null;
+	const we = birth && use("western") ? western(birth) : null;
+	const facts: RequestData["facts"] = {};
+	const thaiSun = th?.points.find((x) => x.name === "อาทิตย์");
+	if (thaiSun) facts.thai = thaiSun.sign;
+	if (gr) facts.life = gr.values[gr.age % 12];
+	if (cn) facts.bazi = "甲乙丙丁戊己庚辛壬癸".indexOf(cn.master);
+	if (we) {
+		const sun = we.points.find((x) => x.name === "อาทิตย์");
+		if (sun) facts.western = sun.sign;
+	}
+	if (!overview && system !== "cards" && !(system in facts))
+		throw Error("ข้อมูลยังไม่พอสำหรับวิธีนี้ ลองเลือกปาจื้อหรือเปิดไพ่");
+	return {
+		th,
+		gr,
+		cn,
+		we,
+		facts,
+		digit: symbol(birth?.d.toString() ?? day, day),
+		weekday: birth ? birth.d.dayOfWeek % 7 : null,
+		exact: birth?.exact,
+		place: birth?.place?.province,
+		dawn: p.dawn,
+		zone: p.zone,
+	};
+}
+type Chart = ReturnType<typeof compute>;
+const prompts = [
+	"มีเรื่องไหนที่คุณอยากเริ่มเอง",
+	"อะไรที่อยากรักษาไว้",
+	"มีใครที่คุณอยากแลกเปลี่ยนความคิดด้วย",
+	"ตรงไหนที่ทำให้คุณรู้สึกปลอดภัย",
+	"คุณอยากให้ใครเห็นผลงานชิ้นไหน",
+	"ขั้นตอนไหนที่ทำให้ง่ายขึ้นได้",
+	"จะปรับข้อตกลงอย่างไรให้ทั้งสองฝ่ายสบายใจ",
+	"เรื่องไหนที่คุณยังอยากเข้าใจให้ลึกขึ้น",
+	"ถ้ามองไกลออกไป คุณอยากไปทางไหน",
+	"เป้าหมายไหนที่ค่อย ๆ ทำได้ทุกวัน",
+	"ใครช่วยให้คุณเห็นทางเลือกใหม่ได้บ้าง",
+	"คุณอยากพักจากเรื่องอะไรสักครู่",
+];
+const themes = [
+	"เริ่มต้น",
+	"รักษา",
+	"สื่อสาร",
+	"ดูแล",
+	"แสดงออก",
+	"จัดระเบียบ",
+	"สมดุล",
+	"สำรวจ",
+	"เรียนรู้",
+	"วางแผน",
+	"ร่วมมือ",
+	"พักใจ",
+];
+export function Evidence({
+	ids,
+	v,
+	system,
+}: {
+	ids: Source[];
+	v: number;
+	system: string;
+}) {
+	return (
+		<details>
+			<summary>ที่มาและวิธีอ่าน</summary>
+			{[...new Set([...ids, "original" as const])].map((id) => {
+				const e = evidence(id, v, system);
+				return (
+					<p key={id}>
+						<a href={e.uri} target="_blank" rel="noreferrer">
+							{e.title}
+						</a>{" "}
+						({e.creator})<br />
+						{e.section}
+						<br />
+						<small>
+							{e.source_id} / {e.system_id} / {e.school_id} / {e.rule_id} /{" "}
+							{e.engine_version} / KM {v}
+						</small>
+					</p>
+				);
+			})}
+		</details>
+	);
+}
+function Wheel({ points }: { points: NonNullable<Chart["th"]>["points"] }) {
+	const [s, set] = useState(points[0].sign);
+	return (
+		<div className="wheelgrid">
+			<div className="wheel">
+				<svg viewBox="0 0 360 360" aria-hidden="true">
+					<circle cx="180" cy="180" r="178" />
+					<circle cx="180" cy="180" r="103" />
+					{Array.from({ length: 12 }, (_, i) => (
+						<path
+							key={String(i)}
+							d="M180 2V77"
+							transform={"rotate(" + (i * 30 - 15) + " 180 180)"}
+						/>
+					))}
+					<path d="M78 180L180 78 282 180 180 282ZM108 108H252V252H108Z" />
+				</svg>
+				<strong>{signs[s]}</strong>
+				{signs.map((x, i) => (
+					<button
+						type="button"
+						key={x}
+						style={{
+							left: 50 + 39 * Math.sin((-i * Math.PI) / 6) + "%",
+							top: 50 - 39 * Math.cos((i * Math.PI) / 6) + "%",
+						}}
+						aria-pressed={i === s}
+						onClick={() => set(i)}
+					>
+						{x}
+						<small>{points.filter((p) => p.sign === i).length || ""}</small>
+					</button>
+				))}
+			</div>
+			<div>
+				<h3>ราศี{signs[s]}</h3>
+				<p>แตะชื่อราศีในวงเพื่อดูดาว</p>
+				<div aria-live="polite">
+					{points
+						.filter((x) => x.sign === s)
+						.map((x) => (
+							<p key={x.name}>
+								{x.name} {x.angle} {x.house ? "ภพ " + x.house : ""} {x.standard}
+							</p>
+						))}
+					{!points.some((x) => x.sign === s) && "ไม่มีดาวในข้อมูลชุดนี้"}
+				</div>
+			</div>
+		</div>
+	);
+}
+function Graph({ g }: { g: NonNullable<Chart["gr"]> }) {
+	const [selected, set] = useState(g.age % 12),
+		[nine, toggle] = useState(false);
+	const age = g.age - (g.age % 12) + selected + 1;
+	return (
+		<>
+			<p>
+				{g.lunar} ใช้เลขวัน {g.w} เดือน {g.m} ปีนักษัตร {g.y}
+			</p>
+			<svg
+				className="graph"
+				viewBox="0 0 360 150"
+				role="img"
+				aria-label={"ค่ากราฟ " + g.values.join(", ")}
+			>
+				<path d="M15 10V130H345" />
+				<polyline
+					pathLength="1"
+					points={g.values
+						.map((v, i) => 15 + i * 30 + "," + (130 - 10 * v))
+						.join(" ")}
+				/>
+				{g.values.map((v, i) => (
+					<g key={String(i)}>
+						<circle
+							cx={15 + 30 * i}
+							cy={130 - 10 * v}
+							r={i === selected ? 6 : 3}
+						/>
+						<text x={15 + 30 * i} y="146">
+							{v}
+						</text>
+					</g>
+				))}
+			</svg>
+			<label>
+				อายุย่าง
+				<select value={selected} onChange={(e) => set(+e.target.value)}>
+					{g.values.map((x, i) => (
+						<option key={String(i)} value={i}>
+							{g.age - (g.age % 12) + i + 1} ปี ค่า {x}
+						</option>
+					))}
+				</select>
+			</label>
+			<p>
+				อายุย่าง {age} ปี ค่าตามตำรา {g.values[selected]} จาก 12 เป็นสัญลักษณ์ตามรอบปี
+				ใช้ทำนายอายุขัยไม่ได้
+			</p>
+			<h3>เลข 7 ตัว</h3>
+			<button type="button" aria-pressed={nine} onClick={() => toggle(!nine)}>
+				{nine ? "แสดง 4 ฐาน" : "แสดงครบ 9 ฐาน"}
+			</button>
+			<table>
+				<tbody>
+					{g.rows.slice(0, nine ? 9 : 4).map((r, i) => (
+						<tr key={String(i)}>
+							<th>ฐาน {i + 1}</th>
+							{r.map((v, j) => (
+								<td key={String(j)}>{v}</td>
+							))}
+						</tr>
+					))}
+				</tbody>
+			</table>
+			<details>
+				<summary>มหาทักษา 108 ปี</summary>
+				{g.cycle.length
+					? g.cycle.map((x) => (
+							<p key={x.from}>
+								{x.from} ถึงก่อน {x.to} ปี ดาว{x.star}{" "}
+								{x.current && <b>ช่วงนี้ ดาว{x.minor}แทรก</b>}
+							</p>
+						))
+					: "ระบุเวลาเพื่อแยกพุธกลางวันกับกลางคืน"}
+			</details>
+		</>
+	);
+}
+const major =
+	"ผู้เริ่มเดินทาง|นักมายากล|มหาสังฆราชินี|จักรพรรดินี|จักรพรรดิ|มหาสังฆราช|คู่รัก|รถศึก|พละกำลัง|ฤๅษี|กงล้อแห่งโชคชะตา|ความยุติธรรม|คนห้อยหัว|การสิ้นสุด|ความพอดี|ปีศาจ|หอคอย|ดวงดาว|ดวงจันทร์|ดวงอาทิตย์|การตื่นรู้|โลก".split(
+		"|",
+	);
+const petit =
+	"ผู้ขี่ม้า|โคลเวอร์|เรือ|บ้าน|ต้นไม้|เมฆ|งู|โลงศพ|ช่อดอกไม้|เคียว|แส้|นก|เด็ก|สุนัขจิ้งจอก|หมี|ดวงดาว|นกกระสา|สุนัข|หอคอย|สวน|ภูเขา|ทางแยก|หนู|หัวใจ|แหวน|หนังสือ|จดหมาย|ชาย|หญิง|ลิลลี|ดวงอาทิตย์|ดวงจันทร์|กุญแจ|ปลา|สมอ|ไม้กางเขน".split(
+		"|",
+	);
+function cardTitle(deck: string, card: { id: string; name: string }) {
+	const [s, n] = card.id.split("-");
+	if (deck === "lenormand") return petit[Number(n) - 1];
+	if (deck !== "tarot") return card.name;
+	if (s === "major") return major[Number(n)];
+	const suit: Record<string, string> = {
+		cups: "ถ้วย",
+		swords: "ดาบ",
+		pentacles: "เหรียญ",
+		wands: "ไม้เท้า",
+	};
+	return (
+		([
+			"หนึ่ง",
+			"สอง",
+			"สาม",
+			"สี่",
+			"ห้า",
+			"หก",
+			"เจ็ด",
+			"แปด",
+			"เก้า",
+			"สิบ",
+			"มหาดเล็ก",
+			"อัศวิน",
+			"ราชินี",
+			"ราชา",
+		][Number(n) - 1] ?? "") + suit[s]
+	);
+}
+function Spread({ data, deck }: { data: Receipt; deck: string }) {
+	const [open, set] = useState(1);
+	const labels =
+		data.cards.length === 5
+			? ["สถานการณ์", "สิ่งที่ช่วย", "ข้อจำกัด", "ทางเลือก", "ก้าวถัดไป"]
+			: data.cards.length === 3
+				? ["ที่ผ่านมา", "ตอนนี้", "ทางเลือก"]
+				: ["ประเด็นวันนี้"];
+	return (
+		<div className="spread">
+			{data.cards.map((x, i) => (
+				<div key={x.id}>
+					<button
+						type="button"
+						className="card"
+						onClick={() => set(Math.max(open, i + 1))}
+						aria-label={i < open ? cardTitle(deck, x) : "เปิดไพ่ใบที่ " + (i + 1)}
+						aria-expanded={i < open}
+					>
+						<svg
+							viewBox="0 0 100 130"
+							key={String(i < open)}
+							aria-hidden="true"
+						>
+							<rect x="3" y="3" width="94" height="124" />
+							<path d="M50 12Q58 55 88 65Q58 72 50 118Q42 72 12 65Q42 55 50 12Z" />
+							{Array.from(
+								{ length: i < open ? 3 + (x.id.length % 5) : 2 },
+								(_, n) => (
+									<ellipse
+										key={String(n)}
+										transform={"rotate(" + n * 32 + " 50 65)"}
+										cx="50"
+										cy="65"
+										rx="18"
+										ry="34"
+									/>
+								),
+							)}
+						</svg>
+						{i < open ? cardTitle(deck, x) : "เปิดใบที่ " + (i + 1)}
+					</button>
+					<b>{labels[i]}</b>
+					{i < open && (
+						<p className="appear">
+							{x.reversed ? "กลับหัว " + x.reverse : x.meaning}
+							<br />
+							<small>
+								{deck === "tarot" || deck === "lenormand" ? x.name + " · " : ""}
+								{x.id}
+							</small>
+						</p>
+					)}
+				</div>
+			))}
+		</div>
+	);
+}
+// An immutable, local-only result. No profile fields or client math are trusted for authorization.
+export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
+	const groups: [string, Source[], unknown][] = [];
+	if (c.th) groups.push(["thai", ["thai"], c.th]);
+	if (c.gr) groups.push(["life", ["life", "graph", "cycle", "sub"], c.gr]);
+	if (c.cn) groups.push(["bazi", ["bazi"], c.cn]);
+	if (c.we) groups.push(["western", ["western"], c.we]);
+	if (q.deck)
+		groups.push([
+			q.deck,
+			q.deck === "tarot" || q.deck === "lenormand" ? [q.deck] : [],
+			r.cards,
+		]);
+	groups.push([
+		"symbols",
+		["weekday"],
+		{
+			weekday: c.weekday,
+			swatches: r.swatches,
+			digit: (c.digit + r.offset) % 10,
+		},
+	]);
+	const snapshot = groups.map(([system_id, keys, values]) => ({
+		system_id,
+		content_version: r.version,
+		as_of: q.day,
+		assumptions:
+			c.weekday === null
+				? {}
+				: {
+						zone: c.zone,
+						exact: c.exact,
+						location_supplied: !!c.place,
+						day_boundary: system_id === "life" && c.dawn ? "06:00" : "00:00",
+						taksa_boundary: system_id === "thai" ? "06:00" : undefined,
+					},
+		warnings:
+			["thai", "western", "bazi"].includes(system_id) && !c.exact
+				? ["time_unknown_or_approximate", "sampled_not_continuous"]
+				: [],
+		unavailable:
+			["thai", "western"].includes(system_id) && (!c.exact || !c.place)
+				? ["ascendant", "houses"]
+				: [],
+		facts: Object.entries(values as Record<string, unknown>).map(
+			([key, value]) => ({ fact_id: system_id + "." + key, value }),
+		),
+		evidence: [...keys, "original" as const].map((key) =>
+			evidence(key, r.version, system_id),
+		),
+	}));
+	// Keep a serialized snapshot to ensure later UI selections cannot mutate the record.
+	return JSON.stringify(snapshot, null, 2);
+}
+export function Reading({
+	chart: c,
+	data: r,
+	q,
+	swatches,
+}: {
+	chart: Chart;
+	data: Receipt;
+	q: RequestData;
+	swatches: string[];
+}) {
+	const [feedback, set] = useState(""),
+		v = r.version,
+		a = q.facts.thai,
+		b = q.facts.western;
+	const title = q.mode === "overview" ? "ภาพรวมของคุณ" : topics[q.topic];
+	const lens = {
+		work: "ก่อนเริ่มงาน ลองเลือกสิ่งเดียวที่อยากทำให้เสร็จ",
+		love: "ลองเล่าความรู้สึกโดยไม่เดาคำตอบของอีกฝ่าย",
+		money: "ลองทบทวนว่าอะไรจำเป็นและอะไรที่รอได้",
+		choice: "ลองเขียนข้อดีและข้อจำกัดของแต่ละทาง",
+		today: "ลองเลือกเรื่องเล็ก ๆ ที่อยากให้เวลากับมันวันนี้",
+	}[q.topic];
+	return (
+		<article className="appear">
+			<h1>{title}</h1>
+			<p>
+				{q.day} อ่านจาก{r.ai ? "กฎที่มี AI ช่วยเลือกมุมมอง" : "กฎและข้อความในคลัง"} ฉบับ{" "}
+				{v}
+			</p>
+			<h2>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h2>
+			<p>
+				{
+					[
+						lens,
+						"วันนี้คุณอาจจดสิ่งที่อยากลองไว้หนึ่งข้อ แล้วค่อยกลับมาดูตอนเย็น",
+						"ถ้าไม่มีใครเร่งให้ตอบ คุณอยากใช้เวลาคิดเรื่องไหนเพิ่ม",
+					][r.choice]
+				}
+			</p>
+			{c.weekday !== null && (
+				<p>
+					{c.zone}{" "}
+					{c.exact
+						? c.place
+							? "อ้างอิงตัวเมือง" + c.place
+							: "ไม่มีสถานที่ จึงไม่ระบุลัคนา"
+						: "เวลาไม่แน่ชัด จึงงดลัคนา เรือน จันทร์ และเสาเวลา"}
+					{!c.exact &&
+						" ราศีที่แสดงเป็นค่าประมาณจากการเทียบหลายเวลา อาจเปลี่ยนระหว่างวัน จึงงดระบุองศา"}
+				</p>
+			)}
+			{q.mode === "overview" && (
+				<section>
+					<h2>อ่านประกอบกัน</h2>
+					<p>
+						{a !== undefined && b !== undefined
+							? a === b
+								? "ทั้งสองผังวางอาทิตย์ในราศี" +
+									signs[a] +
+									" ลองใช้เรื่อง" +
+									themes[a] +
+									" เป็นจุดเริ่มต้น"
+								: "อาทิตย์อยู่ราศี" +
+									signs[a] +
+									" ในผังไทย และราศี" +
+									signs[b] +
+									" ในผังตะวันตก เพราะใช้ระบบอ้างอิงต่างกัน ลองมองเรื่อง" +
+									themes[a] +
+									"คู่กับเรื่อง" +
+									themes[b]
+							: "ข้อมูลที่มีไม่พอเทียบราศีอาทิตย์ทั้งสองวิธี"}
+					</p>
+					<p>
+						ปาจื้ออ่านจากปฏิทิน ส่วนไพ่ชวนมองผ่านภาพสัญลักษณ์ จึงใช้ยืนยันกันไม่ได้
+						{!c.gr && " งดกราฟไทยเพราะข้อมูลวันหรือเขตเวลาไม่พอ"}
+					</p>
+				</section>
+			)}
+			{c.th && (
+				<section>
+					<h2>{systems.thai}</h2>
+					<p>
+						{a === undefined
+							? "วันเปลี่ยนราศี จึงเว้นราศีอาทิตย์"
+							: "อาทิตย์ในราศี" + signs[a] + " ลองถามตัวเองว่า" + prompts[a]}
+					</p>
+					<Wheel points={c.th.points} />
+					<details>
+						<summary>ภพ ทักษา และดาวจร</summary>
+						<p>{c.th.lunar}</p>
+						<p>{c.th.houses.join(" / ")}</p>
+						<p>ทักษาตัดวันที่ 06:00 น. {c.th.taksa.join(" / ") || "ยังระบุไม่ได้"}</p>
+						<p>ดาวจรต้นวันตามเวลาไทย</p>
+						{c.th.transit.map((x) => (
+							<div key={x.name}>
+								{x.name} {signs[x.sign]} {x.angle}
+							</div>
+						))}
+					</details>
+					<Evidence ids={["thai"]} v={v} system="thai" />
+				</section>
+			)}
+			{c.gr && (
+				<section>
+					<h2>กราฟชีวิต</h2>
+					<p>
+						เปลี่ยนวันเวลา {c.dawn ? "06:00" : "00:00"} น.
+						ค่าบนกราฟใช้เทียบช่วงอายุในรอบ 12 ปี ลองเลือกอายุที่ผ่านมา
+						แล้วนึกถึงเรื่องที่คุณให้เวลามากที่สุดในปีนั้น
+					</p>
+					<Graph g={c.gr} />
+					<Evidence
+						ids={["thai", "life", "graph", "cycle", "sub"]}
+						system="life"
+						v={v}
+					/>
+				</section>
+			)}
+			{c.cn && (
+				<section>
+					<h2>ปาจื้อ</h2>
+					<p>
+						แกนวันเกิด {c.cn.master} ธาตุ
+						{["ไม้", "ไฟ", "ดิน", "ทอง", "น้ำ"][Math.floor(q.facts.bazi! / 2)]}{" "}
+						{
+							[
+								"ถ้าอยากเริ่มต้นใหม่ คุณอยากฝึกเรื่องไหนก่อน",
+								"มีเรื่องอะไรที่อยากเล่าให้คนสำคัญฟัง",
+								"ตอนนี้อะไรช่วยให้รู้สึกมั่นคง",
+								"มีภาระไหนที่อยากวางลงเพื่อให้วันเบาขึ้น",
+								"ลองนึกถึงทางอื่นที่ยังไม่ได้ลอง",
+							][Math.floor(q.facts.bazi! / 2)]
+						}
+					</p>
+					<p>ใช้เวลาท้องถิ่นตามหน้าปัดและเกณฑ์สารทของไลบรารี ไม่ปรับเวลาสุริยะจริง</p>
+					{c.cn.rows.map((row, i) => (
+						<p key={String(i)}>
+							<b>
+								เสา{["ปี", "เดือน", "วัน", "เวลา"][i]} {row[0] || "อยู่ช่วงเปลี่ยนสารท"}
+							</b>{" "}
+							{row.length > 0 && (
+								<>
+									ธาตุ {row[1]} ธาตุแฝง {row[2]} สิบเทพ {row.slice(3).join(" ")}
+								</>
+							)}
+						</p>
+					))}
+					<p>
+						{c.cn.luck.length > 0 && "เริ่มรอบสิบปี ค.ศ. " + c.cn.luck.join(" / ")}
+					</p>
+					<Evidence ids={["bazi"]} system="bazi" v={v} />
+				</section>
+			)}
+			{c.we && (
+				<section>
+					<h2>ดวงตะวันตก</h2>
+					<p>
+						ระบบสายนะ หนึ่งราศีต่อเรือน{" "}
+						{b !== undefined ? prompts[b] : "อาทิตย์คาบเกี่ยวราศี"}
+					</p>
+					<Wheel points={c.we.points} />
+					<details>
+						<summary>มุมสัมพันธ์และดาวจร</summary>
+						<p>{c.we.aspects.join(" / ") || "ไม่มีมุมที่ระบุได้"}</p>
+						<p>ต้นวันตามเวลาไทย {c.we.transit.join(" / ")}</p>
+					</details>
+					<Evidence ids={["western"]} system="western" v={v} />
+				</section>
+			)}
+			{q.deck && (
+				<section>
+					<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
+					{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
+						<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>
+					)}
+					<Spread key={r.id} data={r} deck={q.deck} />
+					<Evidence
+						ids={
+							q.deck === "tarot" || q.deck === "lenormand"
+								? [q.deck]
+								: ["original"]
+						}
+						v={v}
+						system={q.deck}
+					/>
+				</section>
+			)}
+			{r.rules.map((x) => (
+				<p key={x.id}>
+					<b>{x.title}</b> {x.text} ({x.id} / {x.system} / creative / {x.source}{" "}
+					/ {x.section} / KM {v})
+				</p>
+			))}
+			<section>
+				<h2>สีและเลขประจำวัน</h2>
+				{[new Date(q.day).getUTCDay(), c.weekday].map((x, i) =>
+					x === null ? null : (
+						<p key={String(i)}>
+							<span className="swatch" style={{ background: swatches[x] }} />
+							{i ? "สีตามวันเกิด" : "สีวันนี้"} สี{colors[x][0]}
+							{swatches[x] !== colors[x][1] &&
+								" · สีตัวอย่างที่ผู้ดูแลเลือก " + swatches[x]}
+						</p>
+					),
+				)}
+				<p>
+					เลขเล่นสนุก {(c.digit + r.offset) % 10} คิดจากวันที่อ่าน
+					{c.weekday !== null ? "และวันเกิด" : ""}{" "}
+					{r.offset ? "ปรับค่า " + r.offset : ""} ไม่มีผลต่อโอกาสถูกรางวัล
+				</p>
+				<Evidence ids={["weekday"]} v={v} system="symbols" />
+			</section>
+			<details>
+				<summary>รายละเอียดผลคำนวณและรหัสอ้างอิง</summary>
+				<p>ข้อมูลในส่วนนี้อาจบอกวันเกิดได้ ควรเก็บไว้ดูเอง</p>
+				<pre>{resultEnvelope(c, r, q)}</pre>
+			</details>
+			<p>{disclaimer}</p>
+			{feedback || (
+				<div className="actions">
+					{["มีประโยชน์", "ไม่ตรงประเด็น"].map((x, i) => (
+						<button
+							type="button"
+							key={x}
+							onClick={() =>
+								api("feedback", { id: q.id, value: i ? -1 : 1 })
+									.then(() => set("ขอบคุณที่บอกเรา"))
+									.catch(() => set("บันทึกไม่ได้"))
+							}
+						>
+							{x}
+						</button>
+					))}
+				</div>
+			)}
+		</article>
+	);
+}

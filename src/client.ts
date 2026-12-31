@@ -1,0 +1,67 @@
+import type { Config } from "./config";
+import type { Card } from "./cards";
+export type Today = {
+	day: string;
+	mode: string;
+	used: number;
+	general: number;
+	custom: boolean;
+	notice: string;
+	blocked: string[];
+	ai: boolean;
+	glossary: Config["rules"];
+	swatches: string[];
+};
+export type Receipt = {
+	swatches: string[];
+	id: string;
+	version: number;
+	cards: (Card & { reversed: boolean })[];
+	choice: number;
+	ai: boolean;
+	rules: Config["rules"];
+	credit: string;
+	offset: number;
+};
+const errors: Record<string, string> = {
+	rights: "ยืนยันสิทธิ์เนื้อหาของร่างนี้ด้วยรหัสผ่านก่อนทดสอบ",
+	login: "เข้าสู่ระบบไม่ได้ โปรดตรวจอีเมลและรหัสผ่าน",
+	reauth: "ยืนยันรหัสผ่านไม่สำเร็จ",
+	day: "ขึ้นวันใหม่แล้ว โปรดตรวจสิทธิ์อีกครั้ง",
+	quota: "วันนี้ใช้สิทธิ์ครบหรือเลือกอีกโหมดแล้ว",
+	pending: "กำลังจัดคำอ่าน ลองรับผลเดิมอีกครั้ง",
+	cookie: "โปรดเปิดคุกกี้ของเว็บนี้",
+	config: "ตรวจขั้นตอน ช่องข้อความ และตัวแปรอีกครั้ง",
+	unverified: "ตรวจหลักฐานความรู้หรือเลือกผู้ให้บริการที่พร้อมใช้",
+	stale: "มีการแก้ไขจากอีกหน้าต่าง โหลดฉบับล่าสุดก่อน",
+	test: "บันทึกและทดสอบฉบับนี้ก่อนเผยแพร่",
+	conflict: "คำขอนี้เคยใช้แล้ว",
+	busy: "ระบบรับคำขอครบแล้ว ลองใหม่ภายหลัง",
+};
+export async function api<T>(
+	path: string,
+	data?: unknown,
+	csrf = "",
+): Promise<T> {
+	const r = await fetch(
+		"/api/" + path,
+		data === undefined
+			? { cache: "no-store" }
+			: {
+					method: "POST",
+					headers: { "content-type": "application/json", "X-CSRF": csrf },
+					body: JSON.stringify(data),
+				},
+	);
+	const x = (await r.json()) as T & { error: string };
+	if (!r.ok) throw Error(errors[x.error] ?? "เชื่อมต่อไม่ได้ ลองอีกครั้งโดยใช้คำขอเดิม");
+	return x;
+}
+const nonce = crypto.randomUUID();
+export async function binding(p: unknown, id: string) {
+	const raw = new TextEncoder().encode(nonce + id + JSON.stringify(p));
+	return Array.from(
+		new Uint8Array(await crypto.subtle.digest("SHA-256", raw)),
+		(x) => x.toString(16).padStart(2, "0"),
+	).join("");
+}

@@ -147,7 +147,11 @@ function Guest() {
 	}
 	const refreshSequence = useRef(0);
 	const [pending, setPending] = useState<Unfinished>();
+	// Concurrent first visits in one tab could install competing guest cookies.
+	const establishingGuest = useRef(false);
 	const refresh = useCallback(() => {
+		if (establishingGuest.current) return;
+		establishingGuest.current = !lastDay.current;
 		const sequence = ++refreshSequence.current;
 		api<Today>("today")
 			.then((x) => {
@@ -167,6 +171,9 @@ function Guest() {
 			.catch(() => {
 				if (sequence === refreshSequence.current)
 					error("โหลดสิทธิ์ไม่ได้ โปรดลองใหม่");
+			})
+			.finally(() => {
+				establishingGuest.current = false;
 			});
 	}, []);
 	useEffect(() => {

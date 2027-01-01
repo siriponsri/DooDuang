@@ -37,6 +37,7 @@ for (const width of [390, 1366]) {
 				else await route.fulfill({ response });
 			});
 			await page.goto("/");
+			await expect(button(/เปิดรายงาน/)).toBeEnabled();
 			await expect(button("งาน")).toBeEnabled();
 			if (!overview) await button("ใช้พื้นมืด").click();
 			if (overview) {
@@ -198,3 +199,46 @@ for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 		},
 	);
 }
+
+test("focus during the first quota request cannot create two guest sessions", async ({
+	page,
+}) => {
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	let signal!: () => void;
+	const first = new Promise<void>((resolve) => {
+		signal = resolve;
+	});
+	let requests = 0;
+	await page.route("**/api/today", async (route) => {
+		requests++;
+		signal();
+		await gate;
+		await route.continue();
+	});
+	await page.goto("/");
+	await first;
+	await page.evaluate(() => {
+		window.dispatchEvent(new Event("focus"));
+		window.dispatchEvent(new Event("focus"));
+	});
+	release();
+	await expect(page.getByRole("button", { name: /เปิดรายงาน/ })).toBeEnabled();
+	expect(requests).toBe(1);
+});
+
+test("a failed initial quota check releases the lock for an explicit retry", async ({
+	page,
+}) => {
+	let calls = 0;
+	await page.route("**/api/today", async (route) => {
+		if (++calls === 1) await route.abort("failed");
+		else await route.continue();
+	});
+	await page.goto("/");
+	await page.getByRole("button", { name: "โหลดสิทธิ์ไม่ได้ โปรดลองใหม่" }).click();
+	await expect(page.getByRole("button", { name: /เปิดรายงาน/ })).toBeEnabled();
+	expect(calls).toBe(2);
+});

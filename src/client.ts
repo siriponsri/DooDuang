@@ -53,7 +53,10 @@ export async function api<T>(
 		r = await fetch(
 			"/api/" + path,
 			data === undefined
-				? { cache: "no-store" }
+				? {
+						cache: "no-store",
+						signal: path === "today" ? AbortSignal.timeout?.(30000) : undefined,
+					}
 				: {
 						method: "POST",
 						headers: { "content-type": "application/json", "X-CSRF": csrf },

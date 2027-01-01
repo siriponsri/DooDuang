@@ -28,6 +28,26 @@ export const colors = [
 	["ม่วง", "#9864b2"],
 ];
 export const sources = {
+	phase: [
+		"AE-Q",
+		"จังหวะดวงจันทร์ทางดาราศาสตร์",
+		"Astronomy Engine",
+		"2.1.19",
+		"https://github.com/cosinekitty/astronomy",
+		"SearchMoonQuarter และ NextMoonQuarter เทียบปฏิทิน NASA ตามเวลาสากล",
+		"MIT, independently calculated",
+		"geocentric",
+	],
+	book: [
+		"TH-JAK-2469",
+		"หนังสือจักรทีปนี ตำราโหราศาสตร์",
+		"กรมพระปรมานุชิตชิโนรส",
+		"พ.ศ. 2469",
+		"https://th.wikisource.org/wiki/ไฟล์:จักรทีปนี_-_ปรมานุชิต_-_๒๔๖๙.pdf#page=30",
+		"ฉบับพิมพ์หน้า ๒๒ ภาพสแกนลำดับที่ ๓๐ อ่านเทียบต้นฉบับเฉพาะข้อความที่ระบุ",
+		"historical reference, original commentary",
+		"chakrathipani",
+	],
 	thai: [
 		"TH-ENGINE",
 		"สุริยยาตร์และทักษา",
@@ -142,6 +162,8 @@ export const sources = {
 export type Source = keyof typeof sources;
 export type System = keyof typeof systems;
 export const rules: Record<Source, string[]> = {
+	phase: ["phase.bangkok-civil-window"],
+	book: ["chak.22.planet-sign"],
 	thai: [
 		"surya.ten-points",
 		"surya.lakkhana-whole-sign",
@@ -173,7 +195,7 @@ export const rules: Record<Source, string[]> = {
 export const editorial: Record<string, string[]> = {
 	thai: ["sign.reflection"],
 	western: ["sign.reflection", "whole-sign.mean-obliquity", "aspects.orb3"],
-	life: ["life.reflect"],
+	life: ["life.reflect", "graph.compare"],
 	bazi: ["day-master.reflect"],
 	symbols: ["digit.date-fold31"],
 	tarot: ["cards.thai-individual.v2"],
@@ -183,7 +205,7 @@ export const editorial: Record<string, string[]> = {
 	custom: ["deck.original-approved"],
 };
 // Bump this edition only when bundled editorial content changes.
-export const contentEdition = "K3.0";
+export const contentEdition = "K4.0";
 export function sourceEdition(system: string, revision: number) {
 	return system === "custom" ? "admin-" + revision : contentEdition;
 }

@@ -43,6 +43,8 @@ const packages = Object.entries(manifest.packages)
 	});
 const original = [
 	"src/Almanac.tsx",
+	"src/almanacKnowledge.ts",
+	"src/phase-minutes.json",
 	"src/Dao.tsx",
 	"src/Firmament.tsx",
 	"src/reportPdf.ts",

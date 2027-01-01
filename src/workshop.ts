@@ -33,6 +33,18 @@ export function synthetic(
 }
 export const ready = (env: Env) =>
 	env.TYPHOON_LAB === "synthetic-v1" && !!env.TYPHOON_API_KEY;
+// Only the owner of the API account may invoke it, even if other admins exist.
+export async function isEditor(env: Env, email: string) {
+	if (!ready(env) || !env.TYPHOON_EDITOR || !email) return false;
+	const digest = await crypto.subtle.digest(
+		"SHA-256",
+		new TextEncoder().encode(email.trim().toLowerCase()),
+	);
+	const hex = Array.from(new Uint8Array(digest), (n) =>
+		n.toString(16).padStart(2, "0"),
+	).join("");
+	return hex === env.TYPHOON_EDITOR;
+}
 export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 	if (!ready(env)) return { status: "disabled" };
 	const start = Date.now(),
@@ -86,6 +98,12 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 			[sample],
 			guard,
 		)[0];
+		if (
+			draft &&
+			(!draft.text.startsWith(sample.notes[0].text + " ") ||
+				draft.text.length < sample.notes[0].text.length + 16)
+		)
+			return { status: "rejected" };
 		const n = result.usage?.total_tokens;
 		return {
 			status: draft ? "draft" : "rejected",

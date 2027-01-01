@@ -11,6 +11,7 @@ export type Env = {
 	AI?: Ai;
 	TYPHOON_API_KEY?: string;
 	TYPHOON_LAB?: string;
+	TYPHOON_EDITOR?: string;
 	FREE_MODEL?: string;
 	RELEASE?: string;
 };

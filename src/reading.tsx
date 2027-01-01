@@ -1,3 +1,10 @@
+import {
+	lunarWindow,
+	graphReading,
+	explainColumn,
+	folioMatches,
+} from "./almanacKnowledge";
+import type { Topic } from "./reflections";
 import { Dao } from "./Dao";
 import { Story, Guide } from "./Story";
 import { editorial } from "./editorial";
@@ -39,6 +46,15 @@ export function compute(
 	const use = (s: System) => !!birth && (overview || system === s);
 	const th =
 		birth && use("thai") && birth.zone === "Asia/Bangkok" ? thai(birth) : null;
+	const moon =
+		birth && th
+			? lunarWindow(
+					birth.d.toZonedDateTime(birth.zone).epochMilliseconds,
+					birth.d.add({ days: 1 }).toZonedDateTime(birth.zone)
+						.epochMilliseconds,
+				)
+			: null;
+	const folios = th && birth?.exact ? folioMatches(th.points) : [];
 	const gr =
 		birth && use("life") && birth.zone === "Asia/Bangkok" && birth.dayKnown
 			? life(birth)
@@ -58,6 +74,8 @@ export function compute(
 		throw Error("ข้อมูลยังไม่พอสำหรับวิธีนี้ ลองเลือกปาจื้อหรือเปิดไพ่");
 	return {
 		th,
+		moon,
+		folios,
 		gr,
 		cn,
 		we,
@@ -170,10 +188,12 @@ function Wheel({ points }: { points: NonNullable<Chart["th"]>["points"] }) {
 		</div>
 	);
 }
-function Graph({ g }: { g: NonNullable<Chart["gr"]> }) {
+function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
+	const [col, pickCol] = useState(0);
 	const [selected, set] = useState(g.age % 12),
 		[nine, toggle] = useState(false);
 	const age = g.age - (g.age % 12) + selected + 1;
+	const note = graphReading(g.values, selected, topic, age);
 	return (
 		<>
 			<p>
@@ -245,6 +265,15 @@ function Graph({ g }: { g: NonNullable<Chart["gr"]> }) {
 				อายุย่าง {age} ปี ค่าตามตำรา {g.values[selected]} จาก 12 เป็นสัญลักษณ์ตามรอบปี
 				ใช้ทำนายอายุขัยไม่ได้
 			</p>
+			<details>
+				<summary>เทียบกับปีก่อน</summary>
+				<p aria-live="polite">{note.fact}</p>
+				<p>คำชวนคิดเรื่อง{topics[topic]}จากกองบรรณาธิการ</p>
+				<p>{note.text}</p>
+				<small>
+					DD-ORIGINAL / {note.id} / {contentEdition}
+				</small>
+			</details>
 			<h3>เลข 7 ตัว</h3>
 			<button type="button" aria-pressed={nine} onClick={() => toggle(!nine)}>
 				{nine ? "แสดง 4 ฐาน" : "แสดงครบ 9 ฐาน"}
@@ -261,6 +290,27 @@ function Graph({ g }: { g: NonNullable<Chart["gr"]> }) {
 					))}
 				</tbody>
 			</table>
+			<details>
+				<summary>ตัวเลขในแต่ละฐานมาจากไหน</summary>
+				<label>
+					เลือกช่องที่จะดูวิธีคิด
+					<select value={col} onChange={(e) => pickCol(Number(e.target.value))}>
+						{g.rows[0].map((_, i) => (
+							<option key={String(i)} value={i}>
+								ช่องที่ {i + 1}
+							</option>
+						))}
+					</select>
+				</label>
+				<div aria-live="polite">
+					{explainColumn(g.rows, col)
+						.slice(0, nine ? 6 : 1)
+						.map((x) => (
+							<p key={x}>{x}</p>
+						))}
+				</div>
+				{!nine && <p>เลือกแสดงครบ 9 ฐานเพื่อดูวิธีคิดต่อ</p>}
+			</details>
 			<details>
 				<summary>มหาทักษา 108 ปี</summary>
 				{g.cycle.length
@@ -317,6 +367,9 @@ function cardTitle(deck: string, card: { id: string; name: string }) {
 export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 	const groups: [string, Source[], unknown][] = [];
 	if (c.th) groups.push(["thai", ["thai"], c.th]);
+	if (c.moon) groups.push(["astronomy", ["phase"], c.moon]);
+	if (c.folios?.length)
+		groups.push(["history", ["book"], { passages: c.folios }]);
 	if (c.gr) groups.push(["life", ["life", "graph", "cycle", "sub"], c.gr]);
 	if (c.cn) groups.push(["bazi", ["bazi"], c.cn]);
 	if (c.we) groups.push(["western", ["western"], c.we]);
@@ -814,6 +867,51 @@ export function Reading({
 							</div>
 						))}
 					</details>
+					{c.moon && (
+						<details>
+							<summary>ดวงจันทร์ช่วงวันเกิด</summary>
+							<p>
+								ปฏิทินไทยระบุว่า{c.th.lunar}{" "}
+								ส่วนด้านล่างแสดงวันที่ดวงจันทร์เปลี่ยนระยะตามเวลาประเทศไทย
+								วันเพ็ญตามปฏิทินกับเวลาที่ดวงจันทร์เต็มดวงอาจต่างกันได้
+							</p>
+							{[c.moon.before, c.moon.today, c.moon.after].map(
+								(x) =>
+									x && (
+										<p key={x.id}>
+											{x.name} วันที่ {x.date}
+											{x === c.moon?.today ? " ตรงกับวันเกิด" : ""}
+											<br />
+											<small>{x.id}</small>
+										</p>
+									),
+							)}
+							<Evidence ids={["phase"]} v={v} system="astronomy" />
+						</details>
+					)}
+					{c.folios?.length > 0 && (
+						<details>
+							<summary>อ่านคู่กับตำราจักรทีปนี</summary>
+							<p>
+								หนังสือฉบับ พ.ศ. 2469 หน้า ๒๒ กล่าวถึงดาวในราศีเหล่านี้
+								ข้อความต่อไปนี้สรุปความเชื่อในยุคนั้น ส่วนคำชวนคิดเป็นงานเขียนร่วมสมัยของ
+								DooDuang
+							</p>
+							{c.folios.map((x) => (
+								<div key={x.id}>
+									<h3>
+										{x.name}ในราศี{signs[x.sign]}
+									</h3>
+									<p>{x.gloss}</p>
+									<p>{x.reflection}</p>
+									<small>
+										{x.id} / DD-ORIGINAL / {contentEdition}
+									</small>
+								</div>
+							))}
+							<Evidence ids={["book"]} v={v} system="history" />
+						</details>
+					)}
 					<Evidence ids={["thai"]} v={v} system="thai" />
 				</section>
 			)}
@@ -825,7 +923,7 @@ export function Reading({
 						ค่าบนกราฟใช้เทียบช่วงอายุในรอบ 12 ปี ลองเลือกอายุที่ผ่านมา
 						แล้วนึกถึงเรื่องที่คุณให้เวลามากที่สุดในปีนั้น
 					</p>
-					<Graph g={c.gr} />
+					<Graph g={c.gr} topic={q.topic} />
 					<Evidence
 						ids={["thai", "life", "graph", "cycle", "sub"]}
 						system="life"

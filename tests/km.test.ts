@@ -25,7 +25,7 @@ const sample = synthetic("work", 0, 0);
 const correct = {
 	id: "demo",
 	ids: sample.notes.map((x) => x.id),
-	text: "จุดตัดสินใจอยู่ที่เนื้องาน เจ้าชะตาควรเทียบกิจวัตรจริงของตำแหน่งใหม่กับงานที่ทำอยู่",
+	text: sample.notes[0].text + " ถ้าปัญหาอยู่ที่วิธีทำงาน การย้ายทีมก็เป็นทางเลือก",
 };
 const check = (x: unknown) =>
 	parseDraft(JSON.stringify([x]), [sample], guard)[0];
@@ -95,6 +95,30 @@ it("synthetic lab cannot receive raw questions or chart data", async () => {
 		content: expect.stringContaining("บุคคลที่สาม"),
 	});
 	expect(fn.mock.calls[0][1].redirect).toBe("error");
+});
+it("withholds a draft that rewrites the locked premise", async () => {
+	vi.stubGlobal(
+		"fetch",
+		vi
+			.fn()
+			.mockResolvedValue(
+				Response.json({
+					choices: [
+						{
+							message: {
+								content: JSON.stringify([
+									{
+										...correct,
+										text: "เนื้อหานี้เปลี่ยนจากต้นฉบับทั้งที่ใช้รหัสประเด็นเดิมครบถ้วน",
+									},
+								]),
+							},
+						},
+					],
+				}),
+			),
+	);
+	expect((await workshop(env, fixture)).status).toBe("rejected");
 });
 it("lab fails closed on malformed, exhausted and rate limited replies", async () => {
 	vi.stubGlobal(

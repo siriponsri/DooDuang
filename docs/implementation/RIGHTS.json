@@ -1,5 +1,5 @@
 {
-  "contentEdition": "K3.0",
+  "contentEdition": "K4.0",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -183,6 +183,14 @@
       "sha256": "817a7bd738cab8de08ce7d946e816b496cb29953ce5700c1fd5361bb2eea4497"
     },
     {
+      "file": "src/almanacKnowledge.ts",
+      "sha256": "02e381488bd92ed4ade8f4a367341e42a5038d8d4c4237139948d1834a320cfe"
+    },
+    {
+      "file": "src/phase-minutes.json",
+      "sha256": "3ce536a921c89157ac1b0afe66a4453a94b02d54b7ad419def7c3440abda5d4a"
+    },
+    {
       "file": "src/Dao.tsx",
       "sha256": "72a967e6e4c8502678401f59847f9aefa5034e6266454b8194e6b204e1dbae4f"
     },
@@ -204,7 +212,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "bf0fce2376b36294d27a038275c04dfa5475a36faafa295e9b1ec595fa55b552"
+      "sha256": "e7d819a32043729f8e51496c87fec624a510019f8ca40f3e8540fc7e62d2b3a9"
     },
     {
       "file": "src/reflections.ts",
@@ -224,7 +232,7 @@
     },
     {
       "file": "src/composer.ts",
-      "sha256": "129443bb74a11792a35bf3bb766d945b0857b75d73ff758d8d17d77a7e0f85cf"
+      "sha256": "c9a532ef15d2a27fbb31231ac21d100703cd2fffa9a121dacac544f4802c7299"
     },
     {
       "file": "src/engines.ts",
@@ -236,7 +244,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "6aec59215cdf89b12872c3d6d5dc00b742566fa9c22d1166364e05a301524a35"
+      "sha256": "d03c4971633046593279bb8697f9d3b078d434eec37c79dda1725d5082f8bd65"
     },
     {
       "file": "public/method.html",
@@ -244,6 +252,18 @@
     }
   ],
   "methods": [
+    {
+      "id": "phase.bangkok-civil-window",
+      "source": "AE-Q",
+      "scope": "SearchMoonQuarter และ NextMoonQuarter เทียบปฏิทิน NASA ตามเวลาสากล",
+      "rights": "MIT, independently calculated"
+    },
+    {
+      "id": "chak.22.planet-sign",
+      "source": "TH-JAK-2469",
+      "scope": "ฉบับพิมพ์หน้า ๒๒ ภาพสแกนลำดับที่ ๓๐ อ่านเทียบต้นฉบับเฉพาะข้อความที่ระบุ",
+      "rights": "historical reference, original commentary"
+    },
     {
       "id": "surya.ten-points",
       "source": "TH-ENGINE",
@@ -393,7 +413,8 @@
       "aspects.orb3"
     ],
     "life": [
-      "life.reflect"
+      "life.reflect",
+      "graph.compare"
     ],
     "bazi": [
       "day-master.reflect"

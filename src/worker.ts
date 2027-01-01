@@ -1,4 +1,4 @@
-import { workshop, ready, labRequest } from "./workshop";
+import { workshop, isEditor, labRequest } from "./workshop";
 import { purge, sessionSQL, dayKey, ownerStatement } from "./policy";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
@@ -401,7 +401,7 @@ app.get("/api/admin/state", async (c) => {
 		active = await version(db, s.active);
 	const list = async (sql: string) => (await db.prepare(sql).all()).results;
 	return c.json({
-		typhoonLab: ready(c.env),
+		typhoonLab: await isEditor(c.env, c.get("email")),
 		csrf: c.get("csrf"),
 		email: c.get("email"),
 		generation: s.generation,
@@ -584,6 +584,8 @@ app.post("/api/admin/change", async (c) => {
 	return rs[1].meta.changes ? c.json({ ok: true }) : err(c, "stale", 409);
 });
 app.post("/api/admin/typhoon", async (c) => {
+	if (!(await isEditor(c.env, c.get("email"))))
+		return c.json({ status: "disabled" });
 	const request = labRequest.safeParse(await c.req.json().catch(() => null));
 	if (!request.success) return err(c, "input");
 	return c.json(await workshop(c.env, request.data));

@@ -94,3 +94,18 @@ it("compares both observed Sun combinations for each sign without counting a sec
 			expect(synthesize(notes, false)).toEqual([]);
 		}
 });
+
+it("keeps the comparison tied to the two selected prompts", () => {
+	for (const [thai, western, required, excluded] of [
+		[3, 3, /เวลา.*พูด.*ต้องการ/, /รับปาก|คำมั่น|ช่วย/],
+		[10, 11, /เป้าหมาย.*คิดก่อนตอบ/, /ส่วนใหญ่|ลงคะแนน/],
+		[5, 5, /จำเป็น.*ทีละขั้น/, /เรียบร้อย|ความสวย/],
+	] as const) {
+		const [pair] = synthesize(
+			retrieve("today", -1, { thai, western }).notes,
+			true,
+		);
+		expect(pair.text).toMatch(required);
+		expect(pair.text).not.toMatch(excluded);
+	}
+});

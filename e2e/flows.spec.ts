@@ -89,6 +89,13 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await page.getByLabel("รหัสผ่าน").fill(account.password);
 	await button(page, "เข้าสู่ระบบ").click();
 	await expect(page.getByRole("heading", { name: "จัดการคำอ่าน" })).toBeVisible();
+	await button(page, "คลังความรู้").click();
+	await page.getByText(/เปิดดูบทอ่านตามสถานการณ์/).click();
+	const deep = page.locator("#situations");
+	await deep.getByLabel("เรื่องที่สนใจ").selectOption("today.18");
+	await deep.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("4");
+	await deep.getByLabel("มุมที่อยากอ่าน").selectOption("11");
+	await expect(deep).toContainText("deep.today.18.11.4");
 	await button(page, "ทดลองโมเดล").click();
 	await page.getByLabel("บริบท").selectOption("1");
 	await expect(

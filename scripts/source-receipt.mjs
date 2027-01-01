@@ -1,4 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
+import { receipt } from "./interpretations.mjs";
+import { readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 const manifest = JSON.parse(readFileSync("package-lock.json"));
 function hash(file) {
@@ -42,6 +44,11 @@ const packages = Object.entries(manifest.packages)
 		};
 	});
 const original = [
+	"src/DeepReading.tsx",
+	...readdirSync("src/interpretations")
+		.filter((f) => f.endsWith(".ts"))
+		.sort()
+		.map((f) => "src/interpretations/" + f),
 	"src/Almanac.tsx",
 	"src/almanacKnowledge.ts",
 	"src/phase-minutes.json",
@@ -110,6 +117,7 @@ console.log(
 			editorial,
 			inventory,
 			articles,
+			interpretations: receipt(),
 			reportFonts: [
 				"THSarabunNew.ttf",
 				"THSarabunNew-Bold.ttf",

@@ -27,6 +27,17 @@ for (const width of [320, 390, 1366, 1920])
 			await btn(/^ตอนนี้ /).click();
 			await expect(btn(/^ตอนนี้ /)).toHaveAttribute("aria-pressed", "true");
 			await btn(/^ทางเลือก /).click();
+			const deep = page.locator("#situations");
+			await deep.getByLabel("เรื่องที่สนใจ").selectOption("work.0");
+			await deep.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("3");
+			await deep.getByLabel("มุมที่อยากอ่าน").selectOption("7");
+			await expect(deep).toContainText("ข้อเสนอที่ให้ตอบภายในวันนี้");
+			await expect(deep).toContainText("ขอให้อีกฝ่ายยืนยัน");
+			await expect(deep).toContainText("deep.work.0.7.3");
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth),
+			).toBe(width);
+			await deep.screenshot({ path: ".local/k5-deep-" + width + ".png" });
 			await btn("เปิดเลขเล่นสนุก").click();
 			await expect(btn("กลับไปดูสีวันนี้")).toBeVisible();
 			await page.evaluate(() => window.scrollTo(0, 0));
@@ -40,6 +51,7 @@ for (const width of [320, 390, 1366, 1920])
 			await expect(page.getByText("อีกมุมที่น่าคิด")).toBeVisible();
 			await btn(/อ่านอีกครั้ง งาน/).click();
 			await expect(page.locator(".chapter button")).toHaveCount(3);
+			await expect(deep.getByLabel("ตอนนี้เป็นอย่างไร")).toHaveValue("3");
 			expect(reads).toBe(1);
 			await btn("กลับหน้าแรก").first().click();
 			await btn(/^ภาพรวม/).click();
@@ -115,6 +127,10 @@ test("overview with birth date only and five cards exports without a second rese
 	await page.getByText("เลือกสำรับและจำนวนไพ่เอง").click();
 	await page.getByLabel("จำนวนไพ่").selectOption("5");
 	await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+	await page
+		.locator("#situations")
+		.getByLabel("เรื่องที่สนใจ")
+		.selectOption("love.4");
 	const pdf = page.waitForEvent("download");
 	await page.getByRole("button", { name: "ดาวน์โหลด PDF" }).click();
 	await (await pdf).saveAs(".local/overview-minimal.pdf");

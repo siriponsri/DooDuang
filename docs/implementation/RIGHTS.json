@@ -1,5 +1,5 @@
 {
-  "contentEdition": "K4.0",
+  "contentEdition": "K5.0",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -179,6 +179,58 @@
   ],
   "original": [
     {
+      "file": "src/DeepReading.tsx",
+      "sha256": "9e6ec8c2c6609186964a2c7de2e233d7134e48ce0576b109bfaf6dbebf7affd9"
+    },
+    {
+      "file": "src/interpretations/choiceActions.ts",
+      "sha256": "7976b7546b513e85ecd253662d54c4041cb140bc8569e36eb7b05a7c9330b735"
+    },
+    {
+      "file": "src/interpretations/choiceAngles.ts",
+      "sha256": "8933b9ec9fc09a1c5a37c9534038b34f77584d3303da50e13a87a1e87f6126ae"
+    },
+    {
+      "file": "src/interpretations/criteria.ts",
+      "sha256": "0430e43128b5efa271e5a90a5bbb981d632d4c63112f81fbe8a8d491dc82f94b"
+    },
+    {
+      "file": "src/interpretations/index.ts",
+      "sha256": "40e46544f13854d20ee47a7014b7da0b08c746cb21deb4bfc4da1071206f3626"
+    },
+    {
+      "file": "src/interpretations/loveActions.ts",
+      "sha256": "ce1bc9aad682becaf926f7abdeb44644c2fdd7b416be90fc5d2061897a905a49"
+    },
+    {
+      "file": "src/interpretations/loveAngles.ts",
+      "sha256": "a07bf8bf44d495e5922e67c3eb21fc11fec847820f2c7e544cb80ed10eeb63a1"
+    },
+    {
+      "file": "src/interpretations/moneyActions.ts",
+      "sha256": "5c351cc4d5663c6c3f3932975a1e99ee86f7e91be487dca8a3d787e079471f12"
+    },
+    {
+      "file": "src/interpretations/moneyAngles.ts",
+      "sha256": "f202988a7398cd5f755880693350d9c636c32a97a2f0fc8710acc81ea1d4ddbb"
+    },
+    {
+      "file": "src/interpretations/todayActions.ts",
+      "sha256": "9fb4667f1138b49e2365e5a3a2d1021349ebadcb14445bfc52612c62c4095856"
+    },
+    {
+      "file": "src/interpretations/todayAngles.ts",
+      "sha256": "fe0b48636bc05d4e0aefc179a5fd11069cbfbb7460b290265a96fbad06d7dab3"
+    },
+    {
+      "file": "src/interpretations/workActions.ts",
+      "sha256": "646ff30ade7f684610666488fd2823e1cd1ff9ab9085f7b72dbac4203a4bd1cc"
+    },
+    {
+      "file": "src/interpretations/workAngles.ts",
+      "sha256": "57fa826b7dff08dc091ff08220db54f2cd882fbebe62a4c57fa5ce14027289a3"
+    },
+    {
       "file": "src/Almanac.tsx",
       "sha256": "817a7bd738cab8de08ce7d946e816b496cb29953ce5700c1fd5361bb2eea4497"
     },
@@ -212,7 +264,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "1e9767c2cc2170f7bd0614f7736ba7a515be3ffe380faa9ff2b3a7361ea8cb09"
+      "sha256": "4de90a6663e810a06eb261eb2c2b97a92aac8d67e86f3fe3eedac2922357a353"
     },
     {
       "file": "src/reflections.ts",
@@ -248,7 +300,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "d03c4971633046593279bb8697f9d3b078d434eec37c79dda1725d5082f8bd65"
+      "sha256": "d67bd3fa5ff0f29c07c93cc1282aa4a484799e1638a83ad69de6fbb3e07ac4a7"
     },
     {
       "file": "public/method.html",
@@ -402,6 +454,12 @@
     },
     {
       "id": "editorial.v1",
+      "source": "DD-ORIGINAL",
+      "scope": "วิธีเรียบเรียงและเลขสัญลักษณ์",
+      "rights": "original"
+    },
+    {
+      "id": "reflection.situation.v1",
       "source": "DD-ORIGINAL",
       "scope": "วิธีเรียบเรียงและเลขสัญลักษณ์",
       "rights": "original"
@@ -1527,6 +1585,19 @@
       "sha256": "a428d36b6d4b93494be73b8898764f2f1fe3560b295867ae6d6b6d264e9670a5"
     }
   ],
+  "interpretations": {
+    "domain": 5,
+    "subject": 95,
+    "lens": 12,
+    "stage": 5,
+    "insight": 1140,
+    "check": 60,
+    "action": 475,
+    "id": 5700,
+    "minimum": 159,
+    "maximum": 253,
+    "sha256": "cc0fdfbae9970b74b0a8c61fe1a7286afce12c17af6329788c194636131f8a7a"
+  },
   "reportFonts": [
     {
       "name": "THSarabunNew.ttf",

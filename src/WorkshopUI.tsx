@@ -1,3 +1,4 @@
+import { LibraryPreview } from "./DeepReading";
 import { useState } from "react";
 import { editorial, editorialNotes } from "./editorial";
 import { retrieve, angles, situations, type Topic } from "./reflections";
@@ -66,27 +67,30 @@ export function Library() {
 		(x.id + " " + x.label + " " + x.text).includes(filter),
 	);
 	return (
-		<details>
-			<summary>ค้นบทอ่านประจำระบบ ({rows.length})</summary>
-			<p>
-				บทชวนคิดที่เขียนสำหรับเว็บ ใช้ประกอบผังโดยแยกจากคำอธิบายตามตำรา
-				เพิ่มกฎของคุณต่อท้ายได้ในแบบฟอร์มด้านล่าง
-			</p>
-			<label>
-				ค้นตามราศี ประเด็น หรือรหัส
-				<input value={filter} onChange={(e) => search(e.target.value)} />
-			</label>
-			<p>พบ {found.length} รายการ</p>
-			{found.map((x) => (
-				<p key={x.id}>
-					<b>{x.label}</b>
-					<br />
-					{x.text}
-					<br />
-					<small>DD-ORIGINAL / {x.id}</small>
+		<>
+			<LibraryPreview />
+			<details>
+				<summary>ค้นบทอ่านประจำระบบ ({rows.length})</summary>
+				<p>
+					บทชวนคิดที่เขียนสำหรับเว็บ ใช้ประกอบผังโดยแยกจากคำอธิบายตามตำรา
+					เพิ่มกฎของคุณต่อท้ายได้ในแบบฟอร์มด้านล่าง
 				</p>
-			))}
-		</details>
+				<label>
+					ค้นตามราศี ประเด็น หรือรหัส
+					<input value={filter} onChange={(e) => search(e.target.value)} />
+				</label>
+				<p>พบ {found.length} รายการ</p>
+				{found.map((x) => (
+					<p key={x.id}>
+						<b>{x.label}</b>
+						<br />
+						{x.text}
+						<br />
+						<small>DD-ORIGINAL / {x.id}</small>
+					</p>
+				))}
+			</details>
+		</>
 	);
 }
 type Result = {

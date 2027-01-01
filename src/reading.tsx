@@ -5,6 +5,8 @@ import {
 	folioMatches,
 } from "./almanacKnowledge";
 import type { Topic } from "./reflections";
+import { DeepReading, selected, type Choice } from "./DeepReading";
+import { perspective } from "./interpretations";
 import { Dao } from "./Dao";
 import { Story, Guide } from "./Story";
 import { editorial } from "./editorial";
@@ -368,7 +370,12 @@ function cardTitle(deck: string, card: { id: string; name: string }) {
 	);
 }
 // An immutable, local-only result. No profile fields or client math are trusted for authorization.
-export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
+export function resultEnvelope(
+	c: Chart,
+	r: Receipt,
+	q: RequestData,
+	entry?: ReturnType<typeof selected>,
+) {
 	const groups: [string, Source[], unknown][] = [];
 	if (c.th) groups.push(["thai", ["thai"], c.th]);
 	if (c.moon) groups.push(["astronomy", ["phase"], c.moon]);
@@ -439,18 +446,36 @@ export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 		],
 	}));
 	// Keep a serialized snapshot to ensure later UI selections cannot mutate the record.
-	return JSON.stringify(snapshot, null, 2);
+	return JSON.stringify(
+		entry
+			? [
+					...snapshot,
+					{
+						system_id: entry.system_id,
+						content_version: entry.content_version,
+						as_of: q.day,
+						evidence: [entry],
+					},
+				]
+			: snapshot,
+		null,
+		2,
+	);
 }
 export function Reading({
 	chart: c,
 	data: r,
 	concern = -1,
+	selection,
+	onSelectReading,
 	next,
 	q,
 	swatches,
 }: {
 	chart: Chart;
 	concern?: number;
+	selection?: Choice;
+	onSelectReading?: (choice: Choice) => void;
 	next?: () => void;
 	data: Receipt;
 	q: RequestData;
@@ -466,6 +491,15 @@ export function Reading({
 	const anchors = thaiFocus(c.th, c.gr, q.topic);
 	const wd = new Date(q.day).getUTCDay();
 	const first = r.cards[0];
+	const theme = perspective(q, first?.id);
+	const [localChoice, setLocal] = useState<Choice>({
+		topic: q.topic,
+		subject: concern,
+		stage: 0,
+		lens: -1,
+	});
+	const choice = selection ?? localChoice;
+	const entry = selected(choice, theme);
 	const main = reading.notes[0];
 	const caption: Record<string, string> = {
 		thai: "ผังไทย",
@@ -519,6 +553,16 @@ export function Reading({
 			if (c.cn) sourceKeys.push("bazi");
 			if (c.we) sourceKeys.push("western");
 			if (q.deck === "tarot" || q.deck === "lenormand") sourceKeys.push(q.deck);
+			const personal = entry
+				? {
+						heading: entry.subject + " เมื่อ" + entry.stage,
+						body: [
+							entry.insight,
+							"คำถามชวนคิด   " + entry.check,
+							"เริ่มตรงนี้   " + entry.action,
+						],
+					}
+				: null;
 			const chartNotes = reading.notes.map((n) => [
 				caption[n.system],
 				n.system === "thai" && a !== undefined
@@ -531,7 +575,7 @@ export function Reading({
 								? "ธาตุ" +
 									["ไม้", "ไฟ", "ดิน", "ทอง", "น้ำ"][Math.floor(q.facts.bazi / 2)]
 								: "ข้อมูลไม่พอ",
-				n.text.replace(/คุณ(?!ค่า|ภาพ|สมบัติ)/g, "เจ้าชะตา").replace(/^ลอง/, ""),
+				n.text.replace(/^ลอง/, ""),
 			]);
 			await downloadReport(
 				q.day,
@@ -619,12 +663,14 @@ export function Reading({
 										]),
 									},
 								},
-								{
+								personal ?? {
 									heading: "จุดที่ใช้ประกอบการอ่าน",
 									body: extra.slice(0, 3).map((n) => n.text),
 								},
 							]
-						: []),
+						: personal
+							? [personal]
+							: []),
 					{
 						heading: "คำอ่านนี้มาจากไหน",
 						pageTitle: "ที่มาและวิธีอ่าน",
@@ -676,9 +722,7 @@ export function Reading({
 						{main && (
 							<p>
 								{caption[main.system]}เน้นให้
-								{main.text
-									.replace(/^ลอง/, "")
-									.replace(/คุณ(?!ค่า|ภาพ|สมบัติ)/g, "เจ้าชะตา")}
+								{main.text.replace(/^ลอง/, "")}
 							</p>
 						)}
 						<small>{limits}</small>
@@ -701,6 +745,7 @@ export function Reading({
 						{c.cn && <a href="#china">ปาจื้อ</a>}
 						{c.we && <a href="#west">ตะวันตก</a>}
 						<a href="#deck">ไพ่</a>
+						<a href="#situations">เรื่องใกล้ตัว</a>
 					</nav>
 				</>
 			)}
@@ -735,6 +780,14 @@ export function Reading({
 					/>
 				</section>
 			)}
+			<DeepReading
+				key={r.id}
+				domain={q.topic}
+				selection={choice}
+				change={onSelectReading ?? setLocal}
+				theme={theme}
+				overview={q.mode === "overview"}
+			/>
 			<section className="interpret">
 				<h2>{reading.label === "ภาพรวม" ? lead : reading.label}</h2>
 				{main && (
@@ -1010,7 +1063,7 @@ export function Reading({
 			<details>
 				<summary>รายละเอียดผลคำนวณและรหัสอ้างอิง</summary>
 				<p>ข้อมูลในส่วนนี้อาจบอกวันเกิดได้ ควรเก็บไว้ดูเอง</p>
-				<pre>{resultEnvelope(c, r, q)}</pre>
+				<pre>{resultEnvelope(c, r, q, entry)}</pre>
 			</details>
 			<p>{disclaimer}</p>
 			{feedback || (

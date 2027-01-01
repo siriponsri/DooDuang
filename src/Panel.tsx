@@ -5,7 +5,9 @@ import { provinces, type Profile } from "./engines";
 import { situations, intent } from "./reflections";
 import { Reading, compute } from "./reading";
 import type { RequestData } from "./config";
+import type { Choice } from "./DeepReading";
 export type SavedReading = {
+	selection?: Choice;
 	q: RequestData;
 	data: Receipt;
 	chart?: ReturnType<typeof compute>;
@@ -53,6 +55,7 @@ export default function Panel({
 				chart: ReturnType<typeof compute>;
 				q: RequestData;
 				concern: number;
+				selection?: Choice;
 		  }
 	>(() =>
 		quick
@@ -155,6 +158,11 @@ export default function Panel({
 				</div>
 				<Reading
 					{...result}
+					onSelectReading={(selection) => {
+						const updated = { ...result, selection };
+						show(updated);
+						keep(updated);
+					}}
 					next={
 						remaining > 0 && !over && used > 0 && today.day === result.q.day
 							? nextReading

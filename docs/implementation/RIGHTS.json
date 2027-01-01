@@ -196,7 +196,7 @@
     },
     {
       "file": "src/interpretations/criteria.ts",
-      "sha256": "bf038223d519fef21d2a8b860e0ddb08752fbc0125b2804c071b3f52e51e3a25"
+      "sha256": "bff0f476297276599350a77b6542580a2ef1d00f2b7ec21c9ae743ad89667a33"
     },
     {
       "file": "src/interpretations/index.ts",
@@ -228,7 +228,7 @@
     },
     {
       "file": "src/interpretations/voice.ts",
-      "sha256": "1932e137e8b00e960582b99c0e59779897a65087daaaece800dadd6f9ab0a114"
+      "sha256": "c9aff1a1eb4a5b1bf80d0ed15b075dd465f9bfc8a3b55994dd0625743af9b2f4"
     },
     {
       "file": "src/interpretations/workActions.ts",
@@ -280,7 +280,7 @@
     },
     {
       "file": "src/editorial.ts",
-      "sha256": "9234965e8b3240000df6a20c7da80aa5ac61345243d0efc4ad820346f4efd742"
+      "sha256": "32d0897d6b30d8539c3a4c4b4bfe2c421ec76c0ed071e678195b22b7994c15b6"
     },
     {
       "file": "src/thaiNotes.ts",
@@ -296,7 +296,7 @@
     },
     {
       "file": "src/workshop.ts",
-      "sha256": "6e6e69b2cc38994b20c6ecaffd6df059c1e25b556d765c910e1659b4575898cf"
+      "sha256": "d1b91beff8c2bc90a225c4cd2281bc025898fa92c053bc956d05b2f1d361814a"
     },
     {
       "file": "src/engines.ts",
@@ -1545,7 +1545,7 @@
     {
       "id": "money.2",
       "source": "DD-ORIGINAL",
-      "sha256": "c287c1690079af54551eaf01dc2dc2907fe51a898caba647f72e4262e303a87c"
+      "sha256": "f76b89bdce04a03a53b90d433ccd789e3c1007860c658d763556719ba4191276"
     },
     {
       "id": "money.general",
@@ -1606,7 +1606,7 @@
     "id": 5700,
     "minimum": 248,
     "maximum": 362,
-    "sha256": "3fd891615bd5e54b7de3084b510d396b88fd426df964859e4c4019a8282dcb2e"
+    "sha256": "c3201005b0df8aea207ac8672b8697e502ff8366c9d086b710be311d715f3eff"
   },
   "reportFonts": [
     {

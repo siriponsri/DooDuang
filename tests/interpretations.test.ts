@@ -108,3 +108,10 @@ it("checks each rendered passage and the editorial source against the Thai voice
 	])
 		expect(fitsVoice(text)).toBe(false);
 });
+
+it("keeps a shared goal distinct from a joint savings plan for every perspective and circumstance", () => {
+	const shared = [...entries()].filter((x) => x.subject === "เป้าหมายร่วมกัน");
+	expect(shared).toHaveLength(60);
+	for (const x of shared)
+		expect(x.advice + x.guidance).not.toMatch(/ออม|เก็บเงิน|เก็บร่วม|ครอบครัว|บัญชี/);
+});

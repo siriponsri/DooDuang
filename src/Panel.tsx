@@ -47,7 +47,8 @@ export default function Panel({
 		[consent, allow] = useState(false),
 		[busy, wait] = useState(false),
 		[err, error] = useState("");
-	const concern = picked ?? intent(topic, question);
+	const concern = picked ?? -1;
+	const suggestion = intent(topic, question);
 	const [result, show] = useState<
 		| undefined
 		| {
@@ -231,9 +232,14 @@ export default function Panel({
 									}}
 								/>
 								<small>
-									จับคำสำคัญในเครื่องเพื่อเลือกประเด็น ข้อความที่พิมพ์จะไม่ถูกส่งออกไป
+									จดไว้เตือนตัวเอง ข้อความอยู่ในเครื่องและไม่มีผลกับคำอ่านจนกว่าจะเลือกประเด็น
 								</small>
 							</label>
+							{suggestion >= 0 && picked === null && (
+								<button type="button" onClick={() => pick(suggestion)}>
+									เลือกเรื่อง{situations[topic][suggestion][0]}
+								</button>
+							)}
 							<label>
 								ประเด็นที่อยากอ่าน
 								<select
@@ -247,7 +253,7 @@ export default function Panel({
 										</option>
 									))}
 								</select>
-								<small>ถ้าไม่ตรงใจ เลือกประเด็นใหม่ได้ก่อนรับคำอ่าน</small>
+								<small>ถ้าไม่เลือก ระบบจะอ่านตามผลที่ได้เท่านั้น</small>
 							</label>
 						</>
 					)}

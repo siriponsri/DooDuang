@@ -184,7 +184,7 @@
     },
     {
       "file": "src/DeepReading.tsx",
-      "sha256": "958edc8a85a9cbeeeca85f4e1fff70a506c38619452582de58b9340b69654209"
+      "sha256": "38bd2ecd98e1ba0c7b9e90d2b0f9bcf21383decb820beebaa462be0da1cdb963"
     },
     {
       "file": "src/interpretations/choiceActions.ts",
@@ -196,11 +196,11 @@
     },
     {
       "file": "src/interpretations/criteria.ts",
-      "sha256": "cc8153aea42824248bf44e467c41c4a98447cbc9f852e383e801cf355fe36042"
+      "sha256": "bf038223d519fef21d2a8b860e0ddb08752fbc0125b2804c071b3f52e51e3a25"
     },
     {
       "file": "src/interpretations/index.ts",
-      "sha256": "b70565002d196bf979be414bf3f8576625949d51eb783f09e1344525b9ae1558"
+      "sha256": "431f54ff47268f544513a8d7e3ed9813f0ed08db79c3cad172a755fc3b3f4c6e"
     },
     {
       "file": "src/interpretations/loveActions.ts",
@@ -228,15 +228,15 @@
     },
     {
       "file": "src/interpretations/voice.ts",
-      "sha256": "8614890e94fa949d53381963f6a7ce0a2b0ee0949e28ffedc94eee804aa4fab0"
+      "sha256": "1932e137e8b00e960582b99c0e59779897a65087daaaece800dadd6f9ab0a114"
     },
     {
       "file": "src/interpretations/workActions.ts",
-      "sha256": "1d60b5dcd68198bc947649066336d06106886bd33fc9bc9a1571824bb5756b2d"
+      "sha256": "e8779d7dcf24779dd64f9e5e38d9ca45328a9c0583f121313b2a2b2b8a4d8d8d"
     },
     {
       "file": "src/interpretations/workAngles.ts",
-      "sha256": "1fc1fb84ef610eb668803b7b2915acb2a10488cfbdb18b04ae67afb8243caf8e"
+      "sha256": "51be1bc72ab7068096096c20d6c0afafaadc03e717cc26473ef5fa1feccdb62f"
     },
     {
       "file": "src/Almanac.tsx",
@@ -272,7 +272,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "9849cd12e160c29eba77e5e713612d9d2784871ad7047115a7e166c5146509a1"
+      "sha256": "3adc616b2714141818add9bff95dc5d869b19da6e2ad23c2ab34e5bd75cbe7e4"
     },
     {
       "file": "src/reflections.ts",
@@ -280,7 +280,7 @@
     },
     {
       "file": "src/editorial.ts",
-      "sha256": "67c51f83fbe8f0e1960b5a494103af16d476bce8758229962f9c4061a781e36c"
+      "sha256": "9234965e8b3240000df6a20c7da80aa5ac61345243d0efc4ad820346f4efd742"
     },
     {
       "file": "src/thaiNotes.ts",
@@ -292,11 +292,11 @@
     },
     {
       "file": "src/composer.ts",
-      "sha256": "34cad34c362a78ee14fedd47e9d637b0dd1f987751ec0a8d346ecc56d285fc69"
+      "sha256": "b8eee17eba200b4604cafe3a6cc55b063cbc21a09665eaaf0e8ea79aaa894a70"
     },
     {
       "file": "src/workshop.ts",
-      "sha256": "c9d3f6fd5ce3ecf5ce82db08e7cc7823821c70c50e6efe5b827e1b074becf9f2"
+      "sha256": "6e6e69b2cc38994b20c6ecaffd6df059c1e25b556d765c910e1659b4575898cf"
     },
     {
       "file": "src/engines.ts",
@@ -1480,12 +1480,12 @@
     {
       "id": "work.0",
       "source": "DD-ORIGINAL",
-      "sha256": "0ed4fb9b2012f5ea9f44acb0f813737bc0a0a0f896953418f67a5f58aadc7a0b"
+      "sha256": "8001855b62bfa73048f0ac263e2297bd4637d91da7ac07db016f496ef9dfa357"
     },
     {
       "id": "work.1",
       "source": "DD-ORIGINAL",
-      "sha256": "d62af677c7e73333dbfa0c42f5f8307487bf278bbb12b87256abc8664238d0f3"
+      "sha256": "4e9c5596b100e2fcae031bba7228520348f2bf229e13c067324c1237effe98eb"
     },
     {
       "id": "work.2",
@@ -1495,7 +1495,7 @@
     {
       "id": "work.3",
       "source": "DD-ORIGINAL",
-      "sha256": "5824faf69817fdeabb880d80d5789a2145ea52193b6cdda381b6509282562e1d"
+      "sha256": "c243ca7be0033fafacc5f4a05a27907755d0894e4b3bb5035022a9f9ba5ab698"
     },
     {
       "id": "work.4",
@@ -1510,7 +1510,7 @@
     {
       "id": "love.0",
       "source": "DD-ORIGINAL",
-      "sha256": "a6c93825003525ad39923ee9a57e5bca47091635dd6b0cd0df5115d5f11d5257"
+      "sha256": "1d90b8d6ac73361e21e19d6730b24d6ab4bef60177ecd388b3129cade68b76f6"
     },
     {
       "id": "love.1",
@@ -1520,17 +1520,17 @@
     {
       "id": "love.2",
       "source": "DD-ORIGINAL",
-      "sha256": "a6ac1c7c40d27e6808173615f3b59af19af3dcb70cafd188a1a0cf58dc68ff5d"
+      "sha256": "2673a780281d464bb52566992bc7ad2eadef8dd697cf7e7853cab4d631dc787b"
     },
     {
       "id": "love.3",
       "source": "DD-ORIGINAL",
-      "sha256": "0f9c8d2a41682563b8edb46f65a27a46de60ba20eeee260a09593f36cd01b0e7"
+      "sha256": "ac5040764febec533d458cb3f5fff574dc3eaccedee9f2f4abb07ce27190eb7f"
     },
     {
       "id": "love.general",
       "source": "DD-ORIGINAL",
-      "sha256": "67c55a990a99745756fc7ba26548effe35fa45dbf5bba6b27ad41f64769e1c38"
+      "sha256": "6c1ee199c0bf5467a45750071227d7aefd37d9f1deff841117771449b0b7b3ab"
     },
     {
       "id": "money.0",
@@ -1565,12 +1565,12 @@
     {
       "id": "choice.2",
       "source": "DD-ORIGINAL",
-      "sha256": "135264fa62b3efefbb133c3d6391e9890bc140dfc67903497a92bde0986acdcd"
+      "sha256": "880b15f03c846bb20271f397cb2bcd8015d9c64336d32867e3fe94592bcbe3d4"
     },
     {
       "id": "choice.general",
       "source": "DD-ORIGINAL",
-      "sha256": "f359855281b87621bb42058b819fb158bee930c3a2d7c600cddcc80b5a985b48"
+      "sha256": "8d3d5dd61cd5cfc8f4dd434fcfc71a359d8119831e69a1a1566b672115ec70d4"
     },
     {
       "id": "today.0",
@@ -1580,12 +1580,12 @@
     {
       "id": "today.1",
       "source": "DD-ORIGINAL",
-      "sha256": "63f320794a80b9c2f6129a1a2744bd7b94575ce570e76441bcd93164c3aec836"
+      "sha256": "fec702915b61de091b2d4dc65af74e5bad30780512549852b156c397e960ab5d"
     },
     {
       "id": "today.2",
       "source": "DD-ORIGINAL",
-      "sha256": "f408ebfc8f85b93873202f56cc100d2e9a64997e24edb3fc49c507307376e597"
+      "sha256": "8ebc522b95e58fd671b1bbaa9656c761529eeed9683b182569203d41052a51e1"
     },
     {
       "id": "today.general",
@@ -1598,15 +1598,15 @@
     "subject": 95,
     "lens": 12,
     "stage": 5,
-    "hook": 95,
-    "close": 25,
+    "advice": 95,
+    "guidance": 60,
     "insight": 1140,
     "check": 60,
     "action": 475,
     "id": 5700,
-    "minimum": 263,
-    "maximum": 390,
-    "sha256": "e539e2c7efc62132b00b15c9c9c07fd17136e822a32bdec8ecfbe76e57c64921"
+    "minimum": 248,
+    "maximum": 362,
+    "sha256": "3fd891615bd5e54b7de3084b510d396b88fd426df964859e4c4019a8282dcb2e"
   },
   "reportFonts": [
     {

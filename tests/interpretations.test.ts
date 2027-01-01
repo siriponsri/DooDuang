@@ -15,6 +15,7 @@ import { rules, contentEdition } from "../src/catalog";
 it("indexes 5,700 distinct readings with three pair-specific paragraphs", () => {
 	const rows = [...entries()];
 	expect(rows).toHaveLength(5700);
+	expect(new Set(rows.map((x) => x.advice + x.guidance)).size).toBe(5700);
 	for (const [field, n] of Object.entries({
 		subject: 95,
 		id: 5700,
@@ -69,11 +70,12 @@ it("keeps a user-selected lens distinct from a chart and changes the advice for 
 	expect(selected(choice, th)).toMatchObject({
 		id: "deep.work.0.7.3",
 		origin: { fact: "thai", value: 7 },
-		action: expect.stringContaining("รีบตอบรับงาน"),
+		action: expect.stringContaining("รีบตัดสินใจย้ายงาน"),
 	});
 	expect(selected({ ...choice, lens: 2 }, th)?.origin).toBe("manual");
 	expect(selected({ ...choice, subject: -1 }, th)).toBeNull();
 	expect(selected(choice, null)).toBeNull();
+	expect(selected({ ...choice, stage: -1 }, th)).toBeNull();
 	expect(selected({ ...choice, stage: 0 }, th)?.action).not.toEqual(
 		selected(choice, th)?.action,
 	);
@@ -92,7 +94,7 @@ it("exports only the six public source fields for a selected passage", () => {
 
 it("checks each rendered passage and the editorial source against the Thai voice rule", () => {
 	for (const x of entries())
-		if (![x.hook, x.insight, x.check, x.action, x.close].every(fitsVoice))
+		if (![x.advice, x.guidance, x.insight, x.check, x.action].every(fitsVoice))
 			throw Error(x.id);
 	expect(Object.values(readings).flat(2).every(fitsVoice)).toBe(true);
 	for (const text of [

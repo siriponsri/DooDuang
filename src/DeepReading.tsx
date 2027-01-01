@@ -19,7 +19,7 @@ export type Choice = {
 };
 export function selected(s: Choice, theme: Theme) {
 	const lens = s.lens < 0 ? theme?.lens : s.lens;
-	return s.subject < 0 || lens === undefined
+	return s.subject < 0 || s.stage < 0 || lens === undefined
 		? null
 		: {
 				...interpret(s.topic, s.subject, lens, s.stage),
@@ -47,8 +47,8 @@ export function DeepReading({
 		<section className="deep" id="situations">
 			{!admin && (
 				<>
-					<h2>อ่านให้ตรงกับเรื่องที่เจอ</h2>
-					<p>เลือกเรื่องใกล้ตัวเพื่อดูตัวอย่างและวิธีรับมือ เปลี่ยนได้โดยไม่ใช้สิทธิ์เพิ่ม</p>
+					<h2>คำแนะนำตามเรื่องที่เลือก</h2>
+					<p>เลือกเรื่องและสถานการณ์ได้ถ้าต้องการคำแนะนำเพิ่ม ไม่ใช้สิทธิ์เพิ่ม</p>
 				</>
 			)}
 			<div className="deep-options">
@@ -62,6 +62,7 @@ export function DeepReading({
 								...s,
 								topic: (key || domain) as Topic,
 								subject: key ? Number(index) : -1,
+								stage: admin ? s.stage : -1,
 							});
 						}}
 					>
@@ -87,6 +88,7 @@ export function DeepReading({
 									change({ ...s, stage: Number(e.target.value) })
 								}
 							>
+								{!admin && <option value={-1}>เลือกเฉพาะข้อที่ตรง</option>}
 								{stages.map((x, i) => (
 									<option key={x} value={i}>
 										{x}
@@ -122,12 +124,16 @@ export function DeepReading({
 					<>
 						<h3>{entry.subject}</h3>
 						<p>
-							<strong>{entry.hook}</strong>
+							<strong>{entry.advice}</strong>
 						</p>
-						<p>{entry.insight}</p>
-						<p>{entry.check}</p>
-						<p>{entry.action}</p>
-						<p>{entry.close}</p>
+						<p>{entry.guidance}</p>
+						<details open={admin || undefined}>
+							<summary>ดูตัวอย่างและคำถามประกอบ</summary>
+							<p>ตัวอย่างนี้ใช้ประกอบการอ่านเท่านั้น</p>
+							<p>{entry.insight}</p>
+							<p>{entry.action}</p>
+							<p>{entry.check}</p>
+						</details>
 					</>
 				)}
 			</div>
@@ -135,12 +141,28 @@ export function DeepReading({
 				<>
 					<small>
 						{s.lens < 0
-							? "ชวนมองเรื่อง" + entry.lens + "จาก" + theme?.via
-							: "อ่านตามมุมที่เลือกเอง"}{" "}
+							? "เลือกตัวอย่างเรื่อง" + entry.lens + "จาก" + theme?.via
+							: "มุมที่เลือกเอง"}{" "}
 						{overview ? " บทนี้จะอยู่ในไฟล์ PDF ด้วย" : ""}
 					</small>
 					{admin ? (
-						<p>{Object.values(citation(entry)).join(" / ")}</p>
+						<p>
+							{Object.entries(citation(entry)).map(([key, value]) => (
+								<span key={key} style={{ display: "block" }}>
+									{
+										{
+											source_id: "ที่มา",
+											content_version: "ฉบับ",
+											system_id: "ระบบ",
+											school_id: "แนวทาง",
+											rule_id: "กฎ",
+											id: "บทอ่าน",
+										}[key]
+									}{" "}
+									{value}
+								</span>
+							))}
+						</p>
 					) : (
 						<details>
 							<summary>ที่มาของบทนี้</summary>
@@ -148,7 +170,23 @@ export function DeepReading({
 								ดูดวงเขียนตัวอย่างและคำถามสำหรับสถานการณ์นี้โดยเฉพาะ
 								ใช้ทบทวนทางเลือกของตัวเอง เหตุการณ์ในตัวอย่างอาจต่างจากชีวิตจริง
 							</p>
-							<small>{Object.values(citation(entry)).join(" / ")}</small>
+							<small>
+								{Object.entries(citation(entry)).map(([key, value]) => (
+									<span key={key} style={{ display: "block" }}>
+										{
+											{
+												source_id: "ที่มา",
+												content_version: "ฉบับ",
+												system_id: "ระบบ",
+												school_id: "แนวทาง",
+												rule_id: "กฎ",
+												id: "บทอ่าน",
+											}[key]
+										}{" "}
+										{value}
+									</span>
+								))}
+							</small>
 						</details>
 					)}
 				</>

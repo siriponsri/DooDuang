@@ -9,7 +9,7 @@ import { DeepReading, selected, type Choice } from "./DeepReading";
 import { perspective, citation } from "./interpretations";
 import { Dao } from "./Dao";
 import { Story, Guide } from "./Story";
-import { editorial } from "./editorial";
+import { advice } from "./interpretations/voice";
 import { retrieve } from "./reflections";
 import { thaiFocus } from "./thaiFocus";
 import { thaiNotes } from "./thaiNotes";
@@ -495,7 +495,7 @@ export function Reading({
 	const [localChoice, setLocal] = useState<Choice>({
 		topic: q.topic,
 		subject: concern,
-		stage: 0,
+		stage: -1,
 		lens: -1,
 	});
 	const choice = selection ?? localChoice;
@@ -516,15 +516,18 @@ export function Reading({
 		era: "short",
 		timeZone: "Asia/Bangkok",
 	}).format(new Date(q.day));
-	const article = editorial(q.topic, concern);
-	const summary = article.text;
-	const lead = {
-		today: "เรื่องที่ต้องจัดการก่อน",
-		work: "เรื่องงานที่น่าคิด",
-		love: "เรื่องที่ต้องคุยให้ชัด",
-		money: "เงินหมดไปกับอะไรบ้าง",
-		choice: "ถ้ายังเลือกไม่ถูก",
-	}[q.topic];
+	const cardMeaning = first
+		? first.reversed && first.reverse
+			? first.reverse
+			: first.meaning
+		: "";
+	const summary =
+		concern >= 0
+			? advice[q.topic][concern]
+			: main
+				? caption[main.system] + " แนะนำให้" + main.text.replace(/^ลอง/, "")
+				: cardMeaning;
+	const lead = "คำอ่านเรื่อง" + topics[q.topic];
 	const compare =
 		a !== undefined && b !== undefined
 			? a === b
@@ -559,10 +562,15 @@ export function Reading({
 							heading: entry.subject,
 							newPage: true,
 							pageTitle: "เรื่องใกล้ตัว",
-							body: [entry.hook, entry.insight],
+							body: [
+								entry.advice,
+								entry.guidance,
+								"เรื่องที่เลือก   " + entry.stage,
+								"มุมอ่าน   " + entry.lens,
+							],
 						},
-						{ heading: "ก่อนตัดสินใจ", body: [entry.check] },
-						{ heading: "ลองเริ่มตรงนี้", body: [entry.action, entry.close] },
+						{ heading: "ตัวอย่างประกอบ", body: [entry.insight, entry.action] },
+						{ heading: "คำถามสำหรับตัวอย่างนี้", body: [entry.check] },
 					]
 				: [];
 			const chartNotes = reading.notes.map((n) => [
@@ -628,7 +636,9 @@ export function Reading({
 									c.gr.values[c.gr.age % 12] +
 									" จาก 12 ตัวเลขแสดงลำดับในรอบปี ไม่ใช่คะแนนความสำเร็จ"
 								: "ข้อมูลวันหรือเขตเวลาไม่พอสำหรับกราฟชีวิต",
-							...anchors.slice(0, 2).map((n) => n.text),
+							...anchors
+								.slice(0, 2)
+								.map((n) => "ตัวอย่างจากตำแหน่งในผัง   " + n.text),
 						],
 					},
 					{
@@ -667,7 +677,7 @@ export function Reading({
 								},
 								{
 									heading: "จุดที่ใช้ประกอบการอ่าน",
-									body: extra.slice(0, 3).map((n) => n.text),
+									body: extra.slice(0, 3).map((n) => "ตัวอย่าง   " + n.text),
 								},
 							]
 						: []),
@@ -724,12 +734,6 @@ export function Reading({
 						<h2>{lead}</h2>
 						<p>{summary}</p>
 						<p>{compare}</p>
-						{main && (
-							<p>
-								{caption[main.system]}เน้นให้
-								{main.text.replace(/^ลอง/, "")}
-							</p>
-						)}
 						<small>{limits}</small>
 						<div className="actions">
 							<button
@@ -795,34 +799,34 @@ export function Reading({
 			/>
 			<section className="interpret">
 				<h2>{reading.label === "ภาพรวม" ? lead : reading.label}</h2>
-				{main && (
-					<p>
-						{caption[main.system]}ชวนให้{main.text}
-						{reading.notes[1] && (
-							<>
-								{" "}
-								ส่วน{caption[reading.notes[1].system]}ชวนให้
-								{reading.notes[1].text}
-							</>
-						)}
-					</p>
-				)}
-				{anchors[0] && (
-					<p>
-						<b>{anchors[0].fact}</b>
-						<br />
-						{anchors[0].text}
-					</p>
-				)}
 				<h3>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h3>
-				<p>
-					{r.choice === 2
-						? reading.question
-						: q.mode === "overview"
-							? (anchors[1]?.text ?? reading.question)
-							: summary}
-				</p>
-				{r.choice === 0 && q.mode !== "overview" && <p>{reading.question}</p>}
+				<p>{summary}</p>
+				{concern >= 0 && (
+					<details>
+						<summary>ที่มาของคำแนะนำตามเรื่อง</summary>
+						<small>
+							DD-ORIGINAL / {contentEdition} / reflection / creative /
+							reflection.situation.v1 / {q.topic}.{concern}
+						</small>
+					</details>
+				)}
+				{concern >= 0 && main && (
+					<p>
+						{caption[main.system]} แนะนำให้{main.text.replace(/^ลอง/, "")}
+					</p>
+				)}
+				{concern < 0 && first && !main && (
+					<small>
+						จากไพ่ใบแรก {cardTitle(q.deck, first)}
+						{first.reversed ? " กลับหัว" : ""}
+					</small>
+				)}
+				{concern >= 0 && (
+					<details open={r.choice === 2 || undefined}>
+						<summary>คำถามประกอบเรื่องที่เลือก</summary>
+						<p>{reading.question}</p>
+					</details>
+				)}
 				<details>
 					<summary>ทำไมจึงอ่านแบบนี้</summary>
 					<p>

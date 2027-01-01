@@ -109,7 +109,7 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 		return { status: "budget" };
 	const sample = synthetic(q.topic, q.index, q.variant);
 	const tone = {
-		warm: "พูดตรง ๆ เหมือนพี่คุยด้วย ใช้ภาษาที่ได้ยินกันทุกวัน",
+		warm: "พูดตรง สุภาพ ใช้ข้อมูลที่ให้เท่านั้น ไม่เกริ่นหรือคาดเดาชีวิตคนอ่าน",
 		short: "ตอบสั้นไม่เกินสองบรรทัด",
 		question: "ชี้เรื่องที่น่าถามต่อจากโน้ตด้วยประโยคบอกเล่า",
 	}[q.tone];

@@ -1,4 +1,4 @@
-import { opening, closing } from "./voice.ts";
+import { advice } from "./voice.ts";
 import { workAngles } from "./workAngles.ts";
 import { workActions } from "./workActions.ts";
 import { loveAngles } from "./loveAngles.ts";
@@ -9,7 +9,7 @@ import { choiceAngles } from "./choiceAngles.ts";
 import { choiceActions } from "./choiceActions.ts";
 import { todayAngles } from "./todayAngles.ts";
 import { todayActions } from "./todayActions.ts";
-import { criteria, stages, lenses } from "./criteria.ts";
+import { guidance, criteria, stages, lenses } from "./criteria.ts";
 import { contentEdition, topics } from "../catalog.ts";
 import type { RequestData } from "../config";
 import type { Topic } from "../reflections";
@@ -52,11 +52,11 @@ export function interpret(
 		subject: row[0],
 		lens: lenses[lens],
 		stage: stages[stage],
-		hook: opening[topic][subject],
+		advice: advice[topic][subject],
+		guidance: guidance[lens][stage],
 		insight,
 		check,
 		action: row[stage + 1],
-		close: closing[topic][stage],
 	};
 }
 export type Entry = ReturnType<typeof interpret>;

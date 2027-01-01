@@ -29,9 +29,14 @@ for (const width of [320, 390, 1366, 1920])
 			await btn(/^ทางเลือก /).click();
 			const deep = page.locator("#situations");
 			await deep.getByLabel("เรื่องที่สนใจ").selectOption("work.0");
+			await expect(deep.getByLabel("ตอนนี้เป็นอย่างไร")).toHaveValue("-1");
+			await expect(deep.getByText("ดูตัวอย่างและคำถามประกอบ")).toHaveCount(0);
 			await deep.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("3");
 			await deep.getByLabel("มุมที่อยากอ่าน").selectOption("7");
-			await expect(deep).toContainText("ถ้าเขาให้ตอบวันนี้เลย");
+			await expect(deep.getByText(/ควรเทียบหน้าที่จริง/)).toBeVisible();
+			await expect(deep.getByText(/ถ้ามีกำหนดให้ตอบรับ/)).not.toBeVisible();
+			await deep.getByText("ดูตัวอย่างและคำถามประกอบ").click();
+			await expect(deep).toContainText("ถ้ามีกำหนดให้ตอบรับ");
 			await expect(deep).toContainText("ขอให้อีกฝ่ายยืนยัน");
 			await expect(deep).toContainText("deep.work.0.7.3");
 			expect(
@@ -131,6 +136,10 @@ test("overview with birth date only and five cards exports without a second rese
 		.locator("#situations")
 		.getByLabel("เรื่องที่สนใจ")
 		.selectOption("love.4");
+	await page
+		.locator("#situations")
+		.getByLabel("ตอนนี้เป็นอย่างไร")
+		.selectOption("1");
 	const pdf = page.waitForEvent("download");
 	await page.getByRole("button", { name: "ดาวน์โหลด PDF" }).click();
 	await (await pdf).saveAs(".local/overview-minimal.pdf");

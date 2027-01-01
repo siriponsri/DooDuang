@@ -13,6 +13,8 @@ async function guest(p: Page) {
 	await expect(p.getByRole("alert")).toContainText("ถูกรางวัล");
 	await button(p, "งาน").click();
 	await p.getByLabel("จดคำถาม").fill("อยากเปลี่ยนงาน");
+	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("-1");
+	await button(p, "เลือกเรื่องเปลี่ยนงาน").click();
 	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("0");
 	const sent = p.waitForRequest((req) => req.url().endsWith("/api/read"));
 	await button(p, "ยืนยันและดูคำอ่าน").click();

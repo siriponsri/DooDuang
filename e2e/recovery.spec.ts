@@ -130,7 +130,7 @@ test("cancelling a disconnected request does not automatically resubmit", async 
 	expect((await sync(page)).used).toBe(0);
 	expect(calls).toBe(1);
 });
-for (const path of ["quick", "interrupted", "panel", "deleted"]) {
+for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 	test(
 		"discard a late response after a day change or deletion: " + path,
 		async ({ page }) => {
@@ -143,6 +143,7 @@ for (const path of ["quick", "interrupted", "panel", "deleted"]) {
 				ready = r;
 			});
 			let tomorrow = false;
+			let attempts = 0;
 			await page.route("**/api/today", async (route) => {
 				const response = await route.fetch();
 				const json = await response.json();
@@ -158,6 +159,10 @@ for (const path of ["quick", "interrupted", "panel", "deleted"]) {
 			await page.route("**/api/read", async (route) => {
 				const response = await route.fetch();
 				expect(response.status()).toBe(200);
+				if (path === "retry" && ++attempts === 1) {
+					await route.abort("failed");
+					return;
+				}
 				ready();
 				await hold;
 				if (path === "interrupted") await route.abort("failed");
@@ -168,6 +173,8 @@ for (const path of ["quick", "interrupted", "panel", "deleted"]) {
 				await page.getByText("เลือกศาสตร์เอง").click();
 				await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
 			} else await page.getByRole("button", { name: /เปิดรายงาน/ }).click();
+			if (path === "retry")
+				await page.getByRole("button", { name: "รับรายงานเดิมอีกครั้ง" }).click();
 			await held;
 			if (path === "deleted") {
 				await page.getByText("สิทธิ์และข้อมูลส่วนตัว", { exact: true }).click();

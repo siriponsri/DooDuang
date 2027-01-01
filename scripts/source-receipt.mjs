@@ -57,6 +57,7 @@ const original = [
 	"src/thaiNotes.ts",
 	"src/thaiFocus.ts",
 	"src/composer.ts",
+	"src/workshop.ts",
 	"src/engines.ts",
 	"src/cards.ts",
 	"src/catalog.ts",

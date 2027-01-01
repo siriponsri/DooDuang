@@ -45,6 +45,53 @@ export async function isEditor(env: Env, email: string) {
 	).join("");
 	return hex === env.TYPHOON_EDITOR;
 }
+// A lexical floor only. The owner must check entailment and edits before any use.
+const anchors: Record<Topic, string[][]> = {
+	work: [
+		["ย้ายทีม", "เมื่อวาน", "เทียบ"],
+		["หัวหน้า", "ตำแหน่ง"],
+		["ทีม", "ปัญหา", "ผล"],
+		["งานด่วน", "เลื่อน", "ยืนยัน", "ก่อน"],
+		["ส่งกลับ", "ตรวจ", "ส่งต่อ"],
+	],
+	love: [
+		["ปฏิเสธ", "ตอบช้า"],
+		["เหตุการณ์", "ฟัง", "ครั้งหน้า"],
+		["รอ", "คุย"],
+		["ว่าง", "เพื่อน"],
+	],
+	money: [
+		["ครั้งเดียว", "ประจำ", "บริการ"],
+		["แทน", "หมดโปร"],
+		["เก็บ", "ร่วม"],
+	],
+	choice: [
+		["ครอบครัว", "เงื่อนไข"],
+		["ทดลอง", "ผล", "ลด"],
+		["ตอบ", "ก่อน", "ข้อเสนอ"],
+	],
+	today: [
+		["ยืนยัน", "รอ", "เอง"],
+		["กลับ", "แจ้งเตือน"],
+		["จด", "ทวน", "ใคร"],
+	],
+};
+export function intact(
+	text: string,
+	first: string,
+	topic: Topic,
+	index: number,
+) {
+	const tail = text.slice(first.length + 1);
+	const required = anchors[topic][index];
+	return (
+		text.startsWith(first + " ") &&
+		tail.length >= 16 &&
+		!!required &&
+		required.every((word) => tail.includes(word)) &&
+		!/เรียบเรียงใหม่|วิธีตรวจคือ|แก้ต้นฉบับ|ตรวจสอบอีกครั้งเพื่อความชัดเจน/.test(tail)
+	);
+}
 export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 	if (!ready(env)) return { status: "disabled" };
 	const start = Date.now(),
@@ -81,7 +128,15 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 				model: typhoonModel,
 				messages: [
 					{ role: "system", content: editorialSystem },
-					{ role: "user", content: tone + "\n" + instructions([sample]) },
+					{
+						role: "user",
+						content:
+							tone +
+							"\nเขียนเป็นภาษาไทยล้วน ต้องคงคำเหล่านี้ในข้อเสนอ " +
+							anchors[q.topic][q.index].join(" ") +
+							" ห้ามเพิ่มขั้นตอนการตรวจหรือใส่คำว่า วิธีตรวจคือ\n" +
+							instructions([sample]),
+					},
 				],
 				temperature: 0.15,
 				max_tokens: 400,
@@ -98,11 +153,7 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 			[sample],
 			guard,
 		)[0];
-		if (
-			draft &&
-			(!draft.text.startsWith(sample.notes[0].text + " ") ||
-				draft.text.length < sample.notes[0].text.length + 16)
-		)
+		if (draft && !intact(draft.text, sample.notes[0].text, q.topic, q.index))
 			return { status: "rejected" };
 		const n = result.usage?.total_tokens;
 		return {

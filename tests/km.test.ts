@@ -16,7 +16,7 @@ import {
 	type Topic,
 } from "../src/reflections";
 import { parseDraft } from "../src/composer";
-import { workshop, synthetic, labRequest } from "../src/workshop";
+import { workshop, synthetic, labRequest, intact } from "../src/workshop";
 import { status, type Env } from "../src/pipeline";
 import { thaiFocus } from "../src/thaiFocus";
 import { thai, life, normalize } from "../src/engines";
@@ -25,7 +25,9 @@ const sample = synthetic("work", 0, 0);
 const correct = {
 	id: "demo",
 	ids: sample.notes.map((x) => x.id),
-	text: sample.notes[0].text + " ถ้าปัญหาอยู่ที่วิธีทำงาน การย้ายทีมก็เป็นทางเลือก",
+	text:
+		sample.notes[0].text +
+		" ถ้าปัญหาอยู่ที่วิธีทำงาน การย้ายทีมก็เป็นทางเลือก ควรเทียบสิ่งที่ทำเมื่อวาน",
 };
 const check = (x: unknown) =>
 	parseDraft(JSON.stringify([x]), [sample], guard)[0];
@@ -96,27 +98,35 @@ it("synthetic lab cannot receive raw questions or chart data", async () => {
 	});
 	expect(fn.mock.calls[0][1].redirect).toBe("error");
 });
+it("blocks missing anchors and an invented rewriting step across a locked premise", () => {
+	const first = sample.notes[0].text;
+	expect(intact(correct.text, first, "work", 0)).toBe(true);
+	expect(
+		intact(correct.text.replace("ย้ายทีม", "ย้ายงาน"), first, "work", 0),
+	).toBe(false);
+	expect(intact(correct.text + " อาจต้องเรียบเรียงใหม่", first, "work", 0)).toBe(
+		false,
+	);
+});
 it("withholds a draft that rewrites the locked premise", async () => {
 	vi.stubGlobal(
 		"fetch",
-		vi
-			.fn()
-			.mockResolvedValue(
-				Response.json({
-					choices: [
-						{
-							message: {
-								content: JSON.stringify([
-									{
-										...correct,
-										text: "เนื้อหานี้เปลี่ยนจากต้นฉบับทั้งที่ใช้รหัสประเด็นเดิมครบถ้วน",
-									},
-								]),
-							},
+		vi.fn().mockResolvedValue(
+			Response.json({
+				choices: [
+					{
+						message: {
+							content: JSON.stringify([
+								{
+									...correct,
+									text: "เนื้อหานี้เปลี่ยนจากต้นฉบับทั้งที่ใช้รหัสประเด็นเดิมครบถ้วน",
+								},
+							]),
 						},
-					],
-				}),
-			),
+					},
+				],
+			}),
+		),
 	);
 	expect((await workshop(env, fixture)).status).toBe("rejected");
 });

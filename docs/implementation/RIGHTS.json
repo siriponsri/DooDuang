@@ -232,11 +232,11 @@
     },
     {
       "file": "src/composer.ts",
-      "sha256": "c9a532ef15d2a27fbb31231ac21d100703cd2fffa9a121dacac544f4802c7299"
+      "sha256": "652f080070fcf8c479382a0e84282d064296c36cbef1f4c94fd0e51eb9e736a6"
     },
     {
       "file": "src/workshop.ts",
-      "sha256": "bb7746020ebf84230d33fb3ce606b6480a766d742e6c1ad5f3b76ead7c1fabf7"
+      "sha256": "22513f00f85e574542b3204446bef950f765b3835ae4124bd4be532604979345"
     },
     {
       "file": "src/engines.ts",

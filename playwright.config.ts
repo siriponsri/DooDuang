@@ -7,7 +7,10 @@ export default defineConfig({
 	reporter: "line",
 	use: {
 		actionTimeout: process.env.DD_QA_URL ? 22000 : 9000,
-		baseURL: process.env.DD_QA_URL || "http://127.0.0.1:18763",
+		baseURL:
+			process.env.DD_QA_URL ||
+			process.env.DD_LOCAL_URL ||
+			"http://127.0.0.1:18763",
 		trace: "off",
 		video: "off",
 		screenshot: "off",

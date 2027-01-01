@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-const base = process.env.DD_QA_URL ?? "http://127.0.0.1:18763";
+const base =
+	process.env.DD_QA_URL ?? process.env.DD_LOCAL_URL ?? "http://127.0.0.1:18763";
 const target = base.startsWith("https://") ? "stage" : "local";
 const button = (p: Page, name: string) =>
 	p.getByRole("button", { name, exact: true });

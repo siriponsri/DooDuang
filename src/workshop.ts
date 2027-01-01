@@ -143,7 +143,11 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 			}),
 		});
 		if (!res.ok)
-			return { status: res.status === 429 ? "limit" : "unavailable" };
+			return {
+				status: res.status === 429 ? "limit" : "unavailable",
+				http: res.status,
+				ms: Date.now() - start,
+			};
 		const result = (await res.json()) as {
 			choices: { message: { content: string } }[];
 			usage?: { total_tokens?: number };
@@ -164,7 +168,10 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 			tokens: typeof n === "number" ? n : undefined,
 		};
 	} catch {
-		return { status: ctl.signal.aborted ? "timeout" : "unavailable" };
+		return {
+			status: ctl.signal.aborted ? "timeout" : "unavailable",
+			ms: Date.now() - start,
+		};
 	} finally {
 		clearTimeout(timeout);
 	}

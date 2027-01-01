@@ -176,7 +176,7 @@ export const editorial: Record<string, string[]> = {
 	life: ["life.reflect"],
 	bazi: ["day-master.reflect"],
 	symbols: ["digit.date-fold31"],
-	tarot: ["cards.thai-rank-suit"],
+	tarot: ["cards.thai-individual.v2"],
 	lenormand: ["cards.thai-symbol"],
 	oracle: ["oracle.original"],
 	chinese_cards: ["chinese.original"],

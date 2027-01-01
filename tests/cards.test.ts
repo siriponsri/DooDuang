@@ -21,6 +21,9 @@ describe("card catalogs", () => {
 		expect(new Set(decks.tarot.map((card) => card.name)).size).toBe(78);
 		expect(new Set(decks.tarot.map((card) => card.id)).size).toBe(78);
 		expect(
+			new Set(decks.tarot.flatMap((card) => [card.meaning, card.reverse])).size,
+		).toBe(156);
+		expect(
 			decks.tarot.every((card) => card.meaning.trim() && card.reverse?.trim()),
 		).toBe(true);
 	});

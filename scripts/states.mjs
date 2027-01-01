@@ -28,7 +28,7 @@ try {
 			{ times: 1 },
 		);
 		await page.goto("http://127.0.0.1:18763/");
-		const start = page.getByText("เริ่มตั้งคำถาม");
+		const start = page.getByText("เลือกศาสตร์เอง");
 		await start.waitFor();
 		assert(await start.isDisabled());
 		await shot("loading");

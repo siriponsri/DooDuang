@@ -1,14 +1,31 @@
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { lazy, Suspense, useState, useCallback, useEffect } from "react";
-import { Almanac } from "./Almanac";
-import { api, type Today } from "./client";
-import { colors, disclaimer } from "./catalog";
+import {
+	useRef,
+	lazy,
+	Suspense,
+	useState,
+	useCallback,
+	useEffect,
+} from "react";
+import { SampleBook } from "./Story";
+import { Firmament } from "./Firmament";
+import { Seal } from "./Seal";
+import { Dao } from "./Dao";
+import { api, binding, type Receipt, type Today } from "./client";
+import { colors, disclaimer, topics } from "./catalog";
 import type { RequestData } from "./config";
 import type { Profile } from "./engines";
-import "@fontsource/anuphan/400.css";
-import "@fontsource/anuphan/600.css";
-import "@fontsource/noto-serif-thai/600.css";
+import "@fontsource/ibm-plex-sans-thai-looped/400.css";
+import "@fontsource/ibm-plex-sans-thai-looped/600.css";
+import "@fontsource/ibm-plex-sans-thai/500.css";
+import "@fontsource/ibm-plex-sans-thai/600.css";
+import "@fontsource/ibm-plex-sans-thai/700.css";
+import "@fontsource/trirong/500.css";
 import "./style.css";
+import "./edition.css";
+import "./folio.css";
+import type { SavedReading } from "./Panel";
 const Admin = lazy(() => import("./Admin"));
 const Panel = lazy(() => import("./Panel"));
 const initial: Profile = {
@@ -23,25 +40,17 @@ const initial: Profile = {
 };
 export function App() {
 	const [dark, toggle] = useState(false);
+	const menu = useRef<HTMLDialogElement>(null);
 	const admin = location.pathname.startsWith("/admin");
 	return (
 		<div className={dark ? "dark page" : "page"}>
 			<header>
-				<a href="/" className="brand">
-					<svg viewBox="0 0 42 42" aria-hidden="true">
-						<circle cx="21" cy="21" r="18" />
-						<path d="M21 0Q24 18 42 21Q24 24 21 42Q18 24 0 21Q18 18 21 0Z" />
-					</svg>
-					ดูดวง
+				<a href="/" aria-label="ดูดวง หน้าแรก" className="brand">
+					<span>DOO</span>
+					<span>DUANG</span>
 				</a>
-				<nav>
-					<a href="/" aria-current={!admin ? "page" : undefined}>
-						หน้าแรก
-					</a>
-					<a href="/#help">คู่มือ</a>
-					<a aria-current={admin ? "page" : undefined} href="/admin">
-						Admin
-					</a>
+				<div className="tools">
+					<div className="today-color" id="color-day" />
 					<button
 						type="button"
 						className="theme"
@@ -53,8 +62,39 @@ export function App() {
 							<path d="M12 3A9 9 0 0 1 12 21Z" />
 						</svg>
 					</button>
-				</nav>
+					<button
+						type="button"
+						className="menukey"
+						aria-label="เปิดเมนู"
+						aria-haspopup="dialog"
+						onClick={() => menu.current?.showModal()}
+					>
+						<svg aria-hidden="true" viewBox="0 0 28 26">
+							<path d="M2 6h24M2 13h21M2 20h15" />
+						</svg>
+					</button>
+				</div>
 			</header>
+			<dialog ref={menu} className="directory" aria-label="เมนูหลัก">
+				<button type="button" onClick={() => menu.current?.close()}>
+					ปิดเมนู
+				</button>
+				<nav>
+					<a href="/">หน้าแรก</a>
+					<button
+						type="button"
+						onClick={() => {
+							menu.current?.close();
+							if (admin) location.assign("/#help");
+							else document.getElementById("help")?.focus();
+						}}
+					>
+						คู่มือดูดวง
+					</button>
+					<a href="/method.html">ที่มาของคำอ่าน</a>
+					<a href="/admin">ผู้ดูแลระบบ</a>
+				</nav>
+			</dialog>
 			<main>
 				<Suspense fallback={<p>กำลังเปิดหน้า</p>}>
 					{admin ? <Admin /> : <Guest />}
@@ -79,11 +119,22 @@ function Guest() {
 			return initial;
 		}
 	});
+	const [reports, archive] = useState<SavedReading[]>([]);
+	function keep(entry: SavedReading) {
+		archive((items) =>
+			[
+				entry,
+				...items.filter(
+					(x) => x.q.day === entry.q.day && x.q.id !== entry.q.id,
+				),
+			].slice(0, 6),
+		);
+	}
 	const refresh = useCallback(() => {
 		api<Today>("today")
 			.then((x) => {
 				set(x);
-				if (x.mode) choose(x.mode as RequestData["mode"]);
+				archive((items) => items.filter((item) => item.q.day === x.day));
 				error("");
 			})
 			.catch(() => error("โหลดสิทธิ์ไม่ได้ โปรดลองใหม่"));
@@ -107,9 +158,49 @@ function Guest() {
 			window.removeEventListener("focus", sync);
 		};
 	}, [refresh]);
+	const [topic, chooseTopic] = useState<RequestData["topic"]>("today"),
+		[quick, setQuick] = useState<SavedReading>(),
+		[waiting, wait] = useState(false),
+		[failed, problem] = useState(""),
+		[attempt, setAttempt] = useState("");
+	async function instant() {
+		if (!today || waiting || today.used >= today.general) return;
+		wait(true);
+		problem("");
+		const id = attempt || crypto.randomUUID();
+		setAttempt(id);
+		try {
+			const q: RequestData = {
+				id,
+				binding: await binding({}, id),
+				day: today.day,
+				mode: "general",
+				system: "cards",
+				deck: "tarot",
+				count: 3,
+				topic,
+				consent: false,
+				facts: {},
+			};
+			const data = await api<Receipt>("read", q);
+			keep({ q, data });
+			setQuick({ q, data });
+			open(true);
+			setAttempt("");
+			refresh();
+			scrollTo(0, 0);
+		} catch (e) {
+			problem(e instanceof Error ? e.message : "ลองอีกครั้ง");
+		} finally {
+			wait(false);
+		}
+	}
 	const over = mode === "overview",
 		limit = over ? 1 : (today?.general ?? 5),
-		remaining = limit - (today?.used ?? 0);
+		remaining = Math.max(
+			0,
+			limit - ((over ? today?.overviewUsed : today?.used) ?? 0),
+		);
 	const wd = today ? new Date(today.day).getUTCDay() : 0;
 	const date = today
 		? new Date(today.day).toLocaleDateString("th-TH", {
@@ -121,91 +212,199 @@ function Guest() {
 		<>
 			{start && today ? (
 				<Panel
-					{...{ today, mode, p, setP, refresh, remaining }}
+					{...{ today, mode, p, setP, refresh, remaining, quick, keep }}
 					back={() => {
 						open(false);
+						setQuick(undefined);
 						scrollTo(0, 0);
 					}}
 				/>
 			) : (
 				<div className="hero">
-					<div className="intro">
-						<p className="date" role="status">
-							{date || (err ? "" : "กำลังตรวจสิทธิ์วันนี้")}
-						</p>
-						<h1>
-							วันนี้อยากรู้
-							<br />
-							เรื่องอะไร
-						</h1>
-						<fieldset className="modes" aria-label="เลือกวิธีอ่าน">
-							{(["general", "overview"] as const).map((m, i) => (
-								<button
-									type="button"
-									key={m}
-									aria-pressed={mode === m}
-									disabled={!!today?.mode && today.mode !== m}
-									onClick={() => choose(m)}
-								>
-									{i ? "ภาพรวม" : "ถามทีละเรื่อง"}{" "}
-									<small>{i ? 1 : (today?.general ?? 5)} ครั้ง</small>
-								</button>
-							))}
-						</fieldset>
-						<p className="explain">
-							{over
-								? "อ่านดวงไทย จีน ตะวันตก และเปิดไพ่ด้วยกัน"
-								: "ใช้วันเกิดหรือเปิดไพ่ได้เลย"}
-						</p>
-						<p>
-							{today?.mode
-								? "วันนี้เหลือ " + remaining + " ครั้ง เลือกโหมดใหม่ได้ตอนเที่ยงคืนเวลาไทย"
-								: "เลือกได้วันละแบบ เริ่มนับเมื่อได้รับคำอ่าน รีเซ็ตเที่ยงคืนเวลาไทย"}
-						</p>
-						{err ? (
-							<button type="button" onClick={() => refresh()}>
-								{err}
-							</button>
-						) : remaining ? (
-							<button
-								type="button"
-								className="primary"
-								disabled={!today}
-								onClick={() => {
-									open(true);
-									scrollTo(0, 0);
-								}}
-							>
-								{over ? "เริ่มอ่านภาพรวม" : "เริ่มตั้งคำถาม"}{" "}
-								<span aria-hidden="true">↗</span>
-							</button>
-						) : (
-							<a href="#help">อ่านคู่มือระหว่างรอ</a>
-						)}
-					</div>
-					<figure>
-						<Almanac overview={over} />
-						{today && (
-							<figcaption>
+					{today &&
+						document.getElementById("color-day") &&
+						createPortal(
+							<>
 								<span
 									className="swatch"
 									style={{ background: today.swatches[wd] }}
 								/>
-								สีประจำวัน สี{colors[wd][0]}
-								{today.swatches[wd] !== colors[wd][1] &&
-									" · สีตัวอย่างที่ผู้ดูแลเลือก " + today.swatches[wd]}
-							</figcaption>
+								{today.swatches[wd] === colors[wd][1]
+									? "สีวันนี้ สี" + colors[wd][0]
+									: "สีวันนี้ตามที่ผู้ดูแลเลือก"}
+							</>,
+							document.getElementById("color-day") as HTMLElement,
 						)}
-					</figure>
+					<div className="actor">
+						<Firmament phase={over ? "overview" : topic} />
+						<Dao
+							mini
+							stage
+							pose={
+								over
+									? 5
+									: ["today", "work", "love", "money", "choice"].indexOf(topic)
+							}
+						/>
+						<div className="prop orbit" key={over ? "overview" : topic}>
+							<Seal kind={over ? "today" : topic} />
+						</div>
+					</div>
+					<div className="intro">
+						<p className="date" role="status">
+							{date || (err ? "" : "กำลังตรวจสิทธิ์วันนี้")}
+						</p>
+						<h1 key={over ? "over" : topic}>
+							{over
+								? "ภาพรวมจากวันเกิด"
+								: topic === "today"
+									? "ดูดวงวันนี้"
+									: "ดูดวงเรื่อง" + topics[topic]}
+						</h1>
+						<div className="console">
+							<fieldset className="modes" aria-label="เลือกวิธีอ่าน">
+								{(["general", "overview"] as const).map((m, i) => (
+									<button
+										type="button"
+										key={m}
+										aria-pressed={mode === m}
+										disabled={waiting}
+										onClick={() => choose(m)}
+									>
+										{i ? "ภาพรวม" : "ถามทีละเรื่อง"}{" "}
+										<small>
+											{i
+												? 1 - (today?.overviewUsed ?? 0)
+												: Math.max(
+														0,
+														(today?.general ?? 5) - (today?.used ?? 0),
+													)}{" "}
+											ครั้ง
+										</small>
+									</button>
+								))}
+							</fieldset>
+							{!over && remaining > 0 && (
+								<>
+									<fieldset className="subjects" aria-label="เลือกหัวข้อ">
+										{(
+											["today", "work", "love", "money", "choice"] as const
+										).map((k) => (
+											<button
+												type="button"
+												key={k}
+												aria-pressed={topic === k}
+												disabled={waiting}
+												onClick={() => {
+													chooseTopic(k);
+													setAttempt("");
+													problem("");
+												}}
+											>
+												{
+													{
+														today: "วันนี้",
+														work: "งาน",
+														love: "ความรัก",
+														money: "เงิน",
+														choice: "ทางเลือก",
+													}[k]
+												}
+											</button>
+										))}
+									</fieldset>
+									<p className="explain">เปิดไพ่ 3 ใบ ไม่ต้องใช้วันเกิด</p>
+								</>
+							)}
+							{over && (
+								<p className="explain">
+									กรอกแค่วันเกิด รับรายงานพร้อมผังและไพ่ เก็บเป็น PDF ได้
+								</p>
+							)}
+							{!remaining && <p>วันนี้ใช้สิทธิ์แบบนี้ครบแล้ว เริ่มใหม่เที่ยงคืนไทย</p>}
+							{failed && <p role="alert">{failed}</p>}
+							{!over && remaining > 0 && !err && (
+								<button
+									type="button"
+									className="primary quick"
+									onClick={instant}
+									disabled={!today || waiting}
+								>
+									{waiting
+										? "กำลังเปิดไพ่…"
+										: attempt
+											? "รับรายงานเดิมอีกครั้ง"
+											: "เปิดรายงาน" +
+												(topic === "today" ? "วันนี้" : "เรื่อง" + topics[topic])}
+								</button>
+							)}
+							{err ? (
+								<button type="button" onClick={() => refresh()}>
+									{err}
+								</button>
+							) : remaining ? (
+								<button
+									type="button"
+									className={over ? "primary" : "manual"}
+									disabled={!today || waiting}
+									onClick={() => {
+										open(true);
+										scrollTo(0, 0);
+									}}
+								>
+									{over ? "เริ่มอ่านภาพรวม" : "เลือกศาสตร์เอง"}{" "}
+								</button>
+							) : today &&
+								((over && today.used < today.general) ||
+									(!over && !today.overviewUsed)) ? (
+								<button
+									type="button"
+									onClick={() => choose(over ? "general" : "overview")}
+								>
+									{over ? "ไปถามทีละเรื่อง" : "เปิดโหมดภาพรวม"}
+								</button>
+							) : (
+								<a href="#help">อ่านคู่มือระหว่างรอ</a>
+							)}
+						</div>
+					</div>
 				</div>
 			)}
-			<section id="help">
+			{!start && reports.length > 0 && (
+				<section className="shelf">
+					<h2>อ่านซ้ำฟรีในแท็บนี้</h2>
+					<p>ปิดหรือโหลดหน้าใหม่แล้วรายการจะหายไป</p>
+					<div className="actions">
+						{reports.map((entry, i) => (
+							<button
+								key={entry.q.id}
+								type="button"
+								onClick={() => {
+									setQuick(entry);
+									choose(entry.q.mode);
+									open(true);
+									scrollTo(0, 0);
+								}}
+							>
+								อ่านอีกครั้ง{" "}
+								{entry.q.mode === "overview" ? "ภาพรวม" : topics[entry.q.topic]}{" "}
+								{reports.length - i}
+							</button>
+						))}
+						<button type="button" onClick={() => archive([])}>
+							ล้างรายการ
+						</button>
+					</div>
+				</section>
+			)}
+			{!start && <SampleBook topic={topic} />}
+			<section id="help" tabIndex={-1}>
 				<h2>เพิ่งดูดวงครั้งแรก</h2>
 				<div>
 					<details>
 						<summary>ควรเริ่มจากวิธีไหน</summary>
 						<p>
-							อยากลองโดยไม่บอกวันเกิด เลือกถามทีละเรื่องแล้วเปิดไพ่หนึ่งใบ ถ้ามีวันเกิด
+							อยากลองโดยไม่บอกวันเกิด เลือกถามทีละเรื่องแล้วเปิดไพ่สามใบ ถ้ามีวันเกิด
 							ลองดูกราฟชีวิตเพื่อทบทวนช่วงที่ผ่านมา
 						</p>
 					</details>
@@ -231,7 +430,7 @@ function Guest() {
 					<details>
 						<summary>สิทธิ์และข้อมูลส่วนตัว</summary>
 						<p>
-							เริ่มวันใหม่เวลา 00:00 น. ในไทย
+							ใช้ได้ทั้งสองแบบ เริ่มวันใหม่เวลา 00.00 น. ในไทย
 							เราใช้คุกกี้จำสิทธิ์และเก็บสถานะคำขอกับรหัสไพ่ราวสองวัน
 							วันเกิดและคำถามอยู่บนเครื่องนี้ ระบบรับเฉพาะหัวข้อและรหัสผลคำนวณ
 						</p>
@@ -241,6 +440,8 @@ function Guest() {
 							onClick={() => {
 								localStorage.removeItem("profile");
 								setP(initial);
+								archive([]);
+								setQuick(undefined);
 								open(false);
 							}}
 						>

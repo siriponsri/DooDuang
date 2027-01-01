@@ -2,7 +2,7 @@ import type { Config } from "./config";
 import type { Card } from "./cards";
 export type Today = {
 	day: string;
-	mode: string;
+	overviewUsed: number;
 	used: number;
 	general: number;
 	custom: boolean;

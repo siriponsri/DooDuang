@@ -1,6 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 // The palette is opaque. Fail explicitly on transparency or filters rather than guessing a blended colour.
 export async function inspectText(page: Page, name: string) {
+	expect(await page.locator("body").innerText(), name).not.toMatch(
+		/[\u00b7\u2022\u2013\u2014]|--/,
+	);
 	const result = await page.evaluate(() => {
 		const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
 		const lum = (s: string) =>

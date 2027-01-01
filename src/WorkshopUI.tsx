@@ -49,15 +49,14 @@ export function Library() {
 		...Object.entries(angles).flatMap(([system, list]) =>
 			list.map((text, i) => ({
 				id: system + "." + (i + Number(system === "life")),
-				label:
-					systems[system as keyof typeof systems] + " · " + label(system, i),
+				label: systems[system as keyof typeof systems] + " " + label(system, i),
 				text,
 			})),
 		),
 		...Object.entries(situations).flatMap(([topic, list]) =>
 			list.map(([name, , action, question], i) => ({
 				id: topic + "." + i,
-				label: topics[topic as Topic] + " · " + name,
+				label: topics[topic as Topic] + " " + name,
 				text: action + " " + question,
 			})),
 		),
@@ -172,7 +171,7 @@ export function Workshop({
 						<select value={variant} onChange={(e) => select(+e.target.value)}>
 							{signs.map((s, i) => (
 								<option key={s} value={i}>
-									{s} · กราฟ {((i + 3) % 12) + 1}
+									{s} กราฟ {((i + 3) % 12) + 1}
 								</option>
 							))}
 						</select>
@@ -180,9 +179,9 @@ export function Workshop({
 					<label>
 						น้ำเสียง
 						<select value={tone} onChange={(e) => style(e.target.value)}>
-							<option value="warm">เป็นกันเอง</option>
+							<option value="warm">ตรงประเด็น</option>
 							<option value="short">กระชับ</option>
-							<option value="question">จบด้วยคำถาม</option>
+							<option value="question">ระบุสิ่งที่ต้องตรวจเพิ่ม</option>
 						</select>
 					</label>
 				</div>
@@ -198,14 +197,14 @@ export function Workshop({
 				<p>กฎของคุณที่ตรงเงื่อนไข {selected.length} รายการ</p>
 				{selected.map((r) => (
 					<p key={r.id}>
-						{r.title} · {r.text}
+						{r.title} {r.text}
 					</p>
 				))}
 				{rules
 					.filter((r) => !selected.includes(r))
 					.map((r) => (
 						<p key={r.id}>
-							{r.title} · ยังไม่แสดง เพราะ
+							{r.title} ยังไม่แสดง เพราะ
 							{r.topic !== "all" && r.topic !== topic
 								? "เลือกหัวข้อคนละเรื่อง"
 								: r.system !== "thai" && r.system !== "life"
@@ -233,7 +232,7 @@ export function Workshop({
 						<>
 							<p>{result.draft.text}</p>
 							<small>
-								{result.draft.ids.join(" / ")} · {result.ms} ms ·{" "}
+								{result.draft.ids.join(" / ")} {result.ms} ms{" "}
 								{result.tokens ?? "ไม่ทราบจำนวน"} tokens
 							</small>
 							<p>ตรวจเทียบความหมายด้วยตนเอง ร่างนี้ยังไม่เผยแพร่</p>

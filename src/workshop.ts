@@ -1,6 +1,7 @@
 import { retrieve, situations, type Topic } from "./reflections";
 import { topics, guard } from "./catalog";
 import {
+	editorialSystem,
 	instructions,
 	typhoonModel,
 	parseDraft,
@@ -55,9 +56,9 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 		return { status: "budget" };
 	const sample = synthetic(q.topic, q.index, q.variant);
 	const tone = {
-		warm: "ใช้น้ำเสียงแบบเพื่อนที่รับฟัง",
+		warm: "ใช้น้ำเสียงสุภาพและตรงประเด็น",
 		short: "ตอบสั้นไม่เกินสองบรรทัด",
-		question: "จบด้วยคำถามชวนคิด",
+		question: "ระบุประเด็นที่ต้องตรวจสอบเพิ่มเป็นประโยคบอกเล่า",
 	}[q.tone];
 	const ctl = new AbortController(),
 		timeout = setTimeout(() => ctl.abort(), 55000);
@@ -73,6 +74,7 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 			body: JSON.stringify({
 				model: typhoonModel,
 				messages: [
+					{ role: "system", content: editorialSystem },
 					{ role: "user", content: tone + "\n" + instructions([sample]) },
 				],
 				temperature: 0.15,

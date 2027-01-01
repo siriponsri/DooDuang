@@ -88,7 +88,7 @@ export function thaiFocus(
 				columns[0][c] +
 				" ได้ " +
 				gr.rows[7][c] +
-				" · ฐาน 9 ช่อง" +
+				" และฐาน 9 ช่อง" +
 				columns[1][d] +
 				" ได้ " +
 				gr.rows[8][d],

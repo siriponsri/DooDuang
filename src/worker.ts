@@ -138,13 +138,13 @@ app.get("/api/today", async (c) => {
 		cfg = await version(db, s.active);
 	const row = await db
 		.prepare(
-			"SELECT mode,count(*) used FROM requests WHERE guest=? AND day=? GROUP BY mode",
+			"SELECT count(*) FILTER (WHERE mode='general') used, count(*) FILTER (WHERE mode='overview') overviewUsed FROM requests WHERE guest=? AND day=?",
 		)
 		.bind(g, day)
-		.first<{ mode: string; used: number }>();
+		.first<{ overviewUsed: number; used: number }>();
 	return c.json({
 		day,
-		mode: row?.mode ?? "",
+		overviewUsed: row?.overviewUsed ?? 0,
 		used: row?.used ?? 0,
 		general: quota(cfg, day),
 		custom: !!cfg.custom.length,
@@ -170,8 +170,7 @@ type Saved = {
 	trace: string | null;
 };
 const reserveSQL = `INSERT INTO requests(id,guest,day,mode,digest,revision,draw,created,expires)
- SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM requests WHERE guest=? AND day=? AND mode<>?)
- AND (SELECT count(*) FROM requests WHERE guest=? AND day=?)<? ON CONFLICT(id) DO NOTHING RETURNING id`;
+ SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM requests WHERE guest=? AND day=? AND mode=?)<? ON CONFLICT(id) DO NOTHING RETURNING id`;
 app.post("/api/read", async (c) => {
 	const db = c.env.DB,
 		day = dayKey(),
@@ -220,8 +219,6 @@ app.post("/api/read", async (c) => {
 				g,
 				day,
 				q.mode,
-				g,
-				day,
 				q.mode === "overview" ? 1 : quota(cfg, day),
 			)
 			.first();

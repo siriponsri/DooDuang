@@ -27,3 +27,15 @@ Run node scripts/km-eval.mjs for the local routing checks. Only --live sends the
 ## Usability
 
 Two simulated roles informed the changes. A first-time reader completed an anonymous work/card flow and saw four remaining. A no-code editor inspected desktop/mobile screenshots and implementation. Main exercised browser flows for both roles. New help covers choosing a system, remaining quota, another question, chart conditions, matching and excluded draft rules, lab limitations and the release path. The card editor also accepts individual entries. Contrast tests check visible HTML text against opaque computed backgrounds, including selected controls on hover and focus. They do not certify every browser, graphical element or assistive technology.
+
+## Illustrated reader and print edition
+
+The reader now has separate daily counts for five questions and one overview. Reservations, retries and races use the existing D1 transaction boundary. The overview asks for a birth date. Time and province are optional. A general card reading needs no birth details. Readers can revisit a result while it remains in the active tab. The public route never submits a birth date or a private note to Typhoon.
+
+[Hello Monday](https://www.hellomonday.com/) informed the composition and menu. All artwork was drawn for this project. Trirong is the headline face and IBM Plex Sans Thai and its looped family are used for navigation and reading. The active card moves in response to a selection, with a static equivalent for reduced motion. The mobile and keyboard flows use the same controls.
+
+The browser generates the A4 report on demand using local PDFKit code and two unmodified [TH Sarabun New](https://www.f0nt.com/release/th-sarabun-new/) faces. The original archive SHA256 is 7a3db732e475b0b8adb10adf4058e7d8161ecef157f56f9711c229c73bedc592. See public/fonts for the license and exception. See RIGHTS.json for binary digests. The document includes derived information about the birth chart. Recipients should treat it as personal. The report uses vector graphics, Thai text and separate content and configuration labels. Date and segmentation practices were informed by [claude-thai-skills](https://github.com/Boom-Vitt/claude-thai-skills). No third-party prompt, model or remote print service runs during export.
+
+The 56 minor cards have 112 new Thai texts authored for this edition. The card rule is cards.thai-individual.v2. RWS supplies roster conventions only. Each card digest covers the identifier, title and original text. Tests check uniqueness across all 156 directions. This is a content integrity check. It does not rate interpretation quality.
+
+The revised Typhoon system instruction asks for a direct, grounded third-person explanation and a concrete next step. Five synthetic responses passed the revised structural filter in a pilot. The earlier 270 responses predate this change. Semantic review and provider admission are still open. Keep both the lab key and lab switch absent on the deployed Worker.

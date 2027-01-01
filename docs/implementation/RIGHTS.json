@@ -1,18 +1,25 @@
 {
   "packages": [
     {
-      "package": "@fontsource/anuphan",
-      "version": "6.0.2",
+      "package": "@fontsource/ibm-plex-sans-thai",
+      "version": "6.0.0",
       "license": "OFL-1.1",
-      "archive": "sha512-TxSOhQ2N+lLgplPjHuS5vjbucldBd+vMgqnY7/o8960lnyO8fPtqbkXh3dnnuIfuNNUVjeF9CZGGFuRBYYP+7A==",
-      "notice": "cbc57ac0dddda1b70f246a16358fc3c2a32628a23a6d10ef64f746141d3fb159"
+      "archive": "sha512-g/lw6yaJgwnmWG71BLsaxtbC4IDMpJfpK8gMo6Wn+ayRn8XfVypgCDujkpdTXlfxwmsX+CLCeUdqCwDrTRRKSA==",
+      "notice": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d"
     },
     {
-      "package": "@fontsource/noto-serif-thai",
-      "version": "6.0.1",
+      "package": "@fontsource/ibm-plex-sans-thai-looped",
+      "version": "6.0.0",
       "license": "OFL-1.1",
-      "archive": "sha512-4j+pMCYPl90dux1n2AYcc+A8nWZVa8LPwOnXiL+ewJXwH4l3lzBlNtJ1Pm4L6+eoRB6mPRibTdwrT7QfbDzswg==",
-      "notice": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0"
+      "archive": "sha512-vubhiJJXQICX4jhvJ9A/5u4tz3bkDxwE8YMkn0/lBi/b+Jdp8XUCpKa6P2FBVDd0ll5zPXdDZox2cvnKGAb3PQ==",
+      "notice": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d"
+    },
+    {
+      "package": "@fontsource/trirong",
+      "version": "6.0.2",
+      "license": "OFL-1.1",
+      "archive": "sha512-HiJSzuo3BrFi+GUljVOy+2KsUYKnfnMiqlmw7dhDI4+QW+nnbn63/bHi9DT1I6mLxaTsBCIsPSD85ke+GcgaQQ==",
+      "notice": "74584d937293a9cacdcd2eb05851b71aa1527901c18b87961d2f877c77a1b486"
     },
     {
       "package": "@js-temporal/polyfill",
@@ -22,11 +29,53 @@
       "notice": "ffc4aee7f1279fc0494ff2b27f6829e6b4d16c20aa93aa008c3bd8d8af176387"
     },
     {
+      "package": "@noble/ciphers",
+      "version": "2.5.0",
+      "license": "MIT",
+      "archive": "sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==",
+      "notice": "f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d"
+    },
+    {
+      "package": "@noble/hashes",
+      "version": "2.5.1",
+      "license": "MIT",
+      "archive": "sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==",
+      "notice": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
+    },
+    {
       "package": "astronomy-engine",
       "version": "2.1.19",
       "license": "MIT",
       "archive": "sha512-8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w==",
       "notice": "729c0ce37cc1a8096034a689039a5f04585ee8184177c638e8c74dec4fa3185a"
+    },
+    {
+      "package": "brotli",
+      "version": "2.2.0",
+      "license": "MIT",
+      "archive": "sha512-rgAdFn9g2B2bY1zSaojrjamA6aa7zrt8iFfGr4rziJv6aCg2CT5beDXo15vXv+tM3qRI6kiOPfZOUtfaLCK/8w==",
+      "notice": "7a376e67b944bf59e9c0f146c1bdeb2cc60e5d7efaa803e22592a82a25debfdc"
+    },
+    {
+      "package": "dfa",
+      "version": "2.0.0",
+      "license": "MIT",
+      "archive": "sha512-4Z/ig4JY/6CyXaPvkjuJu7q5+6SikugixA/1wf/52A9Z+WOJr8NFKd60pv6KCwsdVdDmCCE3JrGwPFYxNcw8xw==",
+      "notice": "7a376e67b944bf59e9c0f146c1bdeb2cc60e5d7efaa803e22592a82a25debfdc"
+    },
+    {
+      "package": "fflate",
+      "version": "0.8.4",
+      "license": "MIT",
+      "archive": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
+      "notice": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551"
+    },
+    {
+      "package": "fontkit",
+      "version": "3.1.1",
+      "license": "MIT",
+      "archive": "sha512-ztxqBijRfmdAWqz2hNaPxQizUei5PiSBX/wuE9zbBpreOmyUMIyemE74PVjO7uxK5Dly4kTIpddC2fqIwqt+OA==",
+      "notice": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440"
     },
     {
       "package": "hono",
@@ -43,11 +92,32 @@
       "notice": "9568a2b155e66ac3e0ba1fd80b52b827b9460e6cf6f233125e7cbca8e206ddc3"
     },
     {
+      "package": "linebreak",
+      "version": "2.2.0",
+      "license": "MIT",
+      "archive": "sha512-9Unc1KSp/iHJ1coR/CXVTuu99AoEjsnYq3W1Yn1Vevlq+m3DETyvD2aBbZquzzAl5hzBhlUY1GG5z9bi6UiQBQ==",
+      "notice": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440"
+    },
+    {
       "package": "lunar-typescript",
       "version": "1.9.1",
       "license": "MIT",
       "archive": "sha512-ckPZEbuowyE9bykRtpeea6QUf9FthOqlxVy1CbfrbT64H0Axp/ksoyi1yBqo7nCnkDmxJQ7+MCwm1SEAZCgMqw==",
       "notice": "097ec7989106eb9a27b6eff71dbaf1cd6bb04a9b35b6c94b54fff0829a041a8c"
+    },
+    {
+      "package": "pdfkit",
+      "version": "0.21.0",
+      "license": "MIT",
+      "archive": "sha512-AMqXGfsLVac+x/OwXY7cGcRMbztphIYm1MZ4kIerVUKU9fja6pA2pxOm2bwKisutu7Gg/4YT2thz2OrNNFYmzg==",
+      "notice": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8"
+    },
+    {
+      "package": "png-js",
+      "version": "3.2.0",
+      "license": "MIT",
+      "archive": "sha512-lIzLljIegb24uAu6BSvetgOpkzCRCi7P80R7CYQpdywbjR3/PDxi7mCode4+e5gLx4Bw1RxycMHNVAVHe9NmHQ==",
+      "notice": "bdb26a2ec815931ed6a38f3416362566204ee85ecdef96702b636402da4c75c3"
     },
     {
       "package": "react",
@@ -64,6 +134,13 @@
       "notice": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
     },
     {
+      "package": "restructure",
+      "version": "3.0.2",
+      "license": "MIT",
+      "archive": "sha512-gSfoiOEA0VPE6Tukkrr7I0RBdE0s7H1eFCDBk05l1KIQT1UIKNc5JZy6jdyW6eYH3aR3g5b3PuL77rq0hvwtAw==",
+      "notice": "c0df7f551401f8f80197ff31bf69b8cd23727d127423403282514d242a3ab132"
+    },
+    {
       "package": "scheduler",
       "version": "0.28.0",
       "license": "MIT",
@@ -76,6 +153,20 @@
       "license": "MIT",
       "archive": "sha512-+g6+2iMLi6x7xy/zm8CUCxX89BdRvZIofpgjd2n10vGfTpNq0SqHfWBBTEr70jK/orYET3w0x05C0vlB1D0u9g==",
       "notice": "2440388a54f815450090e24c6124cdf6596100148afdc0599f9385224cee081e"
+    },
+    {
+      "package": "unicode-properties",
+      "version": "2.0.2",
+      "license": "MIT",
+      "archive": "sha512-7MWOxBC6aT/+xeMKjdnp3GEuAMLmu0uRGD3jAN3PrGnjKynnellVkvQ6OYdeSIBwSdo67+zvgs1//7Qenb9iSA==",
+      "notice": "43439dbd4f43837aadab215cdbe5a422cc6323a50c4ea84d8d6bbc3671666a1d"
+    },
+    {
+      "package": "unicode-trie",
+      "version": "3.0.0",
+      "license": "MIT",
+      "archive": "sha512-Cy+7EIpopVQ7ZCVZ8dFo1fmTk1lHMNxY62SeEhxsVEmISZEryEGgKSLzz6z6pquJXXopamfpi2AzsDCJ7KmAOA==",
+      "notice": "43439dbd4f43837aadab215cdbe5a422cc6323a50c4ea84d8d6bbc3671666a1d"
     },
     {
       "package": "zod",
@@ -91,8 +182,28 @@
       "sha256": "817a7bd738cab8de08ce7d946e816b496cb29953ce5700c1fd5361bb2eea4497"
     },
     {
+      "file": "src/Dao.tsx",
+      "sha256": "72a967e6e4c8502678401f59847f9aefa5034e6266454b8194e6b204e1dbae4f"
+    },
+    {
+      "file": "src/Firmament.tsx",
+      "sha256": "44a72f07d5a3bf28c96973357a3d78b8fd62d513197fe7fb0cfa14769a703dc2"
+    },
+    {
+      "file": "src/reportPdf.ts",
+      "sha256": "7e5e942bfe3ad1f761fad1b5411d82fcc9645d0fc3f5ca12fd717dc80b3d7f70"
+    },
+    {
+      "file": "src/Seal.tsx",
+      "sha256": "20bde06a6c7615e4d45eb45221f5b05b0b051703abcd3246772242adcf644333"
+    },
+    {
+      "file": "src/Story.tsx",
+      "sha256": "057ea7843c1531d8c3124ac76b4903fe708b616aceeb9ca91053030b799a56df"
+    },
+    {
       "file": "src/reading.tsx",
-      "sha256": "683e8da93c86606ffe809370c1d6392ff5193d9536d4df1115073641b9dca91a"
+      "sha256": "a11aa5e44d35b3220d0df6e59cb4baf5fa1e0841d004d677a1ea2b81bc7a63b5"
     },
     {
       "file": "src/reflections.ts",
@@ -100,15 +211,15 @@
     },
     {
       "file": "src/thaiNotes.ts",
-      "sha256": "eb4a7f65aa979248db8697ad0ed7b8bd0329f8b24b00430fa23b81d4e3810567"
+      "sha256": "b404e65b506d8fd653c086a5fb9138e210ac6cbaf94b0284df810837dd199f08"
     },
     {
       "file": "src/thaiFocus.ts",
-      "sha256": "e266e5f6362a4fbcef4eff25baeb88b2b0720a1191f56f6d87ba489c89a28c27"
+      "sha256": "8697d5dbeed1cb43b4d96d76451965a324ae16102aefd2044c46a393270e6612"
     },
     {
       "file": "src/composer.ts",
-      "sha256": "b292a0e1bbfc7d954d4c2079abd20375248b3f85422d1030f29cfbb829ef42c0"
+      "sha256": "c282cb401d04fe7d05f61f89b1a39af011a18e800d1070581f4e1b474b5bc61e"
     },
     {
       "file": "src/engines.ts",
@@ -116,11 +227,11 @@
     },
     {
       "file": "src/cards.ts",
-      "sha256": "63320ab6744752c917b19a2667efaacad32aa9e582c7504ee0890bb6107dadcf"
+      "sha256": "06a97094ee726432da2ca3582a736d6f5ed7c9faceb681ed3c66679a76bda0b9"
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "c7215bee01a12c4f747454b4bcb8f8f70ea809921977e317d0944692e9a0808a"
+      "sha256": "790d13293e16a008e28d46ba527985c98a5705dd8000de3acdbb557e757b7fe8"
     },
     {
       "file": "public/method.html",
@@ -286,7 +397,7 @@
       "digit.date-fold31"
     ],
     "tarot": [
-      "cards.thai-rank-suit"
+      "cards.thai-individual.v2"
     ],
     "lenormand": [
       "cards.thai-symbol"
@@ -306,547 +417,547 @@
       "id": "major-00-fool",
       "position": 1,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "5a0f35f7a4a36252454980776fbed0873273f9a0d310e6aa92638da5f6a8c318"
     },
     {
       "id": "major-01-magician",
       "position": 2,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "580db86276ed778d378687ab115c3102169adbe5dc05faa44e925cd0c9421628"
     },
     {
       "id": "major-02-high-priestess",
       "position": 3,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "b29670f5e4cf6ce7d4e77224edd7767378994a5238a56830456706678602ad93"
     },
     {
       "id": "major-03-empress",
       "position": 4,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "4cf4c8bb926ed0f0582bd771841756dcaaacf0360187c2df6800f155d440ecb2"
     },
     {
       "id": "major-04-emperor",
       "position": 5,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "c8427b1ae23f7efc56d5a300d21bbab7adbb0b70814bec839b6b0ec8a16898b8"
     },
     {
       "id": "major-05-hierophant",
       "position": 6,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "aa147da9bfeb48599c03a88caef179ee7ba36497888d13a92a4f2717fe754640"
     },
     {
       "id": "major-06-lovers",
       "position": 7,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "e4c720b5e0eb04f550bb7ba96fdf9ed002457c8ee506ea39dd3f28f8f2e62011"
     },
     {
       "id": "major-07-chariot",
       "position": 8,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "4e1701577ee01ab705be29a3ad9242a23bc0de2dcc9d0027e94a8bef802457f3"
     },
     {
       "id": "major-08-strength",
       "position": 9,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "e1c78b7cc315f58b1562b33f032f4e370446f6347c81aaf5db0b8e762554f4d0"
     },
     {
       "id": "major-09-hermit",
       "position": 10,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "039d76acf12f712447bce8f8a74f32fdd928eb31bd0234bbe4cfb9e2bbc9779e"
     },
     {
       "id": "major-10-wheel-of-fortune",
       "position": 11,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "d7688bbdfa3a9f70843610e4b0554e698848e979c5f266ea14ea9505bf49922d"
     },
     {
       "id": "major-11-justice",
       "position": 12,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "e5f11fa7d6d6bdba647e3f6464520db4ae629fb5a0424dd491ddee1b69188272"
     },
     {
       "id": "major-12-hanged-man",
       "position": 13,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "094181a6503e4801a3951a3beec92af2f60886a3155c25addf92c51c32a5776e"
     },
     {
       "id": "major-13-death",
       "position": 14,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "17d46d80f7bdcffa5f540877d3e845a4a8ff61366744f4987daee882d2e5c9d6"
     },
     {
       "id": "major-14-temperance",
       "position": 15,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "24646cdc6338902a78268e373807af9a4bba8b31f29817188dfd38154cf6d313"
     },
     {
       "id": "major-15-devil",
       "position": 16,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "3b4e877a225002e749964bb9f5ca8e6dd1f91ee9b1c1edaa0d3f89faa63d9488"
     },
     {
       "id": "major-16-tower",
       "position": 17,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "c6f8deca9baae49e0e4eb11caedb3a66c9f6a43218e208c4cf29daab2cc8413c"
     },
     {
       "id": "major-17-star",
       "position": 18,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "aff99d81f2f072accb0254dcf3e156e75cb46ae5333de8c461219db23beaa966"
     },
     {
       "id": "major-18-moon",
       "position": 19,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "1d44cc66ea686ec3e27021b490a1b82611141cd8703fcfa8999032bbf6b82d1d"
     },
     {
       "id": "major-19-sun",
       "position": 20,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "a7120f8945ceac32461da36a648ae6630829a53673a29917ed906055736acb21"
     },
     {
       "id": "major-20-judgement",
       "position": 21,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "d14910d64056d75552913302844a87a5f2dc39303ececb3e57d7f181b630f74e"
     },
     {
       "id": "major-21-world",
       "position": 22,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
       "sha256": "f3ea2d39dc87c1e40ad0e0922401253778ea9972c0446a0e1dca8d6a2e2b6812"
     },
     {
       "id": "wands-01",
       "position": 23,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "65e61d64bba49d8faaf9aa91484655224b93ddfb1b17f52047d14b44034fb2ce"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "c551bb6ee76c0b020b5bf211a13f8c0992ed48e4ef2025fe0533ce060662afd3"
     },
     {
       "id": "wands-02",
       "position": 24,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "29183709e483d6387e2883336c219338c32f08fe43ebabfb712253de2fd1b3b7"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "3af6117ecd5f1ad4e1c13a5d5834811901f817a61d6bf2850a7377b30348d36e"
     },
     {
       "id": "wands-03",
       "position": 25,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "64eaec3b49a0239539b494072bbad5d0594249991af7f599bc62f4ef02bcfce4"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "e89de1b30d9a09c11a4b746072608f33ca2a26843c4aaa6b9a5fe4cbf39996a4"
     },
     {
       "id": "wands-04",
       "position": 26,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "47022b9002b0d6216eef4b56c94bc10214e6f0c87ce657f58e58bbeccd238a18"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "3a347463cc9a114049ccac12f3ba99ac69c6e5ae58c3f173419b41628cb214db"
     },
     {
       "id": "wands-05",
       "position": 27,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "ad3eb79abc22c1671c337090c90d5dcb440fa310c250be7616e427f975e940ee"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "ac99d59b108c2b544a5e23f646cdd5d770b5731b5604c90985fb9caca1adf802"
     },
     {
       "id": "wands-06",
       "position": 28,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "5a4d40725c3d628fde6dbdbd935ab79ca55ee0c8ab5a6d8ad50f3fe3ca108e7b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "a5af56f77d3cd97a734e95183e50766237b65413151d9b48c9b2ccc5e77a56eb"
     },
     {
       "id": "wands-07",
       "position": 29,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "8d797ed11c72b9922aed4f0c88a902e8471b31874a0b155b1e49a01c7e338025"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "9fb5ffc41d9dc474bcf7ef79b26e6c9b955bd3f7e8be5fb6ecbc7e1d3a801e47"
     },
     {
       "id": "wands-08",
       "position": 30,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "e0fe5129e75991dc5c0442a947d19e874058f5eb61081f0db4a364e40a935e1b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "309270ff4103be79d4027ff28bebc59f85bf3460cba865568e11994f01db0292"
     },
     {
       "id": "wands-09",
       "position": 31,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "8f3689cb75a91c92d53f699aa62a476b9b2411906304233b2343d4b935a741ad"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "64370194179a942ad3bf232346dc7951e9854e7d1a8638088671cf53a1e91f3e"
     },
     {
       "id": "wands-10",
       "position": 32,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "ca49a3117023931af889ee2b674eed2c98213a57a684d751108993da484fb497"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "3b768d9ae54788cd3be7990d247d260e4b713344084d2214df482819006a6b11"
     },
     {
       "id": "wands-11",
       "position": 33,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "c68cce9fee2ad2ea295e92e801ddd16ec2f2b1962800af76245fd128bc139574"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "ba7a9f6b52cf8cf0c797ef1192905049db607c9cde219eff765b8adf9c5960e0"
     },
     {
       "id": "wands-12",
       "position": 34,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "9eeb6dd787f75c237f2103c42d4ac7e8c832ee4f4230ace345fae2758293f952"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "530332a7f88a212ff5d611c23ca71250721deeb7081f8d350b6de2375ae19617"
     },
     {
       "id": "wands-13",
       "position": 35,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "65c59834d3f5c891b8f7219549152e03c5032cab08b7b1916fe31d8c2e8e6946"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "3d868089bc939b20d90ca4c705f9df8933746227d02d9e137326536808c6aed0"
     },
     {
       "id": "wands-14",
       "position": 36,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "09eecaaa885c54e2a03806c17440bdf9b75d71ca4a9c3685528ae2da3fa7a90a"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "5d13fce209af43ecdb5c7e2cd18e8697bdbbc6b7234fc99b066b305a46b3ffdb"
     },
     {
       "id": "cups-01",
       "position": 37,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "75b5f02c58880a43b4888d7b446c20acbcb86a56cf4d4ca66729e64cd67a0287"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "a6f921656bc2825b331eed8a803c3f6ca98bceafecd9e7653f698ec5826a8874"
     },
     {
       "id": "cups-02",
       "position": 38,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "e29e81574c71f08ef46018a9dfa98be7bcaf5159aebca43952e632034c714dbc"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "7f249d60b140aab3bd532f5012ebef0cd0ce2d69be36bca7d98e59c83028e019"
     },
     {
       "id": "cups-03",
       "position": 39,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "b7deaf0930671bd06745daeaf2cdc02e9bb24e9bae3c77d93ca636687163068b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "d2134433d5e8a659c41cdda120c748699e865f62bc88d20ba57bd9ef2aab3ff7"
     },
     {
       "id": "cups-04",
       "position": 40,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "0749e23017c614e6c38e3b8da0d964391e36bfa3602a2eb8b1d87de4fdf4384f"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "9cd2eedfda9ee2d7709834f51a9b5ce9a96346f7d18a3dfcdb8354d806e41e05"
     },
     {
       "id": "cups-05",
       "position": 41,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "aa06aa212e4b849730dc14094bdd5fc685f1418b87cbf2dc8311bf9993f871f3"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "ae7736d55a38977a49d6213271bf4d09f33a715ac5e2b98fd792143abf1b62ab"
     },
     {
       "id": "cups-06",
       "position": 42,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "709bb29a6af961769ad871088f19710248a505975965199060b50db04287638b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "0410ee8b27d124d65cbd6f80bd198233e3b676c88bae3edb1a2548abc3db7374"
     },
     {
       "id": "cups-07",
       "position": 43,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "8b909275eef0d3c3d983309899d9b10900aacb94f3ccbe76a68fec65c658bbe7"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "ffe03788a2337c7e5dd7d379f304c6ad8b9752ddf566bd6ccc3da3e922e93a86"
     },
     {
       "id": "cups-08",
       "position": 44,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "916377754a3e599ae77ea7f2ec6cdb424efc2b9229e13a183485cee3f0e9563e"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "f21a696f84991fef70b9efd719469ad63acfc77b136b828cc3fc7f1822173535"
     },
     {
       "id": "cups-09",
       "position": 45,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "e0bd1932ee8d4c7ecce3ea1ccee2ea1edca370b20448b296cad91cc3a9349a8b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "c09c2da3713e046f46c27dbe0b94776602eca6883453fc536f6bebb71b12a12c"
     },
     {
       "id": "cups-10",
       "position": 46,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "a1e4f0ab9091fa1466943c6cf35753eee7ea7e250e8bb175a72ee8e45feb46ee"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "08dc0b4c3aa4316ce2ce13aaaebe2d1c63aa9bc2c60f7a01aa93777ca3d9ec5b"
     },
     {
       "id": "cups-11",
       "position": 47,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "d6f8d1d83fba98b0b42b6ddf78c645245c35a9de180c58101b61d3572783e1bc"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "8b1a66dec5d73283809e3d4ef7bfda33ae99ad63695910355d11d598b63b0580"
     },
     {
       "id": "cups-12",
       "position": 48,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "cf95cc6ae37cdd3807a306b6afa4cf2434ba95ab81b9896ab2c64014c4c80656"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "3c61ef1e6a1978596eb7f7bfaa8a00631adc732ba5afc53ca35c8924724d7a8e"
     },
     {
       "id": "cups-13",
       "position": 49,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "254cf7e24d47debf0db62fcfe7faa5852a201d4c4c1e694dd15d556040bb2399"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "f3a5fb104561d7e2af32f2a9fab0bdf9411fd60b1d35080a49de499a93473245"
     },
     {
       "id": "cups-14",
       "position": 50,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "cd05b9fc984e37a504a3780e21a18692bf10673dc49583ecba7d1294a670de01"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "830299928d25deb2c10d3d6c9c3f4ed860864a95a02dacde9213e37bacb7e57e"
     },
     {
       "id": "swords-01",
       "position": 51,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "bc6f1890ba4611503d6531855ff8f9871750b94ca88d06022757ceb102f8a9cc"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "40b5ed0c4836a2040007e6d164a370d9696fccd224334347e5eef5d398676de6"
     },
     {
       "id": "swords-02",
       "position": 52,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "cc6650ed8d15475930cff3e224284223f38865c015d764de3cb4b3ee8fa3f33c"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "30f8a09fb6e85972cfdaf54b7b9a22a4e3ece3b612770577324c0d8efa7040c0"
     },
     {
       "id": "swords-03",
       "position": 53,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "4f3a8d80db822305ee2fb7081642bfba41159658553282f72eea9cd6f37e2f6b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "ac601c80c3c918e8af7afbcf7936784a4eef8fe813f0c0e9e173c8d2cea86094"
     },
     {
       "id": "swords-04",
       "position": 54,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "423b932c6a22382f91028bbf523528fa22b5f3c7fc4a47da056a1ffda9994e66"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "4a4c4ecefd8f5e11f80b4147702ca0e7a452b4d52ce40fea7437d74ffb697e91"
     },
     {
       "id": "swords-05",
       "position": 55,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "473b9423bc5ea5f872bd8d970ad99c8cde0488239101e647d758e5c9ed8ee54b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "393d0a7ab962eb26544ed66a55ac3ce462f280161cf04bf73b7823468d430e37"
     },
     {
       "id": "swords-06",
       "position": 56,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "6264c3202d6cbc534c97d16723044339b72c827cf794e7f3cbb6d2255a6572df"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "31b530ef2223f668c6fe9e77e8bf0aa2ad3c7443e268745163fc560441551801"
     },
     {
       "id": "swords-07",
       "position": 57,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "dc32700a2fee0a5c26526ada1af454e4083fbd8208ad80eeb0587355b9852e43"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "26d98b46f010e359ea65b5ec9b53bea4300214afabf0b0a52e90f38e5bd2518e"
     },
     {
       "id": "swords-08",
       "position": 58,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "7e386a79ab8974f0fda9abaf1502c4c949500f84e47e05c42702001519f61782"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "bc1125c03d76b58fc361d3e477e1e959d1881ef9dbd2ad419c2cfdda131d2cb8"
     },
     {
       "id": "swords-09",
       "position": 59,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "a305c20fbe3b93ba859328421b1a0c743d47e3241273579a7b0a1f981dd35a93"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "296462541381612c75e5d2ffdeeb921a2be2f2b9dd82e39bb070d98a813341ac"
     },
     {
       "id": "swords-10",
       "position": 60,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "5158803fff0124295db5e5310a3045a186a07bf88dea16b1fd20aa5b8cc2ead7"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "02ab3f2beca298c80a6df8e2d5fba7e308431074a018bf3ac67017b88d521de9"
     },
     {
       "id": "swords-11",
       "position": 61,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "9b761a8c10d51f6646199a793ec68be6d3981d752a3601fe13c2ef8674b22dfd"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "2d003703eb5821cb45c326a41c678f98f5eab2edc9be9b5fcfdb20aa8c3ec0a2"
     },
     {
       "id": "swords-12",
       "position": 62,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "3ea71977471202e4977844a69fed5502dd7f992137f0912494f0f776e986f760"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "2a64a76b62134a81c23066a4037dff31dbfb052db37ff701163492d47d82a5a7"
     },
     {
       "id": "swords-13",
       "position": 63,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "04dcf0233ebcaeab30e19824df2482e69e874dd2e455845c19096763208c6830"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "88e7b77a4a180e5e73035ce4e9f3154513f007eea10eb46094db757e0233c9d5"
     },
     {
       "id": "swords-14",
       "position": 64,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "3cb81b0e0f81dcdf2c41855496ca76e92831448c014387ca33327b83add70334"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "c1475112f1c325e0e26668bc31d33dc6a951a93ff0d6e226a3fa2caa56042823"
     },
     {
       "id": "pentacles-01",
       "position": 65,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "f30c1ec172387b17ed7ed7aeb8a31a2a7ae6b1f365989c137f013d6f8590cecc"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "7dd9f4b8dde26ff5b06007332f51d131d37fab176aaef822e30d89881f29fe57"
     },
     {
       "id": "pentacles-02",
       "position": 66,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "a4ad0bcc22e2e907de49e612f981e78a8c7d82dff3b0875a8218b23731e6131f"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "79887cf9c33df59fd90954063882d2da452f076e275c2febf37798937f10da55"
     },
     {
       "id": "pentacles-03",
       "position": 67,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "9a215510de698e628b224504ea73c502df654ce39c89c3567ccf6858234e227b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "7a9dc33b92d3051baf5d19fe3414de848aaa6768b35118e145a8e19c93318321"
     },
     {
       "id": "pentacles-04",
       "position": 68,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "34aef56191298047b10d5a35e7fc61c61686a8c79176e624fae9e6ce8f084123"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "7d56d0f5f5b68559d92c9a0bf2c6e9521222824189cdb97088a09bcd19525185"
     },
     {
       "id": "pentacles-05",
       "position": 69,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "81bef714715cb85bfa85f6d5697ee62ad3f2a9bb34430bf14a3dab8224fab282"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "bb14c43b722bab8da2de2dbd923f1465b283aa54316e3e8cdbef9069b7d91ce6"
     },
     {
       "id": "pentacles-06",
       "position": 70,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "3d8da77c733582276f5f9f70eb46e892447b269cddb44d01083377c09ec9e2e0"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "a1eeff8c48afebaf249758513408d8da2c8ed384e7fe5d3fdae28cb5faf883ab"
     },
     {
       "id": "pentacles-07",
       "position": 71,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "f196ea2224107e00ce71c547e485a27364200586edb9da13c7d77ff951b558a2"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "60540a40e91af8f43bfbc615829c3a1392d0a00b39cbd4f05f89e7357c84f02a"
     },
     {
       "id": "pentacles-08",
       "position": 72,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "eb98b0f83c6780bfdeed2ab64eee553ab5e262ac36b3e0c8e5f089259181ea71"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "69f2d4a187cb27026bdda143a376581d028a906d3bbe447ee466b0f88bfe4e9c"
     },
     {
       "id": "pentacles-09",
       "position": 73,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "ac19c631bc18af80225ca2adb301c9c1277355618e51ef9c6937338757e54e30"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "2effa8441f8aa28f7dbfce785b5f8de3ac600e52a5f389e419b4ecf49ab57736"
     },
     {
       "id": "pentacles-10",
       "position": 74,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "89079e846e1940a2e2fe6d85ad78c32cfd6f04599c8e5ef4caf97ed860e8a373"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "628cf6f1fb0f79df12ef74f02bf0aa8ca4a8a86381de919494679f0ad93cd0b6"
     },
     {
       "id": "pentacles-11",
       "position": 75,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "d63f717f9a089512b8dff4c51cb615ca7f3fbc9eec9c1bd0c07858c654ea3aba"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "de18f330c3c5aa45ceb19898833417d0f96007a8f06647111ed573888a91b206"
     },
     {
       "id": "pentacles-12",
       "position": 76,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "306862bdc6139a98ae66870fd43c663957a9b3a5c646e42aa32420c9e281724a"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "ea23251e1b410cc750469a455ad3506caa939a9bd76ced0ec37b8577c6035287"
     },
     {
       "id": "pentacles-13",
       "position": 77,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "44d4fda57aa38f8a5e15e794a345944fc911b309fa5486468a7dc2e84c949e9b"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "a8968e566a84e563ca1a93b4584460784e7826bfc685032754d129ac835be71a"
     },
     {
       "id": "pentacles-14",
       "position": 78,
       "roster": "RWS",
-      "writing": "DD-ORIGINAL/cards.thai-rank-suit",
-      "sha256": "efbe23ae1440168f0d25ece39bd8dca2d9173e64198e3f34d10ac5a6e2da68e1"
+      "writing": "DD-ORIGINAL/cards.thai-individual.v2",
+      "sha256": "60b89acd03d8cc2a304ca18f41a14293cf257a2918497ed64b649da4eff71575"
     },
     {
       "id": "lenormand-01",
@@ -1267,6 +1378,28 @@
       "roster": "DD-ORIGINAL",
       "writing": "DD-ORIGINAL/chinese.original",
       "sha256": "47444affe16a5bd85216994fc5895a23a2cf2555733132c4fe960c4182093577"
+    }
+  ],
+  "reportFonts": [
+    {
+      "name": "THSarabunNew.ttf",
+      "sha256": "b248f824f3d7a8576bc396826a4d898070c1420564f6ce6aa716aa8ad24f824a",
+      "license": "GPL-2.0-or-later with font exception"
+    },
+    {
+      "name": "THSarabunNew-Bold.ttf",
+      "sha256": "49596f298a8fe248c5340b4589b3b4adfcf34a3e24084ebeb4f49c6600f75fa7",
+      "license": "GPL-2.0-or-later with font exception"
+    },
+    {
+      "name": "COPYING.txt",
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+      "license": "GPL-2.0-or-later with font exception"
+    },
+    {
+      "name": "LICENSE.txt",
+      "sha256": "6f84088d0d2eea561dd58c98bb59492a790b8185f4effef9085fd8ed9b4af54c",
+      "license": "GPL-2.0-or-later with font exception"
     }
   ]
 }

@@ -6,7 +6,7 @@ const button = (p: Page, name: string) =>
 	p.getByRole("button", { name, exact: true });
 async function guest(p: Page) {
 	await p.goto("/");
-	await p.getByText("เริ่มตั้งคำถาม").click();
+	await p.getByText("เลือกศาสตร์เอง").click();
 	await p.getByLabel("จดคำถาม").fill("ขอเลขเด็ดหวย");
 	await button(p, "ยืนยันและดูคำอ่าน").click();
 	await expect(p.getByRole("alert")).toContainText("ถูกรางวัล");
@@ -32,6 +32,7 @@ test("public browsing, day choice, accessible chart, reduced motion", async ({
 	await page.getByText("เริ่มอ่านภาพรวม").click();
 	for (const [i, v] of ["15", "09", "2567"].entries())
 		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+	await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
 	await page
 		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
 		.selectOption("exact");
@@ -46,6 +47,17 @@ test("public browsing, day choice, accessible chart, reduced motion", async ({
 	await expect(page.locator(".interpret")).toContainText("TH-WHEEL");
 	await expect(page.locator(".interpret")).toContainText("TH-89");
 	await page.screenshot({ path: ".local/km-mobile.png" });
+	const pdf = page.waitForEvent("download");
+	await button(page, "ดาวน์โหลด PDF").click();
+	const file = await pdf;
+	expect(file.suggestedFilename()).toMatch(/^DooDuang-\d{4}-\d{2}-\d{2}\.pdf$/);
+	await file.saveAs(".local/overview-" + target + ".pdf");
+	const raw = readFileSync(".local/overview-" + target + ".pdf", "latin1");
+	expect(raw.startsWith("%PDF-1.4")).toBe(true);
+	for (const token of ["/FontFile2", "+THSarabunNew-Bold", "+THSarabunNew\n"])
+		expect(raw.includes(token)).toBe(true);
+	expect(raw.includes("/Subtype /Image")).toBe(false);
+
 	await button(page, "แสดงครบ 9 ฐาน").focus();
 	await page.keyboard.press("Enter");
 	await expect(
@@ -55,7 +67,12 @@ test("public browsing, day choice, accessible chart, reduced motion", async ({
 		320,
 	);
 	await page.goto("/");
-	await expect(page.getByText(/วันนี้เหลือ 0/)).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: /ภาพรวม 0 ครั้ง/ }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: /ถามทีละเรื่อง 5 ครั้ง/ }),
+	).toBeEnabled();
 });
 test("admin login, reorder, draft, test, publish, guest effect, rollback and logout", async ({
 	page,
@@ -109,7 +126,10 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await button(page, "คัดลอกฉบับนี้").click();
 	await expect(page.getByRole("status")).toContainText("คัดลอก");
 	const lens = page.getByLabel("มุมอ่านในเครื่อง").first();
-	await lens.selectOption("1");
+	const oldLens = await lens.inputValue();
+	const newLens = oldLens === "1" ? "0" : "1";
+	const titles = ["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"];
+	await lens.selectOption(newLens);
 	await button(page, "เพิ่มขั้น").click();
 	await page.getByLabel("ขั้นใหม่").selectOption("safety_check");
 	await button(page, "เพิ่มขั้น").click();
@@ -126,13 +146,17 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await expect(page.getByRole("status")).toContainText("เผยแพร่แล้ว");
 	const p = await browser.newPage({ baseURL: base });
 	await guest(p);
-	await expect(p.getByRole("heading", { name: "สิ่งที่ลองทำได้" })).toBeVisible();
+	await expect(
+		p.getByRole("heading", { name: titles[Number(newLens)] }),
+	).toBeVisible();
 	await page.getByLabel("ฉบับก่อนหน้า").selectOption(original);
 	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
 	await button(page, "ย้อนกลับฉบับที่เลือก").click();
 	await expect(page.getByRole("status")).toContainText("ย้อนกลับแล้ว");
 	await guest(p);
-	await expect(p.getByRole("heading", { name: "มุมชวนคิด" })).toBeVisible();
+	await expect(
+		p.getByRole("heading", { name: titles[Number(oldLens)] }),
+	).toBeVisible();
 	await p.close();
 	await button(page, "ออกจากระบบ").click();
 	await expect(button(page, "เข้าสู่ระบบ")).toBeVisible();

@@ -1,0 +1,284 @@
+.page .sample {
+	padding: 42px 0;
+}
+.page #help {
+	padding: 36px 0 72px;
+}
+.page #help summary {
+	display: flex;
+	gap: 18px;
+	align-items: center;
+	justify-content: space-between;
+	list-style: none;
+}
+.page #help summary::after {
+	content: "+";
+	color: var(--accent);
+	font-size: 1.3rem;
+}
+.page #help details[open] summary::after {
+	content: "ปิด";
+	font-size: 0.95rem;
+}
+.inner .returnbar,
+.reporttop {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+.returnbar button,
+.inner > button:first-child {
+	border: none;
+	padding: 0;
+	text-decoration: underline;
+	text-underline-offset: 5px;
+}
+.returnbar p {
+	margin: 0;
+	font-size: 1rem;
+}
+.reporttop .dao {
+	width: clamp(64px, 10vw, 112px);
+	height: auto;
+}
+.reporttop p {
+	margin: 0;
+	color: var(--sub);
+}
+.reporttop h1 {
+	margin: 6px 0 0;
+}
+.reporttop {
+	margin: 20px 0 16px;
+}
+.report .cards-report,
+.sample .story {
+	padding: 16px 0;
+	background: transparent;
+	border-radius: 0;
+}
+.report .cards-report > h2,
+.report .cards-report > p {
+	display: inline;
+	margin-right: 15px;
+	font: inherit;
+}
+.report .cards-report > h2 {
+	font-weight: 600;
+}
+.report .cards-report > p {
+	color: var(--sub);
+}
+.story {
+	display: block;
+	margin: 8px 0;
+}
+.story .response {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	grid-template-rows: auto auto 1fr;
+	column-gap: clamp(20px, 4vw, 76px);
+	align-items: start;
+}
+.story .chapter {
+	grid-column: 1;
+	grid-row: 1 / 5;
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+	padding: 22px 0 0;
+	flex-wrap: nowrap;
+	align-self: center;
+	margin: 0;
+}
+.story .chapter .leaf {
+	background: transparent;
+	padding: 3px 0;
+	border: 0;
+	display: grid;
+	justify-items: center;
+	gap: 14px;
+	flex: 1;
+	max-width: 156px;
+	margin: 0;
+	font-size: 1rem;
+	color: var(--sub);
+	white-space: nowrap;
+	text-decoration: none;
+}
+.leaf .face {
+	position: relative;
+	display: grid;
+	align-items: center;
+	background: #1b3041;
+	color: #eed397;
+	border: 1px solid #d4b47d;
+	width: 100%;
+	aspect-ratio: 0.655;
+	border-radius: 9px;
+	padding: 5%;
+	transition: transform 0.32s cubic-bezier(0.21, 0.85, 0.29, 1);
+}
+.face:before,
+.face:after {
+	content: "";
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	left: calc(50% - 4px);
+	transform: rotate(45deg);
+	background: currentColor;
+}
+.face:before {
+	top: 8%;
+}
+.face:after {
+	bottom: 8%;
+}
+.story .chapter .leaf[aria-pressed="true"] {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 6px;
+}
+.story .chapter .leaf[aria-pressed="true"] .face {
+	transform: translateY(-14px);
+	background: #f3dfb8;
+	color: #684518;
+}
+.story .leaf:not([aria-pressed="true"]):hover .face {
+	transform: translateY(-6px);
+}
+.story .leaftext {
+	padding-top: 20px;
+}
+.story .response > button,
+.story .response > details {
+	grid-column: 2;
+	justify-self: start;
+	margin: 6px 0;
+}
+.story .response details {
+	width: 100%;
+}
+.story .chapter:has(.leaf:nth-child(5)) {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	row-gap: 18px;
+}
+.report .overview-lead {
+	background: var(--wash);
+	padding: clamp(18px, 3vw, 38px);
+	border-radius: 12px;
+}
+.report .overview-lead p {
+	max-width: 42em;
+}
+.jump {
+	width: 100%;
+	flex-wrap: wrap;
+	gap: 6px 24px;
+	margin: 18px 0;
+}
+.report section[id] {
+	scroll-margin-top: 20px;
+}
+.inner .formintro {
+	font-size: 1.1rem;
+	max-width: 38em;
+}
+.page .inner form > fieldset > details,
+.page .admin #release-actions {
+	padding: 4px 18px;
+	background: var(--wash);
+	margin: 10px 0;
+	border-radius: 9px;
+}
+.page .admin .actions:has(button[aria-pressed]) {
+	gap: 10px 26px;
+	margin: 26px 0 20px;
+}
+.page .admin .actions:has(button[aria-pressed]) button {
+	color: var(--sub);
+	background: none;
+	padding: 4px 0;
+	border: 0;
+	border-radius: 0;
+}
+.page .admin .actions:has(button[aria-pressed]) button[aria-pressed="true"] {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 8px;
+	text-decoration-thickness: 2px;
+}
+.page .admin #release-actions {
+	padding: 26px clamp(15px, 3vw, 42px);
+	margin: 36px 0;
+}
+.page .admin fieldset > section:not(#release-actions) {
+	padding: 20px 0;
+}
+.page .admin .fields label {
+	margin-block: 8px;
+}
+.page .admin fieldset > section .actions button {
+	padding: 6px 12px;
+}
+.page .login {
+	max-width: 500px;
+	margin: clamp(24px, 7vh, 90px) auto;
+	padding: 24px clamp(14px, 3vw, 40px);
+	min-height: 0;
+	background: var(--wash);
+	border-radius: 14px;
+}
+.page .login button.primary {
+	width: 100%;
+}
+@media (max-width: 760px) {
+	.page .sample {
+		padding-block: 24px;
+	}
+	.inner:has(.report) {
+		padding-top: 12px;
+	}
+	.reporttop {
+		margin: 8px 0;
+	}
+	.report .cards-report > p {
+		display: block;
+		margin: 2px 0;
+	}
+	.story .response {
+		display: block;
+	}
+	.story .chapter {
+		padding: 15px 0 5px;
+		gap: 10px;
+	}
+	.story .chapter .leaf {
+		max-width: 96px;
+		gap: 6px;
+	}
+	.story .chapter:has(.leaf:nth-child(5)) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px 18px;
+	}
+	.story .chapter:has(.leaf:nth-child(5)) .leaf {
+		flex: 0 0 26%;
+		font-size: 0.94rem;
+	}
+	.story .leaftext {
+		padding-top: 11px;
+	}
+	.story .response p {
+		min-height: 0;
+	}
+	.report .interpret {
+		padding-block: 22px;
+	}
+	.report .overview-lead .actions {
+		gap: 6px;
+	}
+}

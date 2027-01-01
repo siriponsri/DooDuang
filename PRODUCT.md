@@ -1,0 +1,4 @@
+# DooDuang
+Thai readers can choose a subject and receive a card reading without a birth profile or login. A dated overview combines distinct traditions. Keep a free example available before commitment. A returning reader can reopen results within the current tab without a second request. The two daily allowances reset at midnight in Bangkok.
+
+Editors need a traceable test, publish and rollback flow without programming. Use React and Workers with D1. Keep birth details local. Only registered calculations supply facts. State missing precision and distinguish reflection from evidence. The cat, Thai type and original palette belong to the product. A reader must be able to use a keyboard and reduced motion and still understand every change. Prior guest and editor walkthroughs identified topic discovery, quota clarity and preview scope as the main obstacles.

@@ -5,7 +5,15 @@ import { provinces, type Profile } from "./engines";
 import { situations, intent } from "./reflections";
 import { Reading, compute } from "./reading";
 import type { RequestData } from "./config";
+export type SavedReading = {
+	q: RequestData;
+	data: Receipt;
+	chart?: ReturnType<typeof compute>;
+	concern?: number;
+};
 type Props = {
+	quick?: SavedReading;
+	keep: (entry: SavedReading) => void;
 	p: Profile;
 	setP: (p: Profile) => void;
 	today: Today;
@@ -16,6 +24,8 @@ type Props = {
 };
 export default function Panel({
 	today,
+	quick,
+	keep,
 	mode,
 	remaining,
 	p,
@@ -23,7 +33,8 @@ export default function Panel({
 	back,
 	refresh,
 }: Props) {
-	const over = mode === "overview";
+	const over = mode === "overview",
+		used = over ? today.overviewUsed : today.used;
 	const [system, select] = useState<System>(over ? "thai" : "cards"),
 		[topic, ask] = useState<RequestData["topic"]>("today"),
 		[picked, pick] = useState<number | null>(null),
@@ -35,12 +46,23 @@ export default function Panel({
 		[busy, wait] = useState(false),
 		[err, error] = useState("");
 	const concern = picked ?? intent(topic, question);
-	const [result, show] = useState<{
-		data: Receipt;
-		chart: ReturnType<typeof compute>;
-		q: RequestData;
-		concern: number;
-	}>();
+	const [result, show] = useState<
+		| undefined
+		| {
+				data: Receipt;
+				chart: ReturnType<typeof compute>;
+				q: RequestData;
+				concern: number;
+		  }
+	>(() =>
+		quick
+			? {
+					...quick,
+					chart: quick.chart ?? compute(p, quick.q.day, "cards", false),
+					concern: quick.concern ?? -1,
+				}
+			: undefined,
+	);
 	const id = useRef(""),
 		locked = useRef(false);
 	function update(x: Partial<Profile>) {
@@ -77,6 +99,7 @@ export default function Panel({
 				facts: chart.facts,
 			};
 			const data = await api<Receipt>("read", q);
+			keep({ chart, data, q, concern });
 			show({ chart, data, q, concern });
 			refresh();
 			scrollTo(0, 0);
@@ -94,9 +117,13 @@ export default function Panel({
 		}
 	}
 	function nextReading() {
+		if (quick) {
+			back();
+			return;
+		}
 		if (
 			!result ||
-			today.used === 0 ||
+			used === 0 ||
 			today.day !== result.q.day ||
 			over ||
 			remaining <= 0
@@ -114,30 +141,29 @@ export default function Panel({
 	if (result)
 		return (
 			<div className="inner">
-				<button type="button" onClick={back}>
-					กลับหน้าแรก
-				</button>
-				<p aria-live="polite">
-					{today.day !== result.q.day
-						? "ขึ้นวันใหม่แล้ว กลับหน้าแรกเพื่อเลือกวิธีอ่าน"
-						: today.used === 0
-							? "กำลังตรวจสิทธิ์ที่เหลือ"
-							: "วันนี้เหลือ " + remaining + " ครั้ง · เริ่มวันใหม่เที่ยงคืนเวลาไทย"}
-				</p>
+				<div className="returnbar">
+					<button type="button" onClick={back}>
+						กลับหน้าแรก
+					</button>
+					<p aria-live="polite">
+						{today.day !== result.q.day
+							? "ขึ้นวันใหม่แล้ว กลับหน้าแรกเพื่อเลือกวิธีอ่าน"
+							: used === 0
+								? "กำลังตรวจสิทธิ์ที่เหลือ"
+								: "วันนี้เหลือ " + remaining + " ครั้ง"}
+					</p>
+				</div>
 				<Reading
 					{...result}
 					next={
-						remaining > 0 &&
-						!over &&
-						today.used > 0 &&
-						today.day === result.q.day
+						remaining > 0 && !over && used > 0 && today.day === result.q.day
 							? nextReading
 							: undefined
 					}
 					swatches={result.data.swatches}
 				/>
 				<button type="button" className="primary" onClick={nextReading}>
-					{remaining && !over && today.used > 0 && today.day === result.q.day
+					{remaining && !over && used > 0 && today.day === result.q.day
 						? "ถามเรื่องต่อไป"
 						: "กลับหน้าแรก"}
 				</button>
@@ -150,6 +176,11 @@ export default function Panel({
 				กลับไปเลือกใหม่
 			</button>
 			<h1>{over ? "อ่านภาพรวม" : "ถามทีละเรื่อง"}</h1>
+			{over && (
+				<p className="formintro">
+					กรอกวัน เดือน ปีเกิด เพื่ออ่านรายงานและเก็บเป็น PDF ส่วนที่เหลือเว้นได้
+				</p>
+			)}
 			<form
 				onSubmit={(e) => {
 					e.preventDefault();
@@ -161,7 +192,7 @@ export default function Panel({
 				}}
 			>
 				<fieldset disabled={busy}>
-					<legend>อยากทบทวนเรื่องไหน</legend>
+					<legend>{over ? "เรื่องที่อยากเน้น" : "อยากทบทวนเรื่องไหน"}</legend>
 					<div className="choices">
 						{Object.entries(topics).map(([k, v]) => (
 							<button
@@ -178,34 +209,40 @@ export default function Panel({
 							</button>
 						))}
 					</div>
-					<label>
-						จดคำถามของคุณ (เว้นได้)
-						<textarea
-							value={question}
-							placeholder="เช่น วันนี้ควรเริ่มจัดการเรื่องไหนก่อน"
-							maxLength={220}
-							onChange={(e) => {
-								write(e.target.value);
-								pick(null);
-							}}
-						/>
-						<small>จับคำสำคัญในเครื่องเพื่อเลือกประเด็น ข้อความที่พิมพ์จะไม่ถูกส่งออกไป</small>
-					</label>
-					<label>
-						ประเด็นที่อยากอ่าน
-						<select
-							value={concern}
-							onChange={(e) => pick(Number(e.target.value))}
-						>
-							<option value={-1}>ภาพรวมเรื่อง{topics[topic]}</option>
-							{situations[topic].map(([name], i) => (
-								<option key={name} value={i}>
-									{name}
-								</option>
-							))}
-						</select>
-						<small>ถ้าไม่ตรงใจ เลือกประเด็นใหม่ได้ก่อนรับคำอ่าน</small>
-					</label>
+					{!over && (
+						<>
+							<label>
+								จดคำถามของคุณ (เว้นได้)
+								<textarea
+									value={question}
+									placeholder="เช่น วันนี้ควรเริ่มจัดการเรื่องไหนก่อน"
+									maxLength={220}
+									onChange={(e) => {
+										write(e.target.value);
+										pick(null);
+									}}
+								/>
+								<small>
+									จับคำสำคัญในเครื่องเพื่อเลือกประเด็น ข้อความที่พิมพ์จะไม่ถูกส่งออกไป
+								</small>
+							</label>
+							<label>
+								ประเด็นที่อยากอ่าน
+								<select
+									value={concern}
+									onChange={(e) => pick(Number(e.target.value))}
+								>
+									<option value={-1}>ภาพรวมเรื่อง{topics[topic]}</option>
+									{situations[topic].map(([name], i) => (
+										<option key={name} value={i}>
+											{name}
+										</option>
+									))}
+								</select>
+								<small>ถ้าไม่ตรงใจ เลือกประเด็นใหม่ได้ก่อนรับคำอ่าน</small>
+							</label>
+						</>
+					)}
 					{!over && (
 						<>
 							<details>
@@ -214,9 +251,9 @@ export default function Panel({
 								<div className="choices">
 									{(
 										[
-											["cards", "ไม่ใช้วันเกิด · เปิดไพ่"],
-											["life", "มีแค่วันเกิด · กราฟชีวิต"],
-											["thai", "รู้เวลาเกิด · ผังไทย"],
+											["cards", "ไม่ใช้วันเกิด เปิดไพ่"],
+											["life", "มีแค่วันเกิด กราฟชีวิต"],
+											["thai", "รู้เวลาเกิด ผังไทย"],
 										] as const
 									).map(([s, label]) => (
 										<button
@@ -318,51 +355,54 @@ export default function Panel({
 									</select>
 								</label>
 							</div>
-							<div className="fields">
-								<label>
-									เวลาเกิด
-									<select
-										value={p.certainty}
-										onChange={(e) =>
-											update({
-												certainty: e.target.value as Profile["certainty"],
-												time: "",
-											})
-										}
-									>
-										<option value="unknown">ไม่ทราบเวลา</option>
-										<option value="exact">ทราบเวลา</option>
-										<option value="approx">รู้คร่าว ๆ</option>
-									</select>
-								</label>
-								{p.certainty !== "unknown" && (
+							<details>
+								<summary>เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา</summary>
+								<div className="fields">
 									<label>
-										เวลาในพื้นที่เกิด
-										<input
-											required
-											type="time"
-											value={p.time}
-											onChange={(e) => update({ time: e.target.value })}
-										/>
-									</label>
-								)}
-								{p.zone === "Asia/Bangkok" && (
-									<label>
-										จังหวัดเกิด (เว้นได้)
+										เวลาเกิด
 										<select
-											value={p.province}
-											onChange={(e) => update({ province: e.target.value })}
+											value={p.certainty}
+											onChange={(e) =>
+												update({
+													certainty: e.target.value as Profile["certainty"],
+													time: "",
+												})
+											}
 										>
-											<option value="">ไม่ระบุ</option>
-											{provinces.map((x) => (
-												<option key={x.provinceCode} value={x.provinceCode}>
-													{x.province}
-												</option>
-											))}
+											<option value="unknown">ไม่ทราบเวลา</option>
+											<option value="exact">ทราบเวลา</option>
+											<option value="approx">รู้คร่าว ๆ</option>
 										</select>
 									</label>
-								)}
-							</div>
+									{p.certainty !== "unknown" && (
+										<label>
+											เวลาในพื้นที่เกิด
+											<input
+												required
+												type="time"
+												value={p.time}
+												onChange={(e) => update({ time: e.target.value })}
+											/>
+										</label>
+									)}
+									{p.zone === "Asia/Bangkok" && (
+										<label>
+											จังหวัดเกิด (เว้นได้)
+											<select
+												value={p.province}
+												onChange={(e) => update({ province: e.target.value })}
+											>
+												<option value="">ไม่ระบุ</option>
+												{provinces.map((x) => (
+													<option key={x.provinceCode} value={x.provinceCode}>
+														{x.province}
+													</option>
+												))}
+											</select>
+										</label>
+									)}
+								</div>
+							</details>
 							<details>
 								<summary>เขตเวลาและวิธีนับวัน</summary>
 								<label>
@@ -411,40 +451,43 @@ export default function Panel({
 							</label>
 						</>
 					)}
-					<div className="fields">
-						<label>
-							สำรับไพ่
-							<select
-								value={deck}
-								onChange={(e) => pack(e.target.value as typeof deck)}
-							>
-								{!over && system !== "cards" && (
-									<option value="">ไม่เปิดไพ่</option>
-								)}
-								{Object.entries(deckNames).map(([k, v]) => (
-									<option key={k} value={k}>
-										{v}
-									</option>
-								))}
-								{today.custom && <option value="custom">สำรับของผู้ดูแล</option>}
-							</select>
-						</label>
-						{deck && (
+					<details>
+						<summary>เลือกสำรับและจำนวนไพ่เอง</summary>
+						<div className="fields">
 							<label>
-								จำนวนไพ่
+								สำรับไพ่
 								<select
-									value={count}
-									onChange={(e) => size(+e.target.value as 1 | 3 | 5)}
+									value={deck}
+									onChange={(e) => pack(e.target.value as typeof deck)}
 								>
-									{[1, 3, 5].map((n) => (
-										<option value={n} key={n}>
-											{n} ใบ
+									{!over && system !== "cards" && (
+										<option value="">ไม่เปิดไพ่</option>
+									)}
+									{Object.entries(deckNames).map(([k, v]) => (
+										<option key={k} value={k}>
+											{v}
 										</option>
 									))}
+									{today.custom && <option value="custom">สำรับของผู้ดูแล</option>}
 								</select>
 							</label>
-						)}
-					</div>
+							{deck && (
+								<label>
+									จำนวนไพ่
+									<select
+										value={count}
+										onChange={(e) => size(+e.target.value as 1 | 3 | 5)}
+									>
+										{[1, 3, 5].map((n) => (
+											<option value={n} key={n}>
+												{n} ใบ
+											</option>
+										))}
+									</select>
+								</label>
+							)}
+						</div>
+					</details>
 					{today.ai && (
 						<label>
 							<input
@@ -459,8 +502,8 @@ export default function Panel({
 					<p>
 						ครั้งนี้ใช้ 1 สิทธิ์{" "}
 						{over
-							? "อ่านภาพรวมแล้วจะถามรายเรื่องได้อีกครั้งพรุ่งนี้"
-							: "วันนี้จะใช้ได้เฉพาะโหมดถามทีละเรื่อง"}{" "}
+							? "อ่านภาพรวมได้วันละครั้ง ยังใช้สิทธิ์ถามรายเรื่องแยกได้"
+							: "สิทธิ์ภาพรวมแยกจากการถามทีละเรื่อง"}{" "}
 						เหลือ {remaining} ครั้งก่อนยืนยัน
 					</p>
 					{err && <p role="alert">{err}</p>}

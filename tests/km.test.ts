@@ -19,7 +19,7 @@ const sample = synthetic("work", 0, 0);
 const correct = {
 	id: "demo",
 	ids: sample.notes.map((x) => x.id),
-	text: "ลองคุยกับคนที่ทำงานแบบที่สนใจ แล้วเปรียบเทียบกิจวัตรของเขากับงานที่ทำอยู่",
+	text: "จุดตัดสินใจอยู่ที่เนื้องาน เจ้าชะตาควรเทียบกิจวัตรจริงของตำแหน่งใหม่กับงานที่ทำอยู่",
 };
 const check = (x: unknown) =>
 	parseDraft(JSON.stringify([x]), [sample], guard)[0];
@@ -39,7 +39,7 @@ it("requires exact evidence order, shape and safe draft text", () => {
 		{ ...correct, prompt: 1 },
 		null,
 		...[
-			"ดาวเสาร์อยู่เรือน",
+			"คุณควร", "ลอง", "ทำใจให้สบาย", "ดาวเสาร์อยู่เรือน",
 			"หวย",
 			"เลขเด็ด",
 			"https://",
@@ -81,7 +81,8 @@ it("synthetic lab cannot receive raw questions or chart data", async () => {
 		"https://api.opentyphoon.ai/v1/chat/completions",
 	);
 	expect(fn.mock.calls[0][1].body).not.toContain("fake-test");
-	expect(fn.mock.calls[0][1].redirect).toBe("error");
+	expect(JSON.parse(fn.mock.calls[0][1].body).messages[0]).toMatchObject({role:"system",content:expect.stringContaining("บุคคลที่สาม")});
+expect(fn.mock.calls[0][1].redirect).toBe("error");
 });
 it("lab fails closed on malformed, exhausted and rate limited replies", async () => {
 	vi.stubGlobal(
@@ -167,3 +168,4 @@ it("uses actual effort star and specific slots in bases eight and nine", () => {
 	expect(result[2].fact).toContain("สักกะ ได้ " + g.rows[8][1]);
 	expect(thaiFocus({ ...th, taksa: [] }, null, "love")).toEqual([]);
 });
+expect(check({...correct,text:"ดวงชะตาจะนำมาซึ่งโอกาสในการเริ่มต้นใหม่"})).toBeFalsy();

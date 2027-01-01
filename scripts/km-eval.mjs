@@ -2,7 +2,7 @@
 import { retrieve, situations, intent } from "../src/reflections.ts";
 import { decks } from "../src/cards.ts";
 import { topics, guard } from "../src/catalog.ts";
-import { instructions, typhoonModel, parseDraft } from "../src/composer.ts";
+import { editorialSystem, instructions, typhoonModel, parseDraft } from "../src/composer.ts";
 import { execFileSync } from "node:child_process";
 import { randomInt,createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -104,7 +104,7 @@ for (const [group, size] of Object.entries(groups)) {
 }
 assert.equal(cases.length, 300);
 const live = process.argv.includes("--live");
-const dir = ".local/km-lab";
+const dir = ".local/km-third-person-v1";
 const samples = cases.filter((x) => x.item);
 console.log(
 	"PASS 300 local routing fixtures",
@@ -144,7 +144,7 @@ const bundle=dir+"/review-"+Date.now();
 			try {
 				const body = JSON.stringify({
 					model: typhoonModel,
-					messages: [{ role: "user", content }],
+					messages: [{ role:"system", content:editorialSystem },{ role: "user", content }],
 					temperature: 0.15,
 					max_tokens: 1800,
 				});
@@ -183,7 +183,7 @@ $response=Invoke-WebRequest -Method Post -MaximumRedirection 0 -Uri https://api.
 					file,
 					JSON.stringify({
 						model: typhoonModel,
-						content,
+						system:editorialSystem,content,
 						ms: Date.now() - start,
 						tokens: data.usage?.total_tokens,
 						raw,
@@ -198,12 +198,12 @@ $response=Invoke-WebRequest -Method Post -MaximumRedirection 0 -Uri https://api.
 		}
 		if (!existsSync(file)) continue;
 		const receipt = JSON.parse(readFileSync(file));
-		assert.equal(receipt.content, content);
+		assert.equal(receipt.system,editorialSystem);assert.equal(receipt.content, content);
 		assert.equal(receipt.model, typhoonModel);
 		callCount++;
 		tokens += receipt.tokens || 0;
 		latency.push(receipt.ms);
-proof.push(createHash("sha256").update(receipt.content+"\\n"+receipt.raw).digest("hex"));
+proof.push(createHash("sha256").update(editorialSystem+"\\n"+receipt.content+"\\n"+receipt.raw).digest("hex"));
 const outputs = parseDraft(receipt.raw, items, guard);
 		for (const [j, entry] of batch.entries()) {
 			total++;
@@ -229,7 +229,7 @@ if(swap)pair.reverse();keyMap[entry.id]=swap?"A":"B";
 	}
 	if(!subset&&lane===undefined&&total===270){
 latency.sort((a,b)=>a-b);
-const summary={model:typhoonModel,received:total,accepted,rejected:total-accepted,tokens,counts,blocked:30,batches:latency.length,medianMs:(latency[26]+latency[27])/2,p95Ms:latency[Math.ceil(latency.length*.95)-1],digest:createHash("sha256").update(JSON.stringify(proof)).digest("hex"),humanScore:null};
+const summary={model:typhoonModel,received:total,accepted,rejected:total-accepted,tokens,counts,blocked:30,batches:latency.length,medianMs:latency.length ? (latency[Math.floor((latency.length-1)/2)]+latency[Math.floor(latency.length/2)])/2 : null,p95Ms:latency[Math.ceil(latency.length*.95)-1],digest:createHash("sha256").update(JSON.stringify(proof)).digest("hex"),humanScore:null};
 console.log(JSON.stringify(summary));
 if(process.argv.includes("--review")){
  mkdirSync(bundle);

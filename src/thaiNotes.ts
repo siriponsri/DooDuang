@@ -61,7 +61,7 @@ export function thaiNotes(
 		if (row?.length === 7 && row.every(Number.isFinite))
 			add(
 				id,
-				"เลข 7 ตัว ฐาน " + (index + 1) + ": " + row.join(" · "),
+				"เลข 7 ตัว ฐาน " + (index + 1) + ": " + row.join(" "),
 				index === 3
 					? "ฐานผลรวมชวนจัด" + focus + "เป็นส่วนย่อย แล้วดูว่ามีเรื่องใดเชื่อมกัน"
 					: "ฐานที่เก้าชวนกลับมามอง" + focus + "อีกมุม ก่อนเลือกเรื่องเล็ก ๆ ที่ทำได้วันนี้",
@@ -110,7 +110,7 @@ export function thaiNotes(
 				current.star +
 				" อายุ " +
 				current.from +
-				"–" +
+				" ถึงก่อน " +
 				current.to,
 			"ช่วงอายุในผังชวนมอง" + focus + "ในระยะยาว ลองทบทวนสิ่งที่อยากรักษาและสิ่งที่อยากปรับ",
 			"maha.birth-ruler-108",

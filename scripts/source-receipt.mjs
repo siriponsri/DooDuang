@@ -7,16 +7,18 @@ function hash(file) {
 const packages = Object.entries(manifest.packages)
 	.filter(([dir, p]) => dir && !p.dev)
 	.map(([dir, p]) => {
-		const f = [
-			"LICENSE",
-			"LICENSE.md",
-			"LICENSE.txt",
-			"OFL.txt",
-			"LICENSE.MD",
-			"astronomy.js",
-		]
-			.map((x) => dir + "/" + x)
-			.find(existsSync);
+		const f = ["node_modules/brotli", "node_modules/dfa"].includes(dir)
+			? "docs/implementation/PDF-DEPENDENCIES.txt"
+			: [
+					"LICENSE",
+					"LICENSE.md",
+					"LICENSE.txt",
+					"OFL.txt",
+					"LICENSE.MD",
+					"astronomy.js",
+				]
+					.map((x) => dir + "/" + x)
+					.find(existsSync);
 		if (
 			!f ||
 			!["MIT", "OFL-1.1", "ISC", "Apache-2.0", "BSD-3-Clause"].includes(
@@ -34,6 +36,12 @@ const packages = Object.entries(manifest.packages)
 	});
 const original = [
 	"src/Almanac.tsx",
+	"src/Dao.tsx",
+	"src/Firmament.tsx",
+	"src/reportPdf.ts",
+	"src/Seal.tsx",
+
+	"src/Story.tsx",
 	"src/reading.tsx",
 	"src/reflections.ts",
 	"src/thaiNotes.ts",
@@ -72,7 +80,23 @@ const methods = Object.entries(rules).flatMap(([key, ids]) =>
 );
 console.log(
 	JSON.stringify(
-		{ packages, original, methods, editorial, inventory },
+		{
+			packages,
+			original,
+			methods,
+			editorial,
+			inventory,
+			reportFonts: [
+				"THSarabunNew.ttf",
+				"THSarabunNew-Bold.ttf",
+				"COPYING.txt",
+				"LICENSE.txt",
+			].map((name) => ({
+				name,
+				sha256: hash("public/fonts/" + name),
+				license: "GPL-2.0-or-later with font exception",
+			})),
+		},
 		null,
 		2,
 	),

@@ -1,3 +1,5 @@
+import { Dao } from "./Dao";
+import { Story, Guide } from "./Story";
 import { retrieve } from "./reflections";
 import { thaiFocus } from "./thaiFocus";
 import { thaiNotes } from "./thaiNotes";
@@ -80,20 +82,7 @@ const prompts = [
 	"ใครช่วยให้คุณเห็นทางเลือกใหม่ได้บ้าง",
 	"คุณอยากพักจากเรื่องอะไรสักครู่",
 ];
-const themes = [
-	"เริ่มต้น",
-	"รักษา",
-	"สื่อสาร",
-	"ดูแล",
-	"แสดงออก",
-	"จัดระเบียบ",
-	"สมดุล",
-	"สำรวจ",
-	"เรียนรู้",
-	"วางแผน",
-	"ร่วมมือ",
-	"พักใจ",
-];
+
 export function Evidence({
 	ids,
 	v,
@@ -118,7 +107,7 @@ export function Evidence({
 						<br />
 						<small>
 							{e.source_id} / {e.system_id} / {e.school_id} / {e.rule_id} /{" "}
-							{e.engine_version} / KM {v}
+							{e.engine_version} / K2.1 ตั้งค่า {v}
 						</small>
 					</p>
 				);
@@ -186,42 +175,68 @@ function Graph({ g }: { g: NonNullable<Chart["gr"]> }) {
 			<p>
 				{g.lunar} ใช้เลขวัน {g.w} เดือน {g.m} ปีนักษัตร {g.y}
 			</p>
-			<svg
-				className="graph"
-				viewBox="0 0 360 150"
-				role="img"
-				aria-label={"ค่ากราฟ " + g.values.join(", ")}
-			>
-				<path d="M15 10V130H345" />
-				<polyline
-					pathLength="1"
-					points={g.values
-						.map((v, i) => 15 + i * 30 + "," + (130 - 10 * v))
-						.join(" ")}
-				/>
-				{g.values.map((v, i) => (
-					<g key={String(i)}>
-						<circle
-							cx={15 + 30 * i}
-							cy={130 - 10 * v}
-							r={i === selected ? 6 : 3}
-						/>
-						<text x={15 + 30 * i} y="146">
-							{v}
-						</text>
-					</g>
-				))}
-			</svg>
-			<label>
-				อายุย่าง
-				<select value={selected} onChange={(e) => set(+e.target.value)}>
-					{g.values.map((x, i) => (
-						<option key={String(i)} value={i}>
-							{g.age - (g.age % 12) + i + 1} ปี ค่า {x}
-						</option>
+			<figure className="graphbox">
+				<figcaption>
+					<b>ค่าตามตำรา</b>
+					<span>อายุย่างเป็นปี</span>
+				</figcaption>
+				<svg
+					className="graph"
+					viewBox="0 0 410 195"
+					role="img"
+					aria-label={"ค่าแต่ละปีในรอบนี้ " + g.values.join(", ")}
+				>
+					<rect
+						className="band"
+						x={24 + selected * 32}
+						y="4"
+						width="28"
+						height="187"
+						rx="4"
+					/>
+					{[0, 3, 6, 9, 12].map((v) => (
+						<g key={v}>
+							<path className="axis" d={"M22 " + (160 - v * 11) + "H405"} />
+							<text x="10" y={164 - v * 11}>
+								{v}
+							</text>
+						</g>
 					))}
-				</select>
-			</label>
+					<polyline
+						className="series"
+						pathLength="1"
+						points={g.values
+							.map((v, i) => 38 + i * 32 + "," + (160 - v * 11))
+							.join(" ")}
+					/>
+					{g.values.map((v, i) => (
+						<g key={String(i)}>
+							<circle
+								className={selected === i ? "chosen" : "point"}
+								cx={38 + 32 * i}
+								cy={160 - 11 * v}
+								r={selected === i ? 5 : 3}
+							/>
+							<text x={38 + 32 * i} y={149 - 11 * v}>
+								{v}
+							</text>
+							<text x={38 + 32 * i} y="181">
+								{age - selected + i}
+							</text>
+						</g>
+					))}
+				</svg>
+				<label>
+					อายุย่าง
+					<select value={selected} onChange={(e) => set(+e.target.value)}>
+						{g.values.map((x, i) => (
+							<option key={String(i)} value={i}>
+								{g.age - (g.age % 12) + i + 1} ปี ค่า {x}
+							</option>
+						))}
+					</select>
+				</label>
+			</figure>
 			<p>
 				อายุย่าง {age} ปี ค่าตามตำรา {g.values[selected]} จาก 12 เป็นสัญลักษณ์ตามรอบปี
 				ใช้ทำนายอายุขัยไม่ได้
@@ -294,65 +309,6 @@ function cardTitle(deck: string, card: { id: string; name: string }) {
 		][Number(n) - 1] ?? "") + suit[s]
 	);
 }
-function Spread({ data, deck }: { data: Receipt; deck: string }) {
-	const [open, set] = useState(1);
-	const labels =
-		data.cards.length === 5
-			? ["สถานการณ์", "สิ่งที่ช่วย", "ข้อจำกัด", "ทางเลือก", "ก้าวถัดไป"]
-			: data.cards.length === 3
-				? ["ที่ผ่านมา", "ตอนนี้", "ทางเลือก"]
-				: ["ประเด็นวันนี้"];
-	return (
-		<div className="spread">
-			{data.cards.map((x, i) => (
-				<div key={x.id}>
-					<button
-						type="button"
-						className="card"
-						onClick={() => set(Math.max(open, i + 1))}
-						aria-label={i < open ? cardTitle(deck, x) : "เปิดไพ่ใบที่ " + (i + 1)}
-						aria-expanded={i < open}
-					>
-						<svg
-							viewBox="0 0 100 130"
-							key={String(i < open)}
-							aria-hidden="true"
-						>
-							<rect x="3" y="3" width="94" height="124" />
-							<path d="M50 12Q58 55 88 65Q58 72 50 118Q42 72 12 65Q42 55 50 12Z" />
-							{Array.from(
-								{ length: i < open ? 3 + (x.id.length % 5) : 2 },
-								(_, n) => (
-									<ellipse
-										key={String(n)}
-										transform={"rotate(" + n * 32 + " 50 65)"}
-										cx="50"
-										cy="65"
-										rx="18"
-										ry="34"
-									/>
-								),
-							)}
-						</svg>
-						{i < open ? cardTitle(deck, x) : "เปิดใบที่ " + (i + 1)}
-					</button>
-					<b>{labels[i]}</b>
-					{i < open && (
-						<p className="appear">
-							{x.reversed ? "กลับหัว " + x.reverse : x.meaning}
-							{(deck === "tarot" || deck === "lenormand") && (
-								<>
-									<br />
-									<small>{x.name}</small>
-								</>
-							)}
-						</p>
-					)}
-				</div>
-			))}
-		</div>
-	);
-}
 // An immutable, local-only result. No profile fields or client math are trusted for authorization.
 export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 	const groups: [string, Source[], unknown][] = [];
@@ -377,7 +333,8 @@ export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 	]);
 	const snapshot = groups.map(([system_id, keys, values]) => ({
 		system_id,
-		content_version: r.version,
+		content_version: "K2.1",
+		configuration_revision: r.version,
 		as_of: q.day,
 		assumptions:
 			c.weekday === null
@@ -430,6 +387,7 @@ export function Reading({
 	const reading = retrieve(q.topic, concern, q.facts);
 	const extra = thaiNotes(c.th ?? undefined, c.gr ?? undefined, q.topic);
 	const anchors = thaiFocus(c.th, c.gr, q.topic);
+	const wd = new Date(q.day).getUTCDay();
 	const first = r.cards[0];
 	const main = reading.notes[0];
 	const caption: Record<string, string> = {
@@ -438,22 +396,294 @@ export function Reading({
 		western: "ผังตะวันตก",
 		bazi: "ปาจื้อ",
 	};
+	const [saving, save] = useState(false),
+		[pdfError, failPdf] = useState("");
+	const dated = new Intl.DateTimeFormat("th-TH-u-ca-buddhist", {
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		era: "short",
+		timeZone: "Asia/Bangkok",
+	}).format(new Date(q.day));
+	const direct = {
+		today:
+			"การจัดลำดับงานวันนี้ให้ดูว่าใครต้องรอเจ้าชะตาอยู่ หากมีงานที่ต้องส่งต่อ ให้ส่งชิ้นนั้นก่อนรับเรื่องใหม่",
+		work: "ก่อนเปลี่ยนงาน เจ้าชะตาควรแยกให้ชัดว่าเบื่อเนื้องานหรือติดที่วิธีทำงาน เขียนงานที่อยากทำต่อสามอย่าง แล้วเทียบกับหน้าที่ของตำแหน่งใหม่",
+		love: "เรื่องที่ควรคุยก่อนคือความคาดหวัง เจ้าชะตาควรระบุว่าต้องการให้อีกฝ่ายช่วยเรื่องใดและเมื่อไร แล้วฟังคำตอบของอีกฝ่ายโดยตรง",
+		money:
+			"จุดที่ควรตรวจคือรายจ่ายซ้ำ เจ้าชะตาควรเทียบรายการหักเงินเดือนล่าสุดกับบริการที่ใช้จริง แล้วแยกรายการที่ไม่รู้จักไว้ตรวจสอบ",
+		choice:
+			"เกณฑ์แรกคือผลที่แก้กลับได้ยาก เจ้าชะตาควรเขียนผลเสียของแต่ละทางเลือก แล้วตรวจข้อที่ยังไม่มีข้อมูลก่อนตัดสินใจ",
+	}[q.topic];
+	const summary =
+		concern < 0
+			? direct
+			: reading.action
+					.replace(/^ลอง/, "")
+					.replace(/คุณ(?!ค่า|ภาพ|สมบัติ)/g, "เจ้าชะตา");
+	const lead = {
+		today: "เรื่องที่ต้องจัดการก่อน",
+		work: "ประเด็นตัดสินใจเรื่องงาน",
+		love: "เรื่องที่ต้องคุยให้ชัด",
+		money: "จุดที่ต้องตรวจในรายจ่าย",
+		choice: "เกณฑ์ตัดสินใจ",
+	}[q.topic];
+	const compare =
+		a !== undefined && b !== undefined
+			? a === b
+				? "ผังไทยและผังตะวันตกวางอาทิตย์ไว้ที่ราศี" + signs[a] + " ตรงกัน"
+				: "ผังไทยวางอาทิตย์ไว้ที่ราศี" +
+					signs[a] +
+					" ส่วนผังตะวันตกอยู่ที่ราศี" +
+					signs[b] +
+					" เพราะใช้จุดอ้างอิงต่างกัน"
+			: "ข้อมูลที่มีไม่พอเทียบราศีอาทิตย์ทั้งสองวิธี";
+	const limits = !c.exact
+		? "เวลาเกิดไม่แน่ชัด ราศีที่แสดงเป็นค่าประมาณจากการเทียบหลายเวลา อาจเปลี่ยนระหว่างวัน จึงงดลัคนา เรือน และเสาเวลา"
+		: !c.place
+			? "ไม่มีสถานที่เกิด จึงไม่แสดงลัคนาและเรือน"
+			: "คำนวณจากเวลาที่ระบุและพิกัดอ้างอิงของพื้นที่เกิด";
+	async function exportPdf() {
+		if (saving) return;
+		save(true);
+		failPdf("");
+		try {
+			const { downloadReport } = await import("./reportPdf");
+			const sourceKeys: Source[] = ["original", "weekday"];
+			if (c.th) sourceKeys.push("thai");
+			if (c.gr) sourceKeys.push("life", "graph");
+			if (c.cn) sourceKeys.push("bazi");
+			if (c.we) sourceKeys.push("western");
+			if (q.deck === "tarot" || q.deck === "lenormand") sourceKeys.push(q.deck);
+			const chartNotes = reading.notes.map((n) => [
+				caption[n.system],
+				n.system === "thai" && a !== undefined
+					? "อาทิตย์ราศี" + signs[a]
+					: n.system === "western" && b !== undefined
+						? "อาทิตย์ราศี" + signs[b]
+						: n.system === "life"
+							? "ค่ากราฟ " + q.facts.life
+							: n.system === "bazi" && q.facts.bazi !== undefined
+								? "ธาตุ" +
+									["ไม้", "ไฟ", "ดิน", "ทอง", "น้ำ"][Math.floor(q.facts.bazi / 2)]
+								: "ข้อมูลไม่พอ",
+				n.text.replace(/คุณ(?!ค่า|ภาพ|สมบัติ)/g, "เจ้าชะตา").replace(/^ลอง/, ""),
+			]);
+			await downloadReport(
+				q.day,
+				dated,
+				[
+					{ heading: lead, body: [summary, compare, limits] },
+					{
+						heading: "ผลคำนวณและคำอ่านรายศาสตร์",
+						body: [],
+						table: {
+							headers: ["ศาสตร์", "ผลคำนวณ", "ประเด็นที่อ่านได้"],
+							rows: chartNotes,
+						},
+					},
+					{
+						heading: "ข้อมูลที่ใช้คำนวณ",
+						body: [
+							"เขตเวลา " +
+								c.zone +
+								"   " +
+								(c.exact ? "ระบุเวลาเกิด" : "เวลาเกิดไม่แน่ชัด") +
+								"   " +
+								(c.place ? "อ้างอิงพื้นที่ " + c.place : "ไม่ได้ระบุพื้นที่"),
+							...(c.gr
+								? [
+										c.gr.lunar +
+											"   เลขวัน " +
+											c.gr.w +
+											"   เดือน " +
+											c.gr.m +
+											"   ปีนักษัตร " +
+											c.gr.y,
+									]
+								: []),
+						],
+					},
+					{
+						heading: "สีและเลขประจำวัน",
+						body: [
+							"สี" +
+								colors[wd][0] +
+								"   เลข " +
+								((c.digit + r.offset) % 10) +
+								"   ใช้เป็นสัญลักษณ์เพื่อความบันเทิง",
+						],
+					},
+					{
+						heading: c.gr ? "กราฟชีวิตรอบสิบสองปี" : "ขอบเขตของผัง",
+						pageTitle: "กราฟชีวิตและคำอ่านไพ่",
+						graph: c.gr?.values,
+						age: c.gr?.age,
+						newPage: true,
+						body: [
+							c.gr
+								? "อายุย่าง " +
+									(c.gr.age + 1) +
+									" ปี ค่าในตำรา " +
+									c.gr.values[c.gr.age % 12] +
+									" จาก 12 ตัวเลขแสดงลำดับในรอบปี ไม่ใช่คะแนนความสำเร็จ"
+								: "ข้อมูลวันหรือเขตเวลาไม่พอสำหรับกราฟชีวิต",
+							...anchors.slice(0, 2).map((n) => n.fact + "   " + n.text),
+						],
+					},
+					{
+						heading:
+							q.deck === "custom"
+								? "ไพ่สำรับของผู้ดูแล"
+								: q.deck
+									? deckNames[q.deck]
+									: "ไพ่",
+						body: r.cards.map(
+							(x, i) =>
+								"ใบที่ " +
+								(i + 1) +
+								"   " +
+								cardTitle(q.deck, x) +
+								(x.reversed ? " กลับหัว   " : "   ") +
+								(x.reversed && x.reverse ? x.reverse : x.meaning),
+						),
+					},
+					...(c.gr
+						? [
+								{
+									heading: "เลข 7 ตัว 9 ฐาน",
+									newPage: true,
+									pageTitle: "รายละเอียดผังไทย",
+									body: [
+										"ฐาน 1 ถึง 4 แสดงชุดพื้นฐาน ฐาน 5 ถึง 9 ต่อจากผลรวมในฐานที่ 4",
+									],
+									table: {
+										headers: ["ฐาน", "1", "2", "3", "4", "5", "6", "7"],
+										rows: c.gr.rows.map((row, i) => [
+											String(i + 1),
+											...row.map(String),
+										]),
+									},
+								},
+								{
+									heading: "จุดที่ใช้ประกอบการอ่าน",
+									body: extra.slice(0, 3).map((n) => n.fact + "   " + n.text),
+								},
+							]
+						: []),
+					{
+						heading: "ตรวจสอบที่มา",
+						pageTitle: "แหล่งอ้างอิงและวิธีอ่าน",
+						newPage: true,
+						body: [
+							"เนื้อหา K2.1   การตั้งค่าฉบับ " + r.version + "   " + reading.id,
+							...sourceKeys.map((s) => {
+								const e = evidence(s, v);
+								return e.title + "   " + e.source_id + "   " + e.rule_id;
+							}),
+							...reading.notes.map((n) => "DD-ORIGINAL   " + n.id),
+							...anchors
+								.slice(0, 2)
+								.map((n) => n.source + "   " + n.rule + "   " + n.id),
+							...extra
+								.slice(0, c.gr ? 3 : 0)
+								.map((n) => n.source + "   " + n.rule + "   " + n.id),
+							...(q.deck === "tarot"
+								? ["คำอ่านไพ่ฉบับภาษาไทย DD-ORIGINAL cards.thai-individual.v2"]
+								: []),
+							...r.cards.map(
+								(x) => cardTitle(q.deck, x) + "   " + q.deck + "   " + x.id,
+							),
+						],
+					},
+				],
+				topics[q.topic],
+			);
+		} catch {
+			failPdf("สร้างไฟล์ไม่สำเร็จ ลองเปิดผ่านเบราว์เซอร์รุ่นล่าสุดแล้วกดอีกครั้ง");
+		} finally {
+			save(false);
+		}
+	}
 	return (
-		<article className="appear">
-			<h1>{title}</h1>
-			<p>
-				{new Date(q.day).toLocaleDateString("th-TH", {
-					dateStyle: "long",
-					timeZone: "Asia/Bangkok",
-				})}{" "}
-				· อ่านจาก{r.ai ? "กฎที่มี AI ช่วยเลือกมุมมอง" : "กฎและข้อความในคลัง"} ฉบับ {v}
-			</p>
+		<article className="appear report">
+			<div className="reporttop">
+				<div>
+					<p>
+						{dated}
+						{r.ai && " ใช้ AI ช่วยเลือกมุมอ่าน"}
+					</p>
+					<h1>{title}</h1>
+				</div>
+				<Dao mini />
+			</div>
+			{q.mode === "overview" && (
+				<>
+					<div className="overview-lead">
+						<h2>{lead}</h2>
+						<p>{summary}</p>
+						<p>{compare}</p>
+						{main && (
+							<p>
+								{caption[main.system]}เน้นให้
+								{main.text
+									.replace(/^ลอง/, "")
+									.replace(/คุณ(?!ค่า|ภาพ|สมบัติ)/g, "เจ้าชะตา")}
+							</p>
+						)}
+						<small>{limits}</small>
+						<div className="actions">
+							<button
+								className="primary"
+								type="button"
+								onClick={exportPdf}
+								disabled={saving}
+							>
+								{saving ? "กำลังจัดหน้า" : "ดาวน์โหลด PDF"}
+							</button>
+							<small>สร้างในเครื่อง ไม่ใช้สิทธิ์เพิ่ม</small>
+						</div>
+						{pdfError && <p role="alert">{pdfError}</p>}
+					</div>
+					<nav className="jump" aria-label="สารบัญรายงาน">
+						{c.th && <a href="#thai">ผังไทย</a>}
+						{c.gr && <a href="#life">กราฟชีวิต</a>}
+						{c.cn && <a href="#china">ปาจื้อ</a>}
+						{c.we && <a href="#west">ตะวันตก</a>}
+						<a href="#deck">ไพ่</a>
+					</nav>
+				</>
+			)}
+			{q.deck && r.cards.length > 0 && (
+				<section className="cards-report" id="deck">
+					<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
+					{r.cards.length > 1 && <p>เลือกไพ่แต่ละใบเพื่ออ่านได้เลย</p>}
+					{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
+						<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>
+					)}
+					<Story
+						key={r.id}
+						topic={q.topic}
+						scenes={r.cards.map((x) => ({
+							title: cardTitle(q.deck, x),
+							text: x.reversed && x.reverse ? x.reverse : x.meaning,
+
+							back: x.reversed,
+						}))}
+					/>
+					<Evidence
+						ids={
+							q.deck === "tarot" || q.deck === "lenormand"
+								? [q.deck]
+								: ["original"]
+						}
+						v={v}
+						system={q.deck}
+					/>
+				</section>
+			)}
 			<section className="interpret">
-				<h2>
-					{reading.label === "ภาพรวม"
-						? "ลองมองเรื่อง" + topics[q.topic]
-						: reading.label}
-				</h2>
+				<h2>{reading.label === "ภาพรวม" ? lead : reading.label}</h2>
 				{main && (
 					<p>
 						{caption[main.system]}ชวนให้{main.text}
@@ -473,30 +703,20 @@ export function Reading({
 						{anchors[0].text}
 					</p>
 				)}
-				{first && (
-					<p>
-						ไพ่{cardTitle(q.deck, first)}
-						{first.reversed ? "กลับหัว" : ""}ชวนให้ลองคิดอีกมุมหนึ่ง
-						<br />
-						{first.reversed ? first.reverse : first.meaning}
-					</p>
-				)}
 				<h3>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h3>
-				<p>{r.choice === 2 ? reading.question : reading.action}</p>
+				<p>{r.choice === 2 ? reading.question : summary}</p>
 				{r.choice === 0 && <p>{reading.question}</p>}
 				<details>
 					<summary>ทำไมจึงอ่านแบบนี้</summary>
 					{r.cards.length > 0 && (
-						<p>รหัสไพ่ที่เปิด {r.cards.map((x) => x.id).join(" · ")}</p>
+						<p>รหัสไพ่ที่เปิด {r.cards.map((x) => x.id).join(" ")}</p>
 					)}
 					<p>ข้อความชวนคิดเป็นสำนวนของดูดวง แหล่งคำนวณอยู่ใต้ผังแต่ละศาสตร์</p>
 					{reading.notes.map((n) => (
 						<p key={n.id}>
 							<b>{caption[n.system]}</b> {n.text}
 							<br />
-							<small>
-								DD-ORIGINAL / {n.id} / KM {v}
-							</small>
+							<small>DD-ORIGINAL / {n.id} / K2.1</small>
 						</p>
 					))}
 					{anchors.map((n) => (
@@ -506,11 +726,11 @@ export function Reading({
 							{n.text}
 							<br />
 							<small>
-								{n.source} / {n.rule} ·{" "}
+								{n.source} / {n.rule}{" "}
 								<a href={n.url} target="_blank" rel="noreferrer">
 									{n.anchor} ที่มาของชื่อช่อง
 								</a>{" "}
-								· DD-ORIGINAL / {n.id} / KM {v}
+								DD-ORIGINAL / {n.id} / K2.1
 							</small>
 						</p>
 					))}
@@ -521,13 +741,13 @@ export function Reading({
 							{n.text}
 							<br />
 							<small>
-								{n.source} / {n.rule} · DD-ORIGINAL / {n.id} / KM {v}
+								{n.source} / {n.rule} DD-ORIGINAL / {n.id} / K2.1
 							</small>
 						</p>
 					))}
 					<small>
-						DD-ORIGINAL / {reading.id} / KM {v}
-						{first && " · " + first.id}
+						DD-ORIGINAL / {reading.id} / K2.1
+						{first && " " + first.id}
 					</small>
 				</details>
 			</section>
@@ -548,35 +768,8 @@ export function Reading({
 						" ราศีที่แสดงเป็นค่าประมาณจากการเทียบหลายเวลา อาจเปลี่ยนระหว่างวัน จึงงดระบุองศา"}
 				</p>
 			)}
-			{q.mode === "overview" && (
-				<section>
-					<h2>อ่านประกอบกัน</h2>
-					<p>
-						{a !== undefined && b !== undefined
-							? a === b
-								? "ทั้งสองผังวางอาทิตย์ในราศี" +
-									signs[a] +
-									" ลองใช้เรื่อง" +
-									themes[a] +
-									" เป็นจุดเริ่มต้น"
-								: "อาทิตย์อยู่ราศี" +
-									signs[a] +
-									" ในผังไทย และราศี" +
-									signs[b] +
-									" ในผังตะวันตก เพราะใช้ระบบอ้างอิงต่างกัน ลองมองเรื่อง" +
-									themes[a] +
-									"คู่กับเรื่อง" +
-									themes[b]
-							: "ข้อมูลที่มีไม่พอเทียบราศีอาทิตย์ทั้งสองวิธี"}
-					</p>
-					<p>
-						ปาจื้ออ่านจากปฏิทิน ส่วนไพ่ชวนมองผ่านภาพสัญลักษณ์ จึงใช้ยืนยันกันไม่ได้
-						{!c.gr && " งดกราฟไทยเพราะข้อมูลวันหรือเขตเวลาไม่พอ"}
-					</p>
-				</section>
-			)}
 			{c.th && (
-				<section>
+				<section id="thai">
 					<h2>{systems.thai}</h2>
 					<p>
 						{a === undefined
@@ -600,7 +793,7 @@ export function Reading({
 				</section>
 			)}
 			{c.gr && (
-				<section>
+				<section id="life">
 					<h2>กราฟชีวิต</h2>
 					<p>
 						เปลี่ยนวันเวลา {c.dawn ? "06:00" : "00:00"} น.
@@ -616,7 +809,7 @@ export function Reading({
 				</section>
 			)}
 			{c.cn && (
-				<section>
+				<section id="china">
 					<h2>ปาจื้อ</h2>
 					<p>
 						แกนวันเกิด {c.cn.master} ธาตุ
@@ -651,7 +844,7 @@ export function Reading({
 				</section>
 			)}
 			{c.we && (
-				<section>
+				<section id="west">
 					<h2>ดวงตะวันตก</h2>
 					<p>
 						ระบบสายนะ หนึ่งราศีต่อเรือน{" "}
@@ -666,29 +859,6 @@ export function Reading({
 					<Evidence ids={["western"]} system="western" v={v} />
 				</section>
 			)}
-			{q.deck && (
-				<section>
-					<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
-					{r.cards.length > 1 && (
-						<p>
-							เปิดไพ่เพื่ออ่านตามลำดับ ลองดูว่าใบถัดไปช่วยขยายหรือชวนให้ทบทวนใบแรกอย่างไร
-						</p>
-					)}
-					{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
-						<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>
-					)}
-					<Spread key={r.id} data={r} deck={q.deck} />
-					<Evidence
-						ids={
-							q.deck === "tarot" || q.deck === "lenormand"
-								? [q.deck]
-								: ["original"]
-						}
-						v={v}
-						system={q.deck}
-					/>
-				</section>
-			)}
 			{r.rules.map((x) => (
 				<p key={x.id}>
 					<b>{x.title}</b> {x.text} ({x.id} / {x.system} / creative / {x.source}{" "}
@@ -697,13 +867,18 @@ export function Reading({
 			))}
 			<section>
 				<h2>สีและเลขประจำวัน</h2>
+				<Guide
+					digit={(c.digit + r.offset) % 10}
+					colorName={colors[wd][0]}
+					dayColor={swatches[wd]}
+				/>
 				{[new Date(q.day).getUTCDay(), c.weekday].map((x, i) =>
 					x === null ? null : (
 						<p key={String(i)}>
 							<span className="swatch" style={{ background: swatches[x] }} />
 							{i ? "สีตามวันเกิด" : "สีวันนี้"} สี{colors[x][0]}
 							{swatches[x] !== colors[x][1] &&
-								" · สีตัวอย่างที่ผู้ดูแลเลือก " + swatches[x]}
+								" สีตัวอย่างที่ผู้ดูแลเลือก " + swatches[x]}
 						</p>
 					),
 				)}

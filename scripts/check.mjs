@@ -31,7 +31,15 @@ const q = {
 	count: 3,
 };
 const read = (x = {}) => call("read", { ...q, ...x }, guest);
-for (const path of ["state", "version/0", "change", "lab", "rate", "logout"]) {
+for (const path of [
+	"state",
+	"version/0",
+	"change",
+	"lab",
+	"typhoon",
+	"rate",
+	"logout",
+]) {
 	const r = await call(
 		"admin/" + path,
 		["state", "version/0"].includes(path) ? null : {},
@@ -46,16 +54,23 @@ assert(copies.some((r) => r.status === 200));
 const one = await copies.find((r) => r.status === 200).json();
 assert.deepEqual(await (await read()).json(), one);
 assert.equal((await read({ count: 5 })).status, 409);
+const overview = () => ({
+	...q,
+	mode: "overview",
+	facts: { thai: 1, life: 3 },
+	id: randomUUID(),
+});
+const both = await Promise.all([read(overview()), read(overview())]);
+assert.deepEqual(both.map((x) => x.status).sort(), [200, 429]);
+const fresh = cookie(await call("today"));
+assert.equal((await call("read", overview(), fresh)).status, 200);
 assert.equal(
-	(
-		await read({
-			mode: "overview",
-			facts: { thai: 1, life: 3 },
-			id: randomUUID(),
-		})
-	).status,
-	429,
+	(await call("read", { ...q, id: randomUUID() }, fresh)).status,
+	200,
 );
+const balance = await (await call("today", null, fresh)).json();
+assert.equal(balance.overviewUsed, 1);
+assert.equal(balance.used, 1);
 for (let i = 0; i < 3; i++)
 	assert.equal((await read({ id: randomUUID() })).status, 200);
 const last = await Promise.all(
@@ -64,7 +79,7 @@ const last = await Promise.all(
 assert.deepEqual(last.map((r) => r.status).sort(), [200, 429, 429, 429]);
 assert.equal((await (await call("today", null, guest)).json()).used, 5);
 console.log(
-	"PASS duplicate, replay, shape, day, mode lock, final-slot race and admin denial",
+	"PASS duplicate, replay, shape, day, independent 1 + 5 in both orders, final-slot race and admin denial",
 );
 const qa = await localLogin(JSON.parse(readFileSync(".local/qa.json")));
 const login = await call("login", qa);

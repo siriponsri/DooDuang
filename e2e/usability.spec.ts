@@ -20,17 +20,19 @@ for (const width of [320, 390, 1366, 1920])
 				await page.locator(".theme").click();
 			}
 		}
-		await expect(page.getByText("เริ่มตั้งคำถาม")).toBeEnabled();
+		await expect(page.getByText("เลือกศาสตร์เอง")).toBeEnabled();
 		await both("home");
-		await page.getByText("เริ่มตั้งคำถาม").click();
+		await btn("เลือกศาสตร์เอง").click();
 		await btn("งาน").click();
 		await page.getByText("ยังไม่รู้ว่าจะอ่านแบบไหนดี").click();
-		await btn("มีแค่วันเกิด · กราฟชีวิต").click();
+		await btn("มีแค่วันเกิด กราฟชีวิต").click();
+		await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
+
 		await expect(
 			page.getByRole("combobox", { name: "เวลาเกิด", exact: true }),
 		).toHaveValue("unknown");
 		await both("picker");
-		await btn("ไม่ใช้วันเกิด · เปิดไพ่").click();
+		await btn("ไม่ใช้วันเกิด เปิดไพ่").click();
 		await page.getByLabel("จดคำถาม").fill("อยากเปลี่ยนงาน");
 		await btn("ยืนยันและดูคำอ่าน").click();
 		await expect(page.getByText(/วันนี้เหลือ 4 ครั้ง/)).toBeVisible();

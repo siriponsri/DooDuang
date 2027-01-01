@@ -16,7 +16,8 @@ for (const [dir, pkg] of Object.entries(lock.packages)) {
 	]
 		.map((f) => dir + "/" + f)
 		.find(existsSync);
-	if (file) notices += readFileSync(file, "utf8");
+	if (["node_modules/brotli","node_modules/dfa"].includes(dir)) notices += "See PDF dependency notices below.\n";
+else if (file) notices += readFileSync(file, "utf8");
 	else if (dir.endsWith("astronomy-engine"))
 		notices += readFileSync(dir + "/astronomy.js", "utf8").split("*/")[0];
 	else console.log("Check notice for", dir);
@@ -24,4 +25,5 @@ for (const [dir, pkg] of Object.entries(lock.packages)) {
 notices +=
 	"\nThai calendar reference, pythaidate f526c4d9d9ee2a854bf790aaf6d6ee6db90f3f25\n" +
 	readFileSync("docs/implementation/pythaidate-LICENSE.txt", "utf8");
+notices+="\n"+readFileSync("docs/implementation/PDF-DEPENDENCIES.txt","utf8")+"\n"+readFileSync("public/fonts/LICENSE.txt","utf8")+"\nFull font license at /fonts/COPYING.txt\n";
 writeFileSync("public/notices.txt", notices);

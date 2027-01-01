@@ -12,3 +12,9 @@ Git fetch and ls-remote confirmed siriponsri/DooDuang main at 6d8f2a37b29e710e68
 
 React/Vite static assets and same-origin Worker. Exact dependency pins in package.json and lockfile. No KV consistency dependency. Separate staging and production D1 and secrets. No public provisioning endpoint. Official [limits](https://developers.cloudflare.com/workers/platform/limits/) give 100k requests/day, 10 ms CPU, 50 subrequests. [D1](https://developers.cloudflare.com/d1/platform/pricing/) gives 5M reads and 100k writes daily, 5 GB total, [500 MB per free DB](https://developers.cloudflare.com/d1/platform/limits/). These limits are shared. OAuth email and the pinned personal account matched via Wrangler 4.177.0. Account type standard alone cannot confirm billing. No release before independent review, staging and account admission.
 Read-only account checks returned HTTP 200, zero subscriptions, standard default usage model, 11 scripts, zero D1 databases and one KV namespace. No matching project resources. Workers Free follows from no subscriptions and default pricing, recheck before writes. Owner authorized independent native Terra Medium read-only review and rechecks specifically.
+
+## Superseding owner quota instruction
+
+The owner explicitly selected one overview plus five general questions, usable in either order on the same Bangkok day. This replaces the earlier exclusive mode choice. Reset remains at midnight in Asia/Bangkok. See scripts/check.mjs for both orders, idempotency and concurrent final reservations.
+
+The custom deck has two distinct sources in its envelope. Bundled notes keep their K3.0 edition. DD-ADMIN identifies the credited card content at the administrator configuration revision that supplied it.

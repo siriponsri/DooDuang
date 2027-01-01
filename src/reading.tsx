@@ -361,9 +361,25 @@ export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 		facts: Object.entries(values as Record<string, unknown>).map(
 			([key, value]) => ({ fact_id: system_id + "." + key, value }),
 		),
-		evidence: [...keys, "original" as const].map((key) =>
-			evidence(key, r.version, system_id),
-		),
+		evidence: [
+			...[...keys, "original" as const].map((key) =>
+				evidence(key, r.version, system_id),
+			),
+			...(system_id === "custom"
+				? [
+						{
+							source_id: "DD-ADMIN",
+							system_id,
+							school_id: "creative",
+							creator: r.credit,
+							rule_id: "deck.original-approved",
+							content_version: sourceEdition(system_id, r.version),
+							configuration_revision: r.version,
+							card_ids: r.cards.map((card) => card.id),
+						},
+					]
+				: []),
+		],
 	}));
 	// Keep a serialized snapshot to ensure later UI selections cannot mutate the record.
 	return JSON.stringify(snapshot, null, 2);
@@ -655,6 +671,9 @@ export function Reading({
 			{q.deck && r.cards.length > 0 && (
 				<section className="cards-report" id="deck">
 					<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
+					{q.deck === "custom" && (
+						<small>สำรับผู้ดูแล DD-ADMIN / {sourceEdition(q.deck, v)}</small>
+					)}
 					{r.cards.length > 1 && <p>เลือกไพ่แต่ละใบเพื่ออ่านได้เลย</p>}
 					{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
 						<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>

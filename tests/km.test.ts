@@ -191,7 +191,7 @@ it("keeps content edition independent of workflow changes and scopes custom card
 				configuration_revision: revision,
 			});
 		expect(evidence("original", revision, "custom").content_version).toBe(
-			sourceEdition("custom", revision),
+			contentEdition,
 		);
 	}
 	expect(sourceEdition("custom", 3)).not.toBe(sourceEdition("custom", 9));
@@ -236,4 +236,37 @@ it("uses forty distinct original Thai lenses only when the matching star exists"
 	}
 	expect(seen.size).toBe(40);
 	expect(thaiFocus(null, null, "work")).toEqual([]);
+});
+import { resultEnvelope } from "../src/reading";
+it("separates original context from administrator cards in the exported envelope", () => {
+	type Args = Parameters<typeof resultEnvelope>;
+	for (const version of [3, 9]) {
+		const snapshot = JSON.parse(
+			resultEnvelope(
+				{ weekday: null, digit: 2 } as Args[0],
+				{
+					version,
+					offset: 1,
+					cards: [{ id: "example", name: "example", meaning: "ข้อความทดสอบ" }],
+					credit: "editor",
+				} as Args[1],
+				{ day: "2027-01-01", deck: "custom" } as Args[2],
+			),
+		);
+		expect(snapshot[0]).toMatchObject({
+			system_id: "custom",
+			content_version: "admin-" + version,
+			configuration_revision: version,
+			evidence: [
+				{ source_id: "DD-ORIGINAL", content_version: contentEdition },
+				{
+					source_id: "DD-ADMIN",
+					creator: "editor",
+					card_ids: ["example"],
+					content_version: "admin-" + version,
+				},
+			],
+		});
+		expect(snapshot[1].content_version).toBe(contentEdition);
+	}
 });

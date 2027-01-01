@@ -207,7 +207,7 @@ export function evidence(s: Source, version: number, system: string = s) {
 			? (editorial[system] ?? rules.original)
 			: rules[s]
 		).join(", "),
-		content_version: sourceEdition(system, version),
+		content_version: contentEdition,
 		configuration_revision: version,
 		title,
 		creator,

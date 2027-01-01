@@ -204,7 +204,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "031f061e8f10128c0e459f42afa45f8bc3acea1961d7f9ecb94a95db44d78e86"
+      "sha256": "bf0fce2376b36294d27a038275c04dfa5475a36faafa295e9b1ec595fa55b552"
     },
     {
       "file": "src/reflections.ts",
@@ -236,7 +236,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "e87142029e09902e7aea30ff1b668f760a9522a934c4d9f0f7d6c34aad61b0f8"
+      "sha256": "6aec59215cdf89b12872c3d6d5dc00b742566fa9c22d1166364e05a301524a35"
     },
     {
       "file": "public/method.html",

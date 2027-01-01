@@ -39,7 +39,13 @@ try {
 	});
 	execFileSync(
 		process.execPath,
-		["node_modules/@playwright/test/cli.js", "test"],
+		[
+			"node_modules/@playwright/test/cli.js",
+			"test",
+			...(process.env.DD_STAGE_ADMIN_ONLY === "1"
+				? ["e2e/flows.spec.ts", "--grep", "^.*admin login, reorder"]
+				: []),
+		],
 		{ env: { ...process.env, DD_STAGE_SYNTHETIC: qa }, stdio: "inherit" },
 	);
 	if (process.env.DD_PROBE_AI === "1") await stageAI(url, JSON.parse(qa));

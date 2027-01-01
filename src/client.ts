@@ -40,22 +40,36 @@ const errors: Record<string, string> = {
 	conflict: "คำขอนี้เคยใช้แล้ว",
 	busy: "ระบบรับคำขอครบแล้ว ลองใหม่ภายหลัง",
 };
+// A transport failure can arrive after D1 has already reserved the last slot.
+export class InterruptedReading extends Error {}
 export async function api<T>(
 	path: string,
 	data?: unknown,
 	csrf = "",
 ): Promise<T> {
-	const r = await fetch(
-		"/api/" + path,
-		data === undefined
-			? { cache: "no-store" }
-			: {
-					method: "POST",
-					headers: { "content-type": "application/json", "X-CSRF": csrf },
-					body: JSON.stringify(data),
-				},
-	);
-	const x = (await r.json()) as T & { error: string };
+	let r: Response;
+	let x: T & { error: string };
+	try {
+		r = await fetch(
+			"/api/" + path,
+			data === undefined
+				? { cache: "no-store" }
+				: {
+						method: "POST",
+						headers: { "content-type": "application/json", "X-CSRF": csrf },
+						body: JSON.stringify(data),
+						signal: path === "read" ? AbortSignal.timeout?.(30000) : undefined,
+					},
+		);
+		x = (await r.json()) as T & { error: string };
+	} catch {
+		if (path === "read") throw new InterruptedReading("ยังไม่ได้รับรายงานจากระบบ");
+		throw Error("เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง");
+	}
+	if (path === "read" && (!x || r.status >= 500 || x.error === "pending"))
+		throw new InterruptedReading(
+			x?.error === "pending" ? "ระบบกำลังจัดคำอ่าน" : "ยังไม่ได้รับรายงานจากระบบ",
+		);
 	if (!r.ok) throw Error(errors[x.error] ?? "เชื่อมต่อไม่ได้ ลองอีกครั้งโดยใช้คำขอเดิม");
 	return x;
 }

@@ -13,7 +13,13 @@ import { Notebook } from "./Notebook";
 import { Firmament } from "./Firmament";
 import { Seal } from "./Seal";
 import { Dao } from "./Dao";
-import { api, binding, type Receipt, type Today } from "./client";
+import {
+	InterruptedReading,
+	api,
+	binding,
+	type Receipt,
+	type Today,
+} from "./client";
 import { colors, disclaimer, topics } from "./catalog";
 import type { RequestData } from "./config";
 import type { Profile } from "./engines";
@@ -26,7 +32,7 @@ import "@fontsource/trirong/500.css";
 import "./style.css";
 import "./edition.css";
 import "./folio.css";
-import type { SavedReading } from "./Panel";
+import type { SavedReading, Unfinished } from "./Panel";
 const Admin = lazy(() => import("./Admin"));
 const Panel = lazy(() => import("./Panel"));
 const initial: Profile = {
@@ -121,7 +127,10 @@ function Guest() {
 		}
 	});
 	const [reports, archive] = useState<SavedReading[]>([]);
+	const generation = useRef(0);
+	const openedAt = generation.current;
 	function keep(entry: SavedReading) {
+		if (openedAt !== generation.current) return;
 		archive((items) =>
 			[
 				entry,
@@ -131,14 +140,25 @@ function Guest() {
 			].slice(0, 6),
 		);
 	}
+	const lastDay = useRef("");
+	const refreshSequence = useRef(0);
+	const [pending, setPending] = useState<Unfinished>();
 	const refresh = useCallback(() => {
+		const sequence = ++refreshSequence.current;
 		api<Today>("today")
 			.then((x) => {
+				if (sequence !== refreshSequence.current) return;
+				if (lastDay.current && lastDay.current !== x.day) problem("");
+				lastDay.current = x.day;
+				setPending((old) => (old?.q.day === x.day ? old : undefined));
 				set(x);
 				archive((items) => items.filter((item) => item.q.day === x.day));
 				error("");
 			})
-			.catch(() => error("โหลดสิทธิ์ไม่ได้ โปรดลองใหม่"));
+			.catch(() => {
+				if (sequence === refreshSequence.current)
+					error("โหลดสิทธิ์ไม่ได้ โปรดลองใหม่");
+			});
 	}, []);
 	useEffect(() => {
 		refresh();
@@ -162,14 +182,52 @@ function Guest() {
 	const [topic, chooseTopic] = useState<RequestData["topic"]>("today"),
 		[quick, setQuick] = useState<SavedReading>(),
 		[waiting, wait] = useState(false),
-		[failed, problem] = useState(""),
-		[attempt, setAttempt] = useState("");
+		[failed, problem] = useState("");
+	function interrupted(item: Unfinished, message: string) {
+		if (openedAt !== generation.current) return;
+		setPending(item);
+		problem(message);
+		open(false);
+		refresh();
+		scrollTo(0, 0);
+	}
+	async function receive(item: Unfinished) {
+		try {
+			const data = await api<Receipt>("read", item.q);
+			if (openedAt !== generation.current) return;
+			const report = { ...item, data };
+			keep(report);
+			setQuick(report);
+			choose(item.q.mode);
+			open(true);
+			setPending(undefined);
+			problem("");
+			refresh();
+			scrollTo(0, 0);
+		} catch (e) {
+			if (openedAt !== generation.current) return;
+			if (e instanceof InterruptedReading) interrupted(item, e.message);
+			else {
+				setPending(undefined);
+				problem(e instanceof Error ? e.message : "อ่านไม่ได้ในขณะนี้");
+				refresh();
+			}
+		}
+	}
+	async function recover() {
+		if (waiting || !pending || today?.day !== pending.q.day) return;
+		wait(true);
+		try {
+			await receive(pending);
+		} finally {
+			wait(false);
+		}
+	}
 	async function instant() {
 		if (!today || waiting || today.used >= today.general) return;
 		wait(true);
 		problem("");
-		const id = attempt || crypto.randomUUID();
-		setAttempt(id);
+		const id = crypto.randomUUID();
 		try {
 			const q: RequestData = {
 				id,
@@ -183,13 +241,7 @@ function Guest() {
 				consent: false,
 				facts: {},
 			};
-			const data = await api<Receipt>("read", q);
-			keep({ q, data });
-			setQuick({ q, data });
-			open(true);
-			setAttempt("");
-			refresh();
-			scrollTo(0, 0);
+			await receive({ q });
 		} catch (e) {
 			problem(e instanceof Error ? e.message : "ลองอีกครั้ง");
 		} finally {
@@ -211,9 +263,64 @@ function Guest() {
 		: "";
 	return (
 		<>
-			{start && today ? (
+			{pending && today?.day === pending.q.day ? (
+				<div className="inner recovery">
+					<h1>
+						{pending.q.mode === "overview"
+							? "รับรายงานภาพรวม"
+							: pending.q.topic === "today"
+								? "รับคำอ่านวันนี้"
+								: "รับคำอ่านเรื่อง" + topics[pending.q.topic]}
+					</h1>
+					<p role="alert">{failed}</p>
+					<p>
+						ถ้าใช้สิทธิ์ไปแล้ว จะได้ผลเดิมโดยไม่เสียสิทธิ์เพิ่ม ถ้าระบบยังไม่ได้รับคำขอ ครั้งนี้จะใช้ 1
+						สิทธิ์
+					</p>
+					{pending.q.consent && (
+						<p>
+							คำขอนี้อนุญาตให้ Cloudflare Workers AI เลือกมุมอ่านจากหัวข้อและรหัสผลคำนวณ
+						</p>
+					)}
+					<div className="actions">
+						<button
+							className="primary"
+							type="button"
+							onClick={recover}
+							disabled={waiting}
+						>
+							{waiting ? "กำลังรับรายงาน" : "รับรายงานเดิมอีกครั้ง"}
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setPending(undefined);
+								problem("");
+								refresh();
+							}}
+							disabled={waiting}
+						>
+							ยกเลิกการลองใหม่
+						</button>
+					</div>
+					<small>
+						ลองใหม่ได้ในแท็บนี้ก่อนเที่ยงคืนเวลาไทย ถ้ายกเลิก ปิดแท็บ หรือโหลดหน้าใหม่
+						จะรับผลเดิมไม่ได้และไม่ได้สิทธิ์คืน
+					</small>
+				</div>
+			) : start && today ? (
 				<Panel
-					{...{ today, mode, p, setP, refresh, remaining, quick, keep }}
+					{...{
+						today,
+						mode,
+						p,
+						setP,
+						refresh,
+						remaining,
+						quick,
+						keep,
+						interrupted,
+					}}
 					back={() => {
 						open(false);
 						setQuick(undefined);
@@ -298,7 +405,6 @@ function Guest() {
 												disabled={waiting}
 												onClick={() => {
 													chooseTopic(k);
-													setAttempt("");
 													problem("");
 												}}
 											>
@@ -333,10 +439,8 @@ function Guest() {
 								>
 									{waiting
 										? "กำลังเปิดไพ่…"
-										: attempt
-											? "รับรายงานเดิมอีกครั้ง"
-											: "เปิดรายงาน" +
-												(topic === "today" ? "วันนี้" : "เรื่อง" + topics[topic])}
+										: "เปิดรายงาน" +
+											(topic === "today" ? "วันนี้" : "เรื่อง" + topics[topic])}
 								</button>
 							)}
 							{err ? (
@@ -371,7 +475,7 @@ function Guest() {
 					</div>
 				</div>
 			)}
-			{!start && reports.length > 0 && (
+			{!start && !pending && reports.length > 0 && (
 				<section className="shelf">
 					<h2>อ่านซ้ำฟรีในแท็บนี้</h2>
 					<p>ปิดหรือโหลดหน้าใหม่แล้วรายการจะหายไป</p>
@@ -398,8 +502,8 @@ function Guest() {
 					</div>
 				</section>
 			)}
-			{!start && <Notebook />}
-			{!start && <SampleBook topic={topic} />}
+			{!start && !pending && <Notebook />}
+			{!start && !pending && <SampleBook topic={topic} />}
 			<section id="help" tabIndex={-1}>
 				<h2>เพิ่งดูดวงครั้งแรก</h2>
 				<div>
@@ -440,9 +544,12 @@ function Guest() {
 						<button
 							type="button"
 							onClick={() => {
+								generation.current++;
 								localStorage.removeItem("profile");
 								setP(initial);
 								archive([]);
+								setPending(undefined);
+								problem("");
 								setQuick(undefined);
 								open(false);
 							}}

@@ -1,5 +1,11 @@
 import { useState, useRef } from "react";
-import { api, binding, type Today, type Receipt } from "./client";
+import {
+	InterruptedReading,
+	api,
+	binding,
+	type Today,
+	type Receipt,
+} from "./client";
 import { topics, guard, systems, deckNames, type System } from "./catalog";
 import { provinces, type Profile } from "./engines";
 import { situations, intent } from "./reflections";
@@ -13,7 +19,9 @@ export type SavedReading = {
 	chart?: ReturnType<typeof compute>;
 	concern?: number;
 };
+export type Unfinished = Omit<SavedReading, "data">;
 type Props = {
+	interrupted: (reading: Unfinished, message: string) => void;
 	quick?: SavedReading;
 	keep: (entry: SavedReading) => void;
 	p: Profile;
@@ -26,6 +34,7 @@ type Props = {
 };
 export default function Panel({
 	today,
+	interrupted,
 	quick,
 	keep,
 	mode,
@@ -102,7 +111,16 @@ export default function Panel({
 				consent,
 				facts: chart.facts,
 			};
-			const data = await api<Receipt>("read", q);
+			let data: Receipt;
+			try {
+				data = await api<Receipt>("read", q);
+			} catch (e) {
+				if (e instanceof InterruptedReading) {
+					interrupted({ chart, q, concern }, e.message);
+					return;
+				}
+				throw e;
+			}
 			keep({ chart, data, q, concern });
 			show({ chart, data, q, concern });
 			refresh();
@@ -181,7 +199,7 @@ export default function Panel({
 	const [year = "", month = "", day = ""] = p.date.split("-");
 	return (
 		<div className="inner">
-			<button type="button" onClick={back}>
+			<button type="button" disabled={busy} onClick={back}>
 				กลับไปเลือกใหม่
 			</button>
 			<h1>{over ? "อ่านภาพรวม" : "ถามทีละเรื่อง"}</h1>

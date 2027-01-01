@@ -17,13 +17,18 @@ async function guest(p: Page) {
 	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("-1");
 	await button(p, "เลือกเรื่องเปลี่ยนงาน").click();
 	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("0");
-	const sent = p.waitForRequest((req) => req.url().endsWith("/api/read"));
+	const response = p.waitForResponse((r) => r.url().endsWith("/api/read"));
 	await button(p, "ยืนยันและดูคำอ่าน").click();
-	expect((await sent).postData()).not.toContain("อยากเปลี่ยนงาน");
+	const receipt = await response;
+	expect(receipt.request().postData()).not.toContain("อยากเปลี่ยนงาน");
 	await expect(
 		p.getByRole("heading", { name: "เปลี่ยนงาน", exact: true }),
 	).toBeVisible();
 	await expect(p.getByRole("heading", { name: "ทาโรต์" })).toBeVisible();
+	return {
+		data: receipt.request().postDataJSON(),
+		result: await receipt.json(),
+	};
 }
 test("public browsing, day choice, accessible chart, reduced motion", async ({
 	page,
@@ -114,20 +119,18 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 			rights: "original",
 		},
 	];
-	await page
-		.getByLabel("เลือกไฟล์คลังคำอ่าน")
-		.setInputFiles({
-			name: "rules.json",
-			mimeType: "application/json",
-			buffer: Buffer.from(
-				JSON.stringify({
-					format: "DooDuang.rules.1",
-					edition: contentEdition,
-					base: 0,
-					rules,
-				}),
-			),
-		});
+	await page.getByLabel("เลือกไฟล์คลังคำอ่าน").setInputFiles({
+		name: "rules.json",
+		mimeType: "application/json",
+		buffer: Buffer.from(
+			JSON.stringify({
+				format: "DooDuang.rules.1",
+				edition: contentEdition,
+				base: 0,
+				rules,
+			}),
+		),
+	});
 	await expect(
 		page
 			.locator("[data-km-row] input")
@@ -246,7 +249,7 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	});
 	expect(stale.status()).toBe(409);
 	const p = await browser.newPage({ baseURL: base });
-	await guest(p);
+	const originalRead = await guest(p);
 	await expect(
 		p.getByRole("heading", { name: titles[Number(newLens)] }),
 	).toBeVisible();
@@ -260,6 +263,24 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await expect(
 		p.getByRole("heading", { name: titles[Number(oldLens)] }),
 	).toBeVisible();
+	// The original reading must retain the exact published choice after rollback.
+	const headers = { origin: base };
+	const replay = await p.request.post("/api/read", {
+		headers,
+		data: originalRead.data,
+	});
+	expect(replay.status()).toBe(200);
+	expect(await replay.json()).toEqual(originalRead.result);
+	expect((await (await p.request.get("/api/today")).json()).used).toBe(2);
+	const votes = await Promise.all(
+		[1, -1].map((value) =>
+			p.request.post("/api/feedback", {
+				headers,
+				data: { id: originalRead.result.id, value },
+			}),
+		),
+	);
+	expect(votes.map((r) => r.status()).sort()).toEqual([200, 409]);
 	await p.close();
 	await button(page, "ออกจากระบบ").click();
 	await expect(button(page, "เข้าสู่ระบบ")).toBeVisible();

@@ -150,9 +150,9 @@ export function RuleFiles({
 				{preview && (
 					<div>
 						<p>
-							ไฟล์อ้างอิงฉบับที่ {preview.base} ขณะนี้ใช้ฉบับที่ {revision} เพิ่มได้{" "}
-							{preview.added.length} รายการ ข้ามรายการเดิม {preview.skipped}{" "}
-							รายการ
+							คลังต้นทาง {preview.edition} คลังปัจจุบัน {contentEdition} ไฟล์อ้างอิงฉบับที่{" "}
+							{preview.base} ขณะนี้ใช้ฉบับที่ {revision} เพิ่มได้ {preview.added.length}{" "}
+							รายการ ข้ามรายการเดิม {preview.skipped} รายการ
 						</p>
 						{preview.added.map((x) => (
 							<p key={x.id}>

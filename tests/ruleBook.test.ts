@@ -75,3 +75,22 @@ it("distinguishes same output, overlapping rules, disjoint values and topic filt
 			.overlaps[0].duplicate,
 	).toBe(false);
 });
+
+it.each(["K5.3", "K5.4", "K5.5"])(
+	"imports %s editorial files as unverified drafts under the current schema",
+	(edition) => {
+		const old = { ...JSON.parse(ruleFile([rule], 9)), edition };
+		const read = previewRules(JSON.stringify(old), []);
+		expect(read.edition).toBe(edition);
+		expect(read.merged).toEqual([{ ...rule, verified: false }]);
+		expect(() =>
+			previewRules(
+				JSON.stringify({ ...old, rules: [{ ...rule, rights: "foreign" }] }),
+				[],
+			),
+		).toThrow();
+		expect(() =>
+			previewRules(JSON.stringify(old), [{ ...rule, text: "ข้อความอื่น" }]),
+		).toThrow();
+	},
+);

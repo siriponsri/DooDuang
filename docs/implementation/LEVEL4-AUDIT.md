@@ -66,3 +66,5 @@ K5.5 adds an explicit symbolic interpretation before the action for each Tarot o
 ## Resilience checks
 
 Run node scripts/restore-test.mjs on a Node runtime with node:sqlite. It uses synthetic data and the actual migrations to create a separate local snapshot, check expiry and cleanup, compare revision data and check relational integrity. A local restore does not prove a Cloudflare restore. Do not restore a live database merely to test this path. Run node scripts/release-race.mjs on a newly created local DD_TEST_STORE fixture at port 18763 with the initial active revision. Each pair of simultaneous saves, publishes and rollbacks must produce one success and one conflict. This test writes only to the disposable local fixture.
+
+K5.6 leads with a direct conclusion, followed by advice. Breath and Transition leave the circumstances conditional. The rule importer accepts the unchanged DooDuang.rules.1 schema from K5.3 through K5.6, identifies the originating edition, rejects conflicts and drops approvals on imported items. Older and unknown formats are rejected. These changes replace existing readings and do not increase the number of items.

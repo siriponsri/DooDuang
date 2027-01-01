@@ -30,12 +30,18 @@ describe("card catalogs", () => {
 			);
 		}
 		expect(decks.tarot.find((x) => x.id === "wands-03")?.meaning).toMatch(
-			/^ไพ่สื่อถึงการติดตามผลเมื่อเริ่มลงมือ ถ้าส่งงานต่อ/,
+			/^เริ่มแล้วควรติดตามผลให้ถึงปลายทาง ถ้าส่งงานต่อ/,
 		);
-		for (const card of decks.tarot) {
-			expect(card.meaning).toMatch(/^ไพ่สื่อถึง[^ ]{5,} .+/);
-			expect(card.reverse).toMatch(/^ไพ่สื่อถึง[^ ]{5,} .+/);
+		for (const text of texts) {
+			expect(text).not.toMatch(
+				/สื่อถึง|^ไพ่|^ภาพนี้|เมื่อสิ่งเดิมกำลังจบ|เรื่องที่ทำให้ไม่สบายใจ/,
+			);
+			expect(text.trim()).toMatch(/^.{8,} .{12,}$/u);
 		}
+		expect(decks.tarot[0].meaning).toMatch(/^เริ่มได้ถ้ายังถอยกลับได้ /);
+		expect(decks.tarot[0].reverse).toMatch(/^เริ่มโดยไม่เตรียมตัวเสี่ยงเกินไป /);
+		expect(decks.oracle[5].meaning).toContain("ถ้าไม่แน่ใจ");
+		expect(decks.oracle[6].meaning).toContain("ถ้าจะจบ");
 		expect(decks.lenormand[2].meaning).not.toContain("เวลาเดินทาง");
 		expect(decks.lenormand[34].meaning).toContain("ถ้าต้องปรับตัว");
 	});

@@ -78,6 +78,16 @@ export const sources = {
 		"formula only",
 		"lunar-fifth",
 	],
+	ruler: [
+		"TH-MAHA-DAY",
+		"ดาวประจำวันเกิดสำหรับมหาทักษา",
+		"VZMART",
+		"2027-01-01",
+		"https://www.vzmart.com/274/",
+		"ตารางวันเกิดตามเวลาไทย เริ่มวันเวลา 06:00 น. แยกวันพุธเวลา 18:00 น.",
+		"boundary facts only",
+		"maha-taksa",
+	],
 	cycle: [
 		"TH-108",
 		"มหาทักษา",
@@ -179,6 +189,7 @@ export const rules: Record<Source, string[]> = {
 		"seven.rotate-8-9",
 	],
 	graph: ["graph.twelve-remainder", "graph.next-birthday"],
+	ruler: ["maha.weekday-0600-wed-1800"],
 	cycle: ["maha.birth-ruler-108"],
 	sub: ["maha.minor-proportion"],
 	bazi: [

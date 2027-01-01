@@ -91,6 +91,11 @@ export function compute(
 	};
 }
 type Chart = ReturnType<typeof compute>;
+function lifeSources(g: NonNullable<Chart["gr"]>): Source[] {
+	return g.cycle.length
+		? ["thai", "life", "graph", "ruler", "cycle", "sub"]
+		: ["thai", "life", "graph"];
+}
 const prompts = [
 	"มีเรื่องไหนที่คุณอยากเริ่มเอง",
 	"อะไรที่อยากรักษาไว้",
@@ -319,6 +324,10 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 			</details>
 			<details>
 				<summary>มหาทักษา 108 ปี</summary>
+				<p>
+					มหาทักษาเริ่มวันใหม่เวลา 06:00 น. คนเกิดตั้งแต่วันพุธ 18:00 น. ถึงก่อนวันพฤหัสบดี
+					06:00 น. เริ่มรอบด้วยดาวราหู
+				</p>
 				{g.cycle.length
 					? g.cycle.map((x) => (
 							<p key={x.from}>
@@ -326,7 +335,7 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 								{x.current && <b>ช่วงนี้ ดาว{x.minor}แทรก</b>}
 							</p>
 						))
-					: "ระบุเวลาเพื่อแยกพุธกลางวันกับกลางคืน"}
+					: "ยังระบุดาวเริ่มต้นไม่ได้ เพราะไม่ทราบเวลาเกิดที่แน่ชัด"}
 			</details>
 		</>
 	);
@@ -381,7 +390,7 @@ export function resultEnvelope(
 	if (c.moon) groups.push(["astronomy", ["phase"], c.moon]);
 	if (c.folios?.length)
 		groups.push(["history", ["book"], { passages: c.folios }]);
-	if (c.gr) groups.push(["life", ["life", "graph", "cycle", "sub"], c.gr]);
+	if (c.gr) groups.push(["life", lifeSources(c.gr), c.gr]);
 	if (c.cn) groups.push(["bazi", ["bazi"], c.cn]);
 	if (c.we) groups.push(["western", ["western"], c.we]);
 	if (q.deck)
@@ -413,15 +422,21 @@ export function resultEnvelope(
 						location_supplied: !!c.place,
 						day_boundary: system_id === "life" && c.dawn ? "06:00" : "00:00",
 						taksa_boundary: system_id === "thai" ? "06:00" : undefined,
+						maha_taksa_boundary:
+							system_id === "life" && c.exact ? "06:00" : undefined,
+						maha_taksa_wednesday_night:
+							system_id === "life" && c.exact ? "18:00" : undefined,
 					},
 		warnings:
 			["thai", "western", "bazi"].includes(system_id) && !c.exact
 				? ["time_unknown_or_approximate", "sampled_not_continuous"]
 				: [],
 		unavailable:
-			["thai", "western"].includes(system_id) && (!c.exact || !c.place)
-				? ["ascendant", "houses"]
-				: [],
+			system_id === "life" && !c.exact
+				? ["maha_taksa_cycle"]
+				: ["thai", "western"].includes(system_id) && (!c.exact || !c.place)
+					? ["ascendant", "houses"]
+					: [],
 		facts: Object.entries(values as Record<string, unknown>).map(
 			([key, value]) => ({ fact_id: system_id + "." + key, value }),
 		),
@@ -969,11 +984,7 @@ export function Reading({
 						แล้วนึกถึงเรื่องที่คุณให้เวลามากที่สุดในปีนั้น
 					</p>
 					<Graph g={c.gr} topic={q.topic} />
-					<Evidence
-						ids={["thai", "life", "graph", "cycle", "sub"]}
-						system="life"
-						v={v}
-					/>
+					<Evidence ids={lifeSources(c.gr)} system="life" v={v} />
 				</section>
 			)}
 			{c.cn && (

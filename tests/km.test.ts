@@ -288,7 +288,48 @@ it("uses forty distinct original Thai lenses only when the matching star exists"
 	expect(seen.size).toBe(40);
 	expect(thaiFocus(null, null, "work")).toEqual([]);
 });
-import { resultEnvelope } from "../src/reading";
+import { compute, resultEnvelope } from "../src/reading";
+it.each(["exact", "unknown", "approx"] as const)(
+	"exports only supported birth ruler evidence for %s time",
+	(certainty) => {
+		const day = "2027-01-01";
+		const c = compute(
+			{
+				date: "2024-01-04",
+				time: "05:59",
+				certainty,
+				era: "CE",
+				zone: "Asia/Bangkok",
+				province: "",
+				dawn: false,
+				yun: "",
+			},
+			day,
+			"life",
+			false,
+		);
+		type Args = Parameters<typeof resultEnvelope>;
+		const [group] = JSON.parse(
+			resultEnvelope(
+				c,
+				{ version: 1, offset: 0, swatches: [] } as unknown as Args[1],
+				{ day, deck: "" } as Args[2],
+			),
+		);
+		expect(group.system_id).toBe("life");
+		expect(group.assumptions.day_boundary).toBe("00:00");
+		const ids = group.evidence.map((e: { source_id: string }) => e.source_id);
+		for (const id of ["TH-MAHA-DAY", "TH-108", "TH-SUB"])
+			expect(ids.includes(id)).toBe(certainty === "exact");
+		if (certainty === "exact") {
+			expect(group.assumptions.maha_taksa_boundary).toBe("06:00");
+			expect(c.gr?.cycle[0].star).toBe("ราหู");
+		} else {
+			expect(group.assumptions.maha_taksa_boundary).toBeUndefined();
+			expect(group.unavailable).toContain("maha_taksa_cycle");
+		}
+	},
+);
 it("separates original context from administrator cards in the exported envelope", () => {
 	type Args = Parameters<typeof resultEnvelope>;
 	for (const version of [3, 9]) {

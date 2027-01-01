@@ -69,6 +69,48 @@ it("extra month", () =>
 		thaiChart(n({ date: "2023-08-01" }).d, 12, 0).calendar.thaiLunarDate
 			?.secondEighthMonth,
 	).toBe(true));
+it.each([
+	["2023-08-01", "ขึ้น 15 ค่ำ เดือน 8 ครั้งที่สอง"],
+	["2023-08-02", "แรม 1 ค่ำ เดือน 8 ครั้งที่สอง"],
+	["2023-07-02", "ขึ้น 15 ค่ำ เดือน 8"],
+])(
+	"shows the Thai lunar date and distinguishes both eighth months %s",
+	(date, label) => {
+		const birth = n({ date });
+		expect(thai(birth).lunar).toBe(label);
+		expect(life(birth).lunar).toBe(label);
+	},
+);
+// TH-MAHA-DAY, documented civil times in the Thai weekday table.
+it.each([
+	["2024-01-03", "05:59", "อังคาร"],
+	["2024-01-03", "06:00", "พุธ"],
+	["2024-01-03", "17:59", "พุธ"],
+	["2024-01-03", "18:00", "ราหู"],
+	["2024-01-03", "23:59", "ราหู"],
+	["2024-01-04", "00:00", "ราหู"],
+	["2024-01-04", "05:59", "ราหู"],
+	["2024-01-04", "06:00", "พฤหัสบดี"],
+	["2024-01-05", "05:40", "พฤหัสบดี"],
+	["2024-01-07", "05:59", "เสาร์"],
+	["2024-01-07", "06:00", "อาทิตย์"],
+])("birth ruler %s %s is independent of graph boundary", (date, time, star) => {
+	for (const dawn of [false, true]) {
+		const chart = life(n({ date, time, dawn }));
+		expect(chart.cycle[0].star).toBe(star);
+		expect(chart.cycle.filter((x) => x.current)).toHaveLength(1);
+	}
+});
+it.each(["unknown", "approx"] as const)(
+	"keeps graph but omits unconfirmed ruler for %s",
+	(certainty) => {
+		for (const date of ["2024-01-03", "2024-01-04", "2024-01-05"]) {
+			const chart = life(n({ date, certainty, dawn: false }));
+			expect(chart.values).toHaveLength(12);
+			expect(chart.cycle).toEqual([]);
+		}
+	},
+);
 it("extra day year", () =>
 	expect(thaiChart(n().d, 12, 0).calendar.thaiLunarDate?.yearType).toBe(
 		"intercalary-day",

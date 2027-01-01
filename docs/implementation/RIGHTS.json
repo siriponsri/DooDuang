@@ -272,7 +272,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "3adc616b2714141818add9bff95dc5d869b19da6e2ad23c2ab34e5bd75cbe7e4"
+      "sha256": "d85b6134c3178349ff553ec94edea1487720512334751418d84b4c4ed9358f8b"
     },
     {
       "file": "src/reflections.ts",
@@ -300,7 +300,7 @@
     },
     {
       "file": "src/engines.ts",
-      "sha256": "fc705eed7ff83857026e12269c1e3af67b43b6f495a2149704c6a50ec86b6ebd"
+      "sha256": "92d658fddac2740079f7fceef332c6fc35c71fc7a6e66d3d8e5399e04e3b83b2"
     },
     {
       "file": "src/cards.ts",
@@ -308,7 +308,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "d67bd3fa5ff0f29c07c93cc1282aa4a484799e1638a83ad69de6fbb3e07ac4a7"
+      "sha256": "23ee84714f892db96f00154aefe2742e49f62f501f87ecb37cf7ef78c153a2be"
     },
     {
       "file": "public/method.html",
@@ -399,6 +399,12 @@
       "source": "TH-12",
       "scope": "ตัวอย่าง 15 พฤษภาคม 2533",
       "rights": "formula only"
+    },
+    {
+      "id": "maha.weekday-0600-wed-1800",
+      "source": "TH-MAHA-DAY",
+      "scope": "ตารางวันเกิดตามเวลาไทย เริ่มวันเวลา 06:00 น. แยกวันพุธเวลา 18:00 น.",
+      "rights": "boundary facts only"
     },
     {
       "id": "maha.birth-ruler-108",

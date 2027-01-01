@@ -192,6 +192,16 @@ export function periods(start: number, age: number) {
 		};
 	});
 }
+// The optional graph boundary cannot change the Maha Taksa birth ruler.
+// Every civil date spans at least two possible rulers.
+function mahaCycle(b: Birth) {
+	if (!b.time) return [];
+	const hour = b.time.hour;
+	const day = hour < 6 ? b.d.subtract({ days: 1 }) : b.d;
+	const nightWednesday = day.dayOfWeek === 3 && (hour >= 18 || hour < 6);
+	const start = nightWednesday ? 6 : [0, 1, 2, 3, 5, 7, 4][day.dayOfWeek % 7];
+	return periods(start, b.age);
+}
 export function life(b: Birth) {
 	if (!b.dayKnown) throw Error("ถ้าไม่ทราบเวลาเกิด ให้เลือกนับวันตามปฏิทิน");
 	if (b.zone !== "Asia/Bangkok") throw Error("กราฟนี้ใช้ปฏิทินไทย");
@@ -202,7 +212,6 @@ export function life(b: Birth) {
 	// Lunar month five starts in March/April. Months 1 and 2 can also lie in December.
 	const beforeFifth = d.month <= 5 && (l.month <= 4 || l.month >= 11);
 	const y = mod(d.year - 1900 - Number(beforeFifth) + 1, 12);
-	const start = [0, 1, 2, 3, 5, 7, 4][w - 1];
 	return {
 		w,
 		m: l.month,
@@ -211,10 +220,7 @@ export function life(b: Birth) {
 		rows: bases(w, l.month, y),
 		values: graph(w, l.month, y),
 		age: Math.floor(b.age),
-		cycle:
-			w === 4 && !b.time
-				? []
-				: periods(w === 4 && b.time && b.time.hour >= 18 ? 6 : start, b.age),
+		cycle: mahaCycle(b),
 	};
 }
 export function pillars(d: Temporal.PlainDate, h: number, m: number) {

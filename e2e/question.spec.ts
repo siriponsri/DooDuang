@@ -14,8 +14,12 @@ for (const width of [320, 390, 1366])
 			.getByLabel(/อยากถามเรื่องอะไร/)
 			.fill("ไม่ได้อยากย้ายงาน แค่อยากเปลี่ยนทีม");
 		await expect(page.locator(".match")).toContainText("ขอเปลี่ยนทีม");
-		await page.getByText(/ไม่ตรงกับที่ถาม/).click();
+		await page.getByText(/ข้ามหัวข้อนี้/).click();
 		await page.getByText("ใช้หัวข้อนี้อีกครั้ง").click();
+		await page.screenshot({
+			path: ".local/ask" + width + ".png",
+			animations: "disabled",
+		});
 		await page.getByText("สับไพ่", { exact: true }).click();
 		await page.evaluate(() => document.fonts.ready);
 		expect(
@@ -47,12 +51,10 @@ for (const width of [320, 390, 1366])
 			if (size === 36) {
 				await page.getByText("กางทุกใบ").click();
 				await expect(page.locator(".ct-open")).toBeVisible();
-				await page
-					.locator(".ct-open")
-					.screenshot({
-						path: ".local/open" + width + ".png",
-						animations: "disabled",
-					});
+				await page.locator(".ct-open").screenshot({
+					path: ".local/open" + width + ".png",
+					animations: "disabled",
+				});
 				await cards.last().click();
 			} else if (size === 78) {
 				await cards.first().press("End");
@@ -71,6 +73,17 @@ for (const width of [320, 390, 1366])
 		expect(result.cards).toHaveLength(4);
 		await expect(page.locator(".spread-faces a")).toHaveCount(4);
 		await expect(page.locator(".verdict")).toContainText("ทีมใหม่");
+		await page.screenshot({
+			path: ".local/result" + width + ".png",
+			animations: "disabled",
+		});
+		await expect(page.locator("#face0")).toBeVisible();
+		await page.getByRole("button", { name: "อ่านใบถัดไป" }).click();
+		await expect(page.locator("#face1")).toBeVisible();
+		await expect(page.getByRole("button", { name: "อ่านใบถัดไป" })).toBeFocused();
+		await expect(page.locator("#face0")).toBeHidden();
+		await page.locator(".spread-faces a").nth(3).click();
+		await expect(page.locator("#face3")).toBeVisible();
 		const replay = await page.request.post("/api/read", {
 			headers: { origin: new URL(page.url()).origin },
 			data: res.request().postDataJSON(),
@@ -79,6 +92,10 @@ for (const width of [320, 390, 1366])
 		expect((await (await page.request.get("/api/today")).json()).used).toBe(1);
 		await page.locator(".returnbar button").click();
 		await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
+		await page.screenshot({
+			path: ".local/birth" + width + ".png",
+			animations: "disabled",
+		});
 		for (const [i, v] of ["12", "06", "2533"].entries())
 			await page.locator("input[inputmode=numeric]").nth(i).fill(v);
 		await page

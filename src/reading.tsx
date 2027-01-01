@@ -1,3 +1,4 @@
+import { Emblem } from "./Emblem";
 import { cases } from "./interpretations";
 import { spreadDecks as four } from "./deckSizes";
 import {
@@ -614,6 +615,7 @@ export function Reading({
 	const title = q.mode === "overview" ? "ภาพรวมของคุณ" : topics[q.topic];
 	const reading = retrieve(q.topic, concern, q.facts);
 	const subject = cases[q.topic][concern]?.[0];
+	const [shown, showFace] = useState(0);
 	const deckAt = (index: number) => (q.picks ? four[index] : q.deck);
 	const meaning = (card: Receipt["cards"][number]) =>
 		card.reversed && card.reverse ? card.reverse : card.meaning;
@@ -1064,14 +1066,14 @@ export function Reading({
 		}
 	}
 	return (
-		<article className="appear report">
+		<article className={"appear report" + (q.picks ? " deck-reading" : "")}>
 			<div className="reporttop">
 				<div>
 					<p>
 						{dated}
 						{r.ai && " ใช้ AI ช่วยเลือกมุมอ่าน"}
 					</p>
-					<h1>{title}</h1>
+					<h1>{q.picks ? (subject ?? "คำอ่านจากไพ่ทั้งสี่ใบ") : title}</h1>
 				</div>
 				<Dao mini />
 			</div>
@@ -1137,13 +1139,9 @@ export function Reading({
 			)}
 			{q.deck && r.cards.length > 0 && (
 				<section className="cards-report" id="deck">
-					<h2>
-						{q.picks
-							? (subject ?? "คำอ่านจากไพ่ทั้งสี่ใบ")
-							: q.deck === "custom"
-								? r.credit
-								: deckNames[q.deck]}
-					</h2>
+					{!q.picks && (
+						<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
+					)}
 					{q.picks && (
 						<div className="spread-result">
 							{subject && (
@@ -1164,48 +1162,99 @@ export function Reading({
 									</details>
 								</>
 							)}
-							<h3>คำอ่านจากไพ่ที่เปิดได้</h3>
-							<p>แตะไพ่เพื่ออ่านความหมายของแต่ละใบ</p>
-							<div className="spread-faces">
-								{r.cards.map((card, i) => (
-									<a
-										key={card.id}
-										href={"#face" + i}
-										style={{ animationDelay: i * 90 + "ms" }}
-									>
-										<small>{deckNames[four[i]]}</small>
-										<b>{cardTitle(four[i], card)}</b>
-										{card.reversed && <small>กลับหัว</small>}
-									</a>
-								))}
-							</div>
-							{r.cards.map((card, i) => (
-								<div className="perspective" key={card.id} id={"face" + i}>
-									<h3>
-										{
-											["ประเด็นหลัก", "สิ่งที่ควรสังเกต", "แนวทางรับมือ", "ท่าทีที่เหมาะสม"][
-												i
-											]
-										}{" "}
-										<small>
-											{cardTitle(four[i], card)}
-											{card.reversed ? " กลับหัว" : ""}
-										</small>
-									</h3>
-									<p>{meaning(card)}</p>
-									<Evidence
-										ids={
-											i === 0
-												? ["tarot", "original"]
-												: i === 1
-													? ["lenormand", "original"]
-													: ["original"]
-										}
-										v={v}
-										system={four[i]}
-									/>
+							<div className="reading-room">
+								<div className="hand">
+									<h2>ไพ่ทั้งสี่ใบ</h2>
+									<p>แตะไพ่เพื่ออ่านทีละใบ</p>
+									<div className="spread-faces">
+										{r.cards.map((card, i) => (
+											<a
+												key={card.id}
+												href={"#face" + i}
+												aria-controls={"face" + i}
+												aria-current={shown === i ? "true" : undefined}
+												onClick={(e) => {
+													e.preventDefault();
+													showFace(i);
+													requestAnimationFrame(() => {
+														const panel = document.getElementById("face" + i);
+														if (
+															panel &&
+															panel.getBoundingClientRect().bottom > innerHeight
+														)
+															panel.scrollIntoView({
+																block: "nearest",
+																behavior: "instant",
+															});
+													});
+												}}
+												style={{ animationDelay: i * 90 + "ms" }}
+											>
+												<small>{deckNames[four[i]]}</small>
+												<Emblem id={card.id} reversed={!!card.reversed} />
+												<b>{cardTitle(four[i], card)}</b>
+												{card.reversed && <small>กลับหัว</small>}
+											</a>
+										))}
+									</div>
 								</div>
-							))}
+								<div className="card-copy" aria-live="polite">
+									{r.cards.map((card, i) => (
+										<div
+											hidden={i !== shown}
+											className="perspective"
+											key={card.id}
+											id={"face" + i}
+										>
+											<h3>
+												{
+													[
+														"ประเด็นหลัก",
+														"สิ่งที่ควรสังเกต",
+														"แนวทางรับมือ",
+														"ท่าทีที่เหมาะสม",
+													][i]
+												}{" "}
+												<small>
+													{cardTitle(four[i], card)}
+													{card.reversed ? " กลับหัว" : ""}
+												</small>
+											</h3>
+											<p>{meaning(card)}</p>
+											<div className="turn-card">
+												<span>ใบที่ {i + 1} จาก 4</span>
+												<button
+													type="button"
+													onClick={() => {
+														const next = (i + 1) % 4;
+														showFace(next);
+														requestAnimationFrame(() =>
+															document
+																.querySelector<HTMLButtonElement>(
+																	"#face" + next + " .turn-card button",
+																)
+																?.focus({ preventScroll: true }),
+														);
+													}}
+												>
+													{i === 3 ? "กลับไปใบแรก" : "อ่านใบถัดไป"}
+												</button>
+											</div>
+											<Evidence
+												ids={
+													i === 0
+														? ["tarot", "original"]
+														: i === 1
+															? ["lenormand", "original"]
+															: ["original"]
+												}
+												v={v}
+												system={four[i]}
+											/>{" "}
+										</div>
+									))}
+								</div>
+							</div>
 						</div>
 					)}
 					{q.deck === "custom" && (

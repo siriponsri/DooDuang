@@ -170,7 +170,11 @@
     },
     {
       "file": "src/CardTable.tsx",
-      "sha256": "ea1a4cab90de28610c2ea60200b48fd8f92cc376cb0a59eab261eaba181153e5"
+      "sha256": "4fa6c106007e884fb8230e479887aa8a46fff3b79bca5ab013b2b900787a4fb4"
+    },
+    {
+      "file": "src/Emblem.tsx",
+      "sha256": "fa2eb15ada06d1ea115ea4d6296e5c70ed2e48aa5733390fa04b9eae4b12a6cc"
     },
     {
       "file": "src/spread.ts",
@@ -294,7 +298,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "9291936ee6a2688b8ae96dd539766362a9faaceb68a796a16d8d03d6fb8cd894"
+      "sha256": "7bd85c46ba4d4354c75eb744db2bfb9037d899b7274037bad58e2c3916138eb1"
     },
     {
       "file": "src/reflections.ts",

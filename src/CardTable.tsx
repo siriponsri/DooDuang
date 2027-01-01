@@ -81,7 +81,7 @@ function Fan({
 }: {
 	step: number;
 	permutation: number[];
-	choose: (index: number) => void;
+	choose: (index: number, origin: DOMRect) => void;
 }) {
 	const track = useRef<HTMLElement>(null);
 	const [current, move] = useState(0);
@@ -99,6 +99,44 @@ function Fan({
 			behavior: "instant",
 		});
 	};
+	useLayoutEffect(() => {
+		const rail = track.current;
+		if (!rail || all) return;
+		let frame = 0;
+		const arc = () => {
+			const size = rail.children[0].clientWidth,
+				stride =
+					(rail.children[1] as HTMLElement).offsetLeft -
+					(rail.children[0] as HTMLElement).offsetLeft;
+			if (!stride) return;
+			const middle =
+				(rail.scrollLeft + rail.clientWidth / 2 - size / 2 - 6) / stride;
+			const range = rail.clientWidth / (2 * stride);
+			for (
+				let i = Math.max(0, Math.floor(middle - range - 3));
+				i <= Math.min(last, Math.ceil(middle + range + 3));
+				i++
+			) {
+				const d = Math.max(-1, Math.min(1, (i - middle) / range));
+				const item = rail.children[i] as HTMLElement;
+				item.style.setProperty("--tilt", d * 9 + "deg");
+				item.style.setProperty("--rise", Math.round(19 * d * d) + "px");
+			}
+		};
+		const update = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(arc);
+		};
+		arc();
+		const observer = new ResizeObserver(update);
+		observer.observe(rail);
+		rail.addEventListener("scroll", update, { passive: true });
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+			rail.removeEventListener("scroll", update);
+		};
+	}, [all, last]);
 	return (
 		<>
 			<div className="ct-instruction">
@@ -107,110 +145,117 @@ function Fan({
 					{all ? "เรียงเป็นแถว" : "กางทุกใบ"}
 				</button>
 			</div>
-			<section
-				ref={track}
-				className={"ct-fan ct-deck-" + step + (all ? " ct-open" : "")}
-				aria-label={"สำรับ" + decks[step]}
-				onScroll={(e) => {
-					if (all) return;
-					const el = e.currentTarget;
-					const stride =
-						el.children[1].getBoundingClientRect().left -
-						el.children[0].getBoundingClientRect().left;
-					if (stride > 0 && !el.contains(document.activeElement))
-						move(
-							el.scrollLeft < 1
-								? 0
-								: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
-									? last
-									: Math.round(
-											(el.scrollLeft +
-												el.clientWidth / 2 -
-												el.children[0].clientWidth / 2) /
-												stride,
-										),
-						);
-				}}
-			>
-				{permutation.map((pos, index) => (
-					<button
-						type="button"
-						className="ct-card"
-						key={pos}
-						style={
-							{ "--i": index, "--side": index % 2 ? 1 : -1 } as CSSProperties
-						}
-						tabIndex={current === index ? 0 : -1}
-						onFocus={() => move(index)}
-						onKeyDown={(e) => {
-							const row = all
-								? Math.max(
-										1,
-										Math.round(
-											(track.current?.clientWidth ?? 0) /
-												(e.currentTarget.offsetWidth + 6),
-										),
-									)
-								: 1;
-							const target = (
-								{
-									ArrowLeft: index - 1,
-									ArrowRight: index + 1,
-									ArrowDown: index + row,
-									ArrowUp: index - row,
-									Home: 0,
-									End: last,
-								} as Record<string, number>
-							)[e.key];
-							if (typeof target === "number") {
-								e.preventDefault();
-								focus(target);
+			<div className={"deal-surface" + (all ? " expanded" : "")}>
+				<section
+					ref={track}
+					className={"ct-fan ct-deck-" + step + (all ? " ct-open" : "")}
+					aria-label={"สำรับ" + decks[step]}
+					onScroll={(e) => {
+						if (all) return;
+						const el = e.currentTarget;
+						const stride =
+							el.children[1].getBoundingClientRect().left -
+							el.children[0].getBoundingClientRect().left;
+						if (stride > 0 && !el.contains(document.activeElement))
+							move(
+								el.scrollLeft < 1
+									? 0
+									: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+										? last
+										: Math.round(
+												(el.scrollLeft +
+													el.clientWidth / 2 -
+													el.children[0].clientWidth / 2) /
+													stride,
+											),
+							);
+					}}
+				>
+					{permutation.map((pos, index) => (
+						<button
+							type="button"
+							className="ct-card"
+							key={pos}
+							style={
+								{ "--i": index, "--side": index % 2 ? 1 : -1 } as CSSProperties
 							}
-						}}
-						onClick={() => choose(index)}
-						aria-label={"เลือกไพ่ " + decks[step] + " ใบที่ " + (index + 1)}
-					>
-						<CardArt deck={step} />
-						<span aria-hidden="true">{index + 1}</span>
-					</button>
-				))}
-			</section>
-			{!all && (
-				<div className="ct-scroll">
-					<button
-						type="button"
-						aria-label="เลื่อนไพ่ไปทางซ้าย"
-						disabled={current === 0}
-						onClick={() => focus(current - 4)}
-					>
-						‹
-					</button>
-					<input
-						aria-label="เลื่อนไปยังไพ่ใบที่"
-						type="range"
-						min="1"
-						max={last + 1}
-						value={current + 1}
-						onChange={(e) => {
-							const index = Number(e.target.value) - 1;
-							move(index);
-							track.current?.children[index]?.scrollIntoView({
-								block: "nearest",
-								inline: "center",
-								behavior: "instant",
-							});
-						}}
-					/>
-					<button
-						type="button"
-						aria-label="เลื่อนไพ่ไปทางขวา"
-						disabled={current === last}
-						onClick={() => focus(current + 4)}
-					>
-						›
-					</button>
-				</div>
-			)}
+							tabIndex={current === index ? 0 : -1}
+							onFocus={() => move(index)}
+							onKeyDown={(e) => {
+								const row = all
+									? Math.max(
+											1,
+											Math.round(
+												(track.current?.clientWidth ?? 0) /
+													(e.currentTarget.offsetWidth + 6),
+											),
+										)
+									: 1;
+								const target = (
+									{
+										ArrowLeft: index - 1,
+										ArrowRight: index + 1,
+										ArrowDown: index + row,
+										ArrowUp: index - row,
+										Home: 0,
+										End: last,
+									} as Record<string, number>
+								)[e.key];
+								if (typeof target === "number") {
+									e.preventDefault();
+									focus(target);
+								}
+							}}
+							onClick={(e) =>
+								choose(
+									index,
+									e.currentTarget.querySelector("svg")!.getBoundingClientRect(),
+								)
+							}
+							aria-label={"เลือกไพ่ " + decks[step] + " ใบที่ " + (index + 1)}
+						>
+							<CardArt deck={step} />
+							<span aria-hidden="true">{index + 1}</span>
+						</button>
+					))}
+				</section>
+				{!all && (
+					<div className="ct-scroll">
+						<button
+							type="button"
+							aria-label="เลื่อนไพ่ไปทางซ้าย"
+							disabled={current === 0}
+							onClick={() => focus(current - 4)}
+						>
+							‹
+						</button>
+						<input
+							aria-label="เลื่อนไปยังไพ่ใบที่"
+							type="range"
+							min="1"
+							max={last + 1}
+							value={current + 1}
+							onChange={(e) => {
+								const index = Number(e.target.value) - 1;
+								move(index);
+								track.current?.children[index]?.scrollIntoView({
+									block: "nearest",
+									inline: "center",
+									behavior: "instant",
+								});
+							}}
+						/>
+						<button
+							type="button"
+							aria-label="เลื่อนไพ่ไปทางขวา"
+							disabled={current === last}
+							onClick={() => focus(current + 4)}
+						>
+							›
+						</button>
+					</div>
+				)}
+			</div>
 		</>
 	);
 }
@@ -228,16 +273,62 @@ export function CardTable({
 		lock.current = { step: picks.length, locked: false };
 	const step = Math.min(picks.length, decks.length);
 	const heading = useRef<HTMLHeadingElement>(null);
+	const origin = useRef<DOMRect | null>(null);
 	const previous = useRef(step);
 	useLayoutEffect(() => {
 		if (previous.current === step) return;
+		const old = previous.current;
 		previous.current = step;
 		heading.current?.focus({ preventScroll: true });
 		heading.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+		const from = origin.current;
+		origin.current = null;
+		const card = heading.current
+			?.closest(".card-table")
+			?.querySelectorAll(".ct-slot")
+			[old]?.querySelector("svg");
+		if (
+			!card ||
+			!from ||
+			matchMedia("(prefers-reduced-motion: reduce)").matches
+		)
+			return;
+		const to = card.getBoundingClientRect();
+		if (!to.width || from.bottom < 0 || from.top > innerHeight) return;
+		const dx = from.left + from.width / 2 - to.left - to.width / 2,
+			dy = from.top + from.height / 2 - to.top - to.height / 2;
+		card.animate(
+			[
+				{
+					transform:
+						"translate(" +
+						dx +
+						"px," +
+						dy +
+						"px) scale(" +
+						from.width / to.width +
+						")",
+				},
+				{
+					offset: 0.38,
+					transform:
+						"translate(" +
+						dx * 0.74 +
+						"px," +
+						(dy * 0.68 - 28) +
+						"px) rotate(-8deg) scale(" +
+						(1.05 * from.width) / to.width +
+						")",
+				},
+				{ transform: "none" },
+			],
+			{ duration: 480, easing: "cubic-bezier(.2,.72,.26,1)" },
+		);
 	}, [step]);
-	const choose = (index: number) => {
+	const choose = (index: number, rect: DOMRect) => {
 		if (step >= decks.length || lock.current.locked) return;
 		lock.current.locked = true;
+		origin.current = rect;
 		onPick([...picks, permutation[index]]);
 		setPermutation(shuffle(step + 1));
 		setDeal((value) => value + 1);
@@ -301,6 +392,19 @@ export function CardTable({
 								}
 							}}
 						>
+							<svg
+								aria-hidden="true"
+								width="21"
+								height="21"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+								fill="none"
+								strokeWidth="1.65"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							>
+								<path d="M2 6h3c5 0 8 12 13 12h4m-4-4 4 4-4 4M2 18h3c2 0 3-1 5-4m4-5q2-3 4-3h4m-4-4 4 4-4 4" />
+							</svg>
 							สับไพ่
 						</button>
 						<button type="button" onClick={chooseRest}>

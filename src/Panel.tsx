@@ -1,3 +1,4 @@
+import { Dao } from "./Dao";
 import { CardTable } from "./CardTable";
 import { resolveQuestion } from "./search";
 import { useState, useRef } from "react";
@@ -208,11 +209,11 @@ export default function Panel({
 		);
 	const [year = "", month = "", day = ""] = p.date.split("-");
 	return (
-		<div className="inner">
+		<div className="inner intake">
 			<button type="button" disabled={busy} onClick={back}>
 				กลับไปเลือกใหม่
 			</button>
-			<h1>{over ? "ภาพรวมจากวันเกิด" : "เปิดไพ่สี่สำรับ"}</h1>
+
 			<form
 				className="ask-form"
 				onSubmit={(e) => {
@@ -222,241 +223,260 @@ export default function Panel({
 				onChange={() => error("")}
 			>
 				<fieldset disabled={busy}>
-					<label>
-						อยากถามเรื่องอะไร <small>เว้นไว้ได้</small>
-						<textarea
-							value={question}
-							maxLength={220}
-							rows={2}
-							placeholder={
-								over
-									? "เช่น ควรขอเปลี่ยนทีมไหม"
-									: "เช่น ถ้าเป็นฝ่ายทักก่อนเสมอ ควรทำอย่างไร"
-							}
-							onChange={(e) => {
-								write(e.target.value);
-								setChoice(undefined);
-							}}
-						/>
-					</label>
-					<small>คำถามอยู่ในเครื่องนี้ ไม่ต้องใส่ชื่อหรือข้อมูลติดต่อ</small>
-					<div role="status" className="match">
-						{matches.length === 1 && (
-							<>
-								อ่านเรื่อง <b>{matches[0].name}</b>{" "}
-								<button
-									type="button"
-									aria-pressed={choice === "skip"}
-									onClick={() =>
-										setChoice(choice === "skip" ? undefined : "skip")
-									}
-								>
-									{choice === "skip"
-										? "ใช้หัวข้อนี้อีกครั้ง"
-										: "ไม่ตรงกับที่ถาม อ่านแบบไม่เจาะจง"}
-								</button>
-							</>
-						)}
-						{matches.length > 1 && (
-							<>
-								<p>อยากให้ตอบเรื่องไหนก่อน</p>
-								{matches.map((x) => (
+					<div className="question-column">
+						<div className="ask-head">
+							<h1>{over ? "ภาพรวมจากวันเกิด" : "เปิดไพ่สี่สำรับ"}</h1>
+							<Dao mini pose={over ? 5 : picks.length} />
+						</div>
+						<label className="question-label">
+							อยากถามเรื่องอะไร <small>เว้นไว้ได้</small>
+							<textarea
+								aria-describedby="question-hint question-match"
+								autoComplete="off"
+								value={question}
+								maxLength={220}
+								rows={2}
+								placeholder={
+									over
+										? "เช่น ควรขอเปลี่ยนทีมไหม"
+										: "เช่น ถ้าเป็นฝ่ายทักก่อนเสมอ ควรทำอย่างไร"
+								}
+								onChange={(e) => {
+									write(e.target.value);
+									setChoice(undefined);
+								}}
+							/>
+						</label>
+						<small id="question-hint">คำถามอยู่ในเครื่องนี้ ไม่ต้องใส่ชื่อ</small>
+						<div
+							role="status"
+							id="question-match"
+							className={matches.length === 1 ? "match one" : "match"}
+						>
+							{matches.length === 1 && (
+								<>
+									{choice === "skip" ? (
+										"อ่านแบบไม่เจาะจง"
+									) : (
+										<>
+											อ่านเรื่อง <b>{matches[0].name}</b>
+										</>
+									)}{" "}
 									<button
 										type="button"
-										key={x.id}
-										aria-pressed={choice === x.id}
-										onClick={() => setChoice(x.id)}
-									>
-										{x.name}
-									</button>
-								))}
-								<button
-									type="button"
-									aria-pressed={choice === "skip"}
-									onClick={() => setChoice("skip")}
-								>
-									อ่านภาพรวม
-								</button>
-							</>
-						)}
-						{question.trim() &&
-							!matches.length &&
-							(guard(question) || "ยังจับประเด็นไม่ได้ ลองใช้คำอื่นหรืออ่านภาพรวมได้เลย")}
-					</div>
-					{!over ? (
-						<CardTable picks={picks} onPick={pickCards} />
-					) : (
-						<>
-							<h2>วันเกิดของคุณ</h2>
-							<p>ถ้าจำเวลาไม่ได้ เว้นไว้ได้ เราจะอ่านเฉพาะส่วนที่ข้อมูลพอ</p>
-							<div className="datefields">
-								{["วัน", "เดือน", "ปี"].map((name, i) => (
-									<label key={name}>
-										{name}
-										<input
-											required
-											inputMode="numeric"
-											placeholder={
-												["15", "05", p.era === "BE" ? "2533" : "1990"][i]
-											}
-											maxLength={i === 2 ? 4 : 2}
-											value={[day, month, year][i]}
-											onChange={(e) => {
-												const a = [year, month, day];
-												a[2 - i] = e.target.value.replace(/\D/g, "");
-												update({ date: a.join("-") });
-											}}
-											onBlur={() => {
-												if (day && month)
-													update({
-														date: [
-															year,
-															month.padStart(2, "0"),
-															day.padStart(2, "0"),
-														].join("-"),
-													});
-											}}
-										/>
-									</label>
-								))}
-								<label>
-									ศักราช
-									<select
-										value={p.era}
-										onChange={(e) =>
-											update({ era: e.target.value as Profile["era"] })
+										aria-pressed={choice === "skip"}
+										onClick={() =>
+											setChoice(choice === "skip" ? undefined : "skip")
 										}
 									>
-										<option value="BE">พ.ศ.</option>
-										<option value="CE">ค.ศ.</option>
-									</select>
-								</label>
-							</div>
-							<div>
-								<div className="fields">
-									<label>
-										เวลาเกิด
-										<select
-											value={p.certainty}
-											onChange={(e) =>
-												update({
-													certainty: e.target.value as Profile["certainty"],
-													time: "",
-												})
-											}
+										{choice === "skip" ? "ใช้หัวข้อนี้อีกครั้ง" : "ข้ามหัวข้อนี้"}
+									</button>
+								</>
+							)}
+							{matches.length > 1 && (
+								<>
+									<p>อยากให้ตอบเรื่องไหนก่อน</p>
+									{matches.map((x) => (
+										<button
+											type="button"
+											key={x.id}
+											aria-pressed={choice === x.id}
+											onClick={() => setChoice(x.id)}
 										>
-											<option value="unknown">ไม่ทราบเวลา</option>
-											<option value="exact">ทราบเวลา</option>
-											<option value="approx">รู้คร่าว ๆ</option>
-										</select>
-									</label>
-									{p.certainty !== "unknown" && (
-										<label>
-											เวลาในพื้นที่เกิด
+											{x.name}
+										</button>
+									))}
+									<button
+										type="button"
+										aria-pressed={choice === "skip"}
+										onClick={() => setChoice("skip")}
+									>
+										อ่านแบบไม่เจาะจง
+									</button>
+								</>
+							)}
+							{question.trim() &&
+								!matches.length &&
+								(guard(question) ||
+									"ยังจับประเด็นไม่ได้ ลองเปลี่ยนคำหรืออ่านแบบไม่เจาะจงได้")}
+						</div>
+					</div>
+					<div className="reading-column">
+						{!over ? (
+							<CardTable picks={picks} onPick={pickCards} />
+						) : (
+							<>
+								<h2>วันเกิดของคุณ</h2>
+								<p>ใช้แค่วันเดือนปีก็ได้ ถ้ารู้เวลาเกิดจะอ่านได้ละเอียดขึ้น</p>
+								<div className="datefields">
+									{["วัน", "เดือน", "ปี"].map((name, i) => (
+										<label key={name}>
+											{name}
 											<input
 												required
-												type="time"
-												value={p.time}
-												onChange={(e) => update({ time: e.target.value })}
+												inputMode="numeric"
+												placeholder={
+													["15", "05", p.era === "BE" ? "2533" : "1990"][i]
+												}
+												maxLength={i === 2 ? 4 : 2}
+												value={[day, month, year][i]}
+												onChange={(e) => {
+													const a = [year, month, day];
+													a[2 - i] = e.target.value.replace(/\D/g, "");
+													update({ date: a.join("-") });
+												}}
+												onBlur={() => {
+													if (day && month)
+														update({
+															date: [
+																year,
+																month.padStart(2, "0"),
+																day.padStart(2, "0"),
+															].join("-"),
+														});
+												}}
 											/>
 										</label>
-									)}
-									{p.zone === "Asia/Bangkok" && (
+									))}
+									<label>
+										ศักราช
+										<select
+											value={p.era}
+											onChange={(e) =>
+												update({ era: e.target.value as Profile["era"] })
+											}
+										>
+											<option value="BE">พ.ศ.</option>
+											<option value="CE">ค.ศ.</option>
+										</select>
+									</label>
+								</div>
+								<div>
+									<div className="fields">
 										<label>
-											จังหวัดเกิด (เว้นได้)
+											เวลาเกิด
 											<select
-												value={p.province}
-												onChange={(e) => update({ province: e.target.value })}
+												value={p.certainty}
+												onChange={(e) =>
+													update({
+														certainty: e.target.value as Profile["certainty"],
+														time: "",
+													})
+												}
 											>
-												<option value="">ไม่ระบุ</option>
-												{provinces.map((x) => (
-													<option key={x.provinceCode} value={x.provinceCode}>
-														{x.province}
-													</option>
-												))}
+												<option value="unknown">ไม่ทราบเวลา</option>
+												<option value="exact">ทราบเวลา</option>
+												<option value="approx">รู้คร่าว ๆ</option>
 											</select>
 										</label>
-									)}
+										{p.certainty !== "unknown" && (
+											<label>
+												เวลาในพื้นที่เกิด
+												<input
+													required
+													type="time"
+													value={p.time}
+													onChange={(e) => update({ time: e.target.value })}
+												/>
+											</label>
+										)}
+										{p.zone === "Asia/Bangkok" && (
+											<label>
+												จังหวัดเกิด (เว้นได้)
+												<select
+													value={p.province}
+													onChange={(e) => update({ province: e.target.value })}
+												>
+													<option value="">ไม่ระบุ</option>
+													{provinces.map((x) => (
+														<option key={x.provinceCode} value={x.provinceCode}>
+															{x.province}
+														</option>
+													))}
+												</select>
+											</label>
+										)}
+									</div>
 								</div>
-							</div>
-							<details>
-								<summary>เขตเวลาและวิธีนับวัน</summary>
-								<label>
-									เขตเวลาเกิด
-									<select
-										value={p.zone}
-										onChange={(e) =>
-											update({ zone: e.target.value, province: "" })
-										}
-									>
-										{Intl.supportedValuesOf("timeZone").map((x) => (
-											<option key={x}>{x}</option>
-										))}
-									</select>
-								</label>
+								<details>
+									<summary>เขตเวลาและวิธีนับวัน</summary>
+									<label>
+										เขตเวลาเกิด
+										<select
+											value={p.zone}
+											onChange={(e) =>
+												update({ zone: e.target.value, province: "" })
+											}
+										>
+											{Intl.supportedValuesOf("timeZone").map((x) => (
+												<option key={x}>{x}</option>
+											))}
+										</select>
+									</label>
+									<label>
+										<input
+											type="checkbox"
+											checked={p.dawn}
+											disabled={p.certainty !== "exact"}
+											onChange={(e) => update({ dawn: e.target.checked })}
+										/>
+										กราฟชีวิตนับก่อน 06:00 น. เป็นวันก่อน
+									</label>
+									<label>
+										ปาจื้อ รอบสิบปี
+										<select
+											value={p.yun}
+											onChange={(e) =>
+												update({ yun: e.target.value as Profile["yun"] })
+											}
+										>
+											<option value="">ไม่คำนวณ</option>
+											<option value="0">สูตรหญิง</option>
+											<option value="1">สูตรชาย</option>
+										</select>
+									</label>
+								</details>
+							</>
+						)}
+						<div className="checkout">
+							{today.ai && (
 								<label>
 									<input
 										type="checkbox"
-										checked={p.dawn}
-										disabled={p.certainty !== "exact"}
-										onChange={(e) => update({ dawn: e.target.checked })}
+										checked={consent}
+										onChange={(e) => allow(e.target.checked)}
 									/>
-									กราฟชีวิตนับก่อน 06:00 น. เป็นวันก่อน
+									ให้ Cloudflare Workers AI ช่วยเลือกมุมอ่านจากหัวข้อและผลคำนวณ
+									โดยไม่ส่งวันเกิดหรือคำถาม
 								</label>
-								<label>
-									ปาจื้อ รอบสิบปี
-									<select
-										value={p.yun}
-										onChange={(e) =>
-											update({ yun: e.target.value as Profile["yun"] })
-										}
-									>
-										<option value="">ไม่คำนวณ</option>
-										<option value="0">สูตรหญิง</option>
-										<option value="1">สูตรชาย</option>
-									</select>
-								</label>
-							</details>
-						</>
-					)}
-					{today.ai && (
-						<label>
-							<input
-								type="checkbox"
-								checked={consent}
-								onChange={(e) => allow(e.target.checked)}
-							/>
-							ยินยอมให้ Cloudflare Workers AI ช่วยเลือกมุมอ่านจากหัวข้อและรหัสผลคำนวณ
-							ไม่มีวันเกิดหรือข้อความคำถาม
-						</label>
-					)}
-					<p>
-						ครั้งนี้ใช้ 1 สิทธิ์{" "}
-						{over
-							? "อ่านภาพรวมได้วันละครั้ง ยังใช้สิทธิ์ถามรายเรื่องแยกได้"
-							: "สิทธิ์ภาพรวมแยกจากการถามทีละเรื่อง"}{" "}
-						เหลือ {remaining} ครั้งก่อนยืนยัน
-					</p>
-					{err && <p role="alert">{err}</p>}
-					<button
-						type="submit"
-						className="primary"
-						disabled={
-							!remaining ||
-							busy ||
-							(!over && picks.length !== 4) ||
-							!!guard(question) ||
-							(matches.length > 1 && !choice)
-						}
-					>
-						{busy
-							? "กำลังจัดคำอ่าน"
-							: err
-								? "ลองรับผลเดิม"
-								: over
-									? "ดูรายงานภาพรวม"
-									: "เปิดไพ่ทั้งสี่ใบ"}
-					</button>
+							)}
+							<p>
+								{over
+									? "ใช้สิทธิ์ภาพรวม 1 ครั้ง สิทธิ์เปิดไพ่ยังอยู่เท่าเดิม"
+									: "เปิดไพ่ครบสี่ใบใช้ 1 ครั้ง วันนี้เหลือ " + remaining + " ครั้ง"}
+							</p>
+							{err && <p role="alert">{err}</p>}
+							<button
+								type="submit"
+								className="primary"
+								disabled={
+									!remaining ||
+									busy ||
+									(!over && picks.length !== 4) ||
+									!!guard(question) ||
+									(matches.length > 1 && !choice)
+								}
+							>
+								{busy
+									? "กำลังจัดคำอ่าน"
+									: err
+										? "ลองรับผลเดิม"
+										: over
+											? "ดูรายงานภาพรวม"
+											: "เปิดไพ่ทั้งสี่ใบ"}
+							</button>
+						</div>
+					</div>
 				</fieldset>
 			</form>
 		</div>

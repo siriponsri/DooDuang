@@ -118,7 +118,7 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 	try {
 		const res = await fetch("https://api.opentyphoon.ai/v1/chat/completions", {
 			method: "POST",
-			redirect: "error",
+			redirect: "manual",
 			signal: ctl.signal,
 			headers: {
 				"Content-Type": "application/json",
@@ -148,6 +148,8 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 				http: res.status,
 				ms: Date.now() - start,
 			};
+		if (!res.headers.get("content-type")?.includes("application/json"))
+			return { status: "unavailable", http: res.status, stage: "format" };
 		const result = (await res.json()) as {
 			choices: { message: { content: string } }[];
 			usage?: { total_tokens?: number };
@@ -167,8 +169,14 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 			ms: Date.now() - start,
 			tokens: typeof n === "number" ? n : undefined,
 		};
-	} catch {
+	} catch (e) {
 		return {
+			stage:
+				e instanceof TypeError
+					? "transport-or-shape"
+					: e instanceof SyntaxError
+						? "json"
+						: "connection",
 			status: ctl.signal.aborted ? "timeout" : "unavailable",
 			ms: Date.now() - start,
 		};

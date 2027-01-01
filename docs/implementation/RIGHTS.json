@@ -212,7 +212,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "665a2dca90f99235d9d50526d115aff9ec357c8cf809e08b3857327036f0555d"
+      "sha256": "1e9767c2cc2170f7bd0614f7736ba7a515be3ffe380faa9ff2b3a7361ea8cb09"
     },
     {
       "file": "src/reflections.ts",
@@ -236,11 +236,11 @@
     },
     {
       "file": "src/workshop.ts",
-      "sha256": "22513f00f85e574542b3204446bef950f765b3835ae4124bd4be532604979345"
+      "sha256": "0fc53c0aa2f0e9f893e124ec94fa9104f1e0eb33949cdbf0b4c5dd7afd71d543"
     },
     {
       "file": "src/engines.ts",
-      "sha256": "00231ce174b14f19d8ee02f25725b57ed1664febd296c977cfd87733edab8a29"
+      "sha256": "fc705eed7ff83857026e12269c1e3af67b43b6f495a2149704c6a50ec86b6ebd"
     },
     {
       "file": "src/cards.ts",

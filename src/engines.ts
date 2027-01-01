@@ -89,6 +89,17 @@ const thaiPoints = (h: ReturnType<typeof thaiChart>, houses: boolean) =>
 			house: houses ? a.house : null,
 			standard: "dignities" in a ? a.dignities.join(" ") : "",
 		}));
+function lunarLabel(
+	l: NonNullable<ReturnType<typeof thaiChart>["calendar"]["thaiLunarDate"]>,
+) {
+	return (
+		(l.phase === "waxing" ? "ขึ้น " : "แรม ") +
+		l.day +
+		" ค่ำ เดือน " +
+		l.month +
+		(l.secondEighthMonth ? " ครั้งที่สอง" : "")
+	);
+}
 export function thai(b: Birth) {
 	if (b.zone !== "Asia/Bangkok") throw Error("สุริยยาตร์รุ่นนี้รองรับเวลาประเทศไทย");
 	const h = thaiChart(
@@ -131,7 +142,9 @@ export function thai(b: Birth) {
 					)
 			: [],
 		transit: thaiPoints(t, false),
-		lunar: h.calendar.thaiLunarDate?.label ?? "ไม่พบวันที่ทางจันทรคติ",
+		lunar: h.calendar.thaiLunarDate
+			? lunarLabel(h.calendar.thaiLunarDate)
+			: "ไม่พบวันที่ทางจันทรคติ",
 	};
 }
 const mod = (v: number, n = 7) => ((v - 1) % n) + 1;
@@ -194,7 +207,7 @@ export function life(b: Birth) {
 		w,
 		m: l.month,
 		y,
-		lunar: l.label,
+		lunar: lunarLabel(l),
 		rows: bases(w, l.month, y),
 		values: graph(w, l.month, y),
 		age: Math.floor(b.age),

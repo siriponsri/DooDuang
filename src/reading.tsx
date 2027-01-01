@@ -196,9 +196,7 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 	const note = graphReading(g.values, selected, topic, age);
 	return (
 		<>
-			<p>
-				{g.lunar} ใช้เลขวัน {g.w} เดือน {g.m} ปีนักษัตร {g.y}
-			</p>
+			<p>วันเกิดตามปฏิทินไทย {g.lunar}</p>
 			<figure className="graphbox">
 				<figcaption>
 					<b>ค่าตามตำรา</b>
@@ -270,11 +268,17 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 				<p aria-live="polite">{note.fact}</p>
 				<p>คำชวนคิดเรื่อง{topics[topic]}จากกองบรรณาธิการ</p>
 				<p>{note.text}</p>
-				<small>
-					DD-ORIGINAL / {note.id} / {contentEdition}
-				</small>
+				<details>
+					<summary>รหัสอ้างอิงคำชวนคิด</summary>
+					<small>
+						DD-ORIGINAL / {note.id} / {contentEdition}
+					</small>
+				</details>
 			</details>
 			<h3>เลข 7 ตัว</h3>
+			<p>
+				แต่ละแถวเรียกว่า “ฐาน” สามแถวแรกแทนวัน เดือน และปีเกิด แถวที่สี่เป็นผลบวกของแต่ละช่อง
+			</p>
 			<button type="button" aria-pressed={nine} onClick={() => toggle(!nine)}>
 				{nine ? "แสดง 4 ฐาน" : "แสดงครบ 9 ฐาน"}
 			</button>
@@ -497,10 +501,11 @@ export function Reading({
 					signs[b] +
 					" เพราะใช้จุดอ้างอิงต่างกัน"
 			: "ข้อมูลที่มีไม่พอเทียบราศีอาทิตย์ทั้งสองวิธี";
+	const zoneName = c.zone === "Asia/Bangkok" ? "ประเทศไทย" : c.zone;
 	const limits = !c.exact
-		? "เวลาเกิดไม่แน่ชัด ราศีที่แสดงเป็นค่าประมาณจากการเทียบหลายเวลา อาจเปลี่ยนระหว่างวัน จึงงดลัคนา เรือน และเสาเวลา"
+		? "เวลาเกิดไม่แน่ชัด จึงแสดงเฉพาะราศีที่ตรงกันจากการลองคำนวณหลายเวลา ผลอาจเปลี่ยนได้ระหว่างวัน"
 		: !c.place
-			? "ไม่มีสถานที่เกิด จึงไม่แสดงลัคนาและเรือน"
+			? "หากไม่มีสถานที่เกิด จะระบุไม่ได้ว่าราศีใดอยู่ตรงขอบฟ้าในเวลาเกิด"
 			: "คำนวณจากเวลาที่ระบุและพิกัดอ้างอิงของพื้นที่เกิด";
 	async function exportPdf() {
 		if (saving) return;
@@ -534,7 +539,7 @@ export function Reading({
 				[
 					{ heading: lead, body: [summary, compare, limits] },
 					{
-						heading: "ผลคำนวณและคำอ่านรายศาสตร์",
+						heading: "แต่ละวิธีชวนให้มองเรื่องใด",
 						body: [],
 						table: {
 							headers: ["ศาสตร์", "ผลคำนวณ", "ประเด็นที่อ่านได้"],
@@ -544,23 +549,13 @@ export function Reading({
 					{
 						heading: "ข้อมูลที่ใช้คำนวณ",
 						body: [
-							"เขตเวลา " +
-								c.zone +
+							"ใช้เวลาของ" +
+								zoneName +
 								"   " +
 								(c.exact ? "ระบุเวลาเกิด" : "เวลาเกิดไม่แน่ชัด") +
 								"   " +
 								(c.place ? "อ้างอิงพื้นที่ " + c.place : "ไม่ได้ระบุพื้นที่"),
-							...(c.gr
-								? [
-										c.gr.lunar +
-											"   เลขวัน " +
-											c.gr.w +
-											"   เดือน " +
-											c.gr.m +
-											"   ปีนักษัตร " +
-											c.gr.y,
-									]
-								: []),
+							...(c.gr ? ["วันเกิดตามปฏิทินไทย " + c.gr.lunar] : []),
 						],
 					},
 					{
@@ -587,7 +582,7 @@ export function Reading({
 									c.gr.values[c.gr.age % 12] +
 									" จาก 12 ตัวเลขแสดงลำดับในรอบปี ไม่ใช่คะแนนความสำเร็จ"
 								: "ข้อมูลวันหรือเขตเวลาไม่พอสำหรับกราฟชีวิต",
-							...anchors.slice(0, 2).map((n) => n.fact + "   " + n.text),
+							...anchors.slice(0, 2).map((n) => n.text),
 						],
 					},
 					{
@@ -614,7 +609,7 @@ export function Reading({
 									newPage: true,
 									pageTitle: "รายละเอียดผังไทย",
 									body: [
-										"ฐาน 1 ถึง 4 แสดงชุดพื้นฐาน ฐาน 5 ถึง 9 ต่อจากผลรวมในฐานที่ 4",
+										"อ่านตารางจากบนลงล่าง สามแถวแรกมาจากวัน เดือน และปีเกิด แถวที่สี่รวมตัวเลขในช่องเดียวกัน อีกห้าแถวใช้ผลรวมมาคิดต่อ",
 									],
 									table: {
 										headers: ["ฐาน", "1", "2", "3", "4", "5", "6", "7"],
@@ -626,41 +621,29 @@ export function Reading({
 								},
 								{
 									heading: "จุดที่ใช้ประกอบการอ่าน",
-									body: extra.slice(0, 3).map((n) => n.fact + "   " + n.text),
+									body: extra.slice(0, 3).map((n) => n.text),
 								},
 							]
 						: []),
 					{
-						heading: "ตรวจสอบที่มา",
-						pageTitle: "แหล่งอ้างอิงและวิธีอ่าน",
+						heading: "คำอ่านนี้มาจากไหน",
+						pageTitle: "ที่มาและวิธีอ่าน",
 						newPage: true,
 						body: [
-							"เนื้อหา " +
-								contentEdition +
-								"   การตั้งค่าฉบับ " +
-								r.version +
-								"   " +
-								reading.id,
+							"วันเกิดใช้คำนวณตำแหน่งดาวและตัวเลข ส่วนคำชวนคิดเป็นงานเขียนของดูดวง ใช้ประกอบการทบทวนเรื่องที่กำลังสนใจ",
+							"ราศีในแต่ละตำราอาจต่างกัน เพราะแต่ละวิธีกำหนดจุดเริ่มนับราศีต่างกัน",
 							...sourceKeys.map((s) => {
 								const e = evidence(s, v);
-								return e.title + "   " + e.source_id + "   " + e.rule_id;
+								return e.title + " โดย " + e.creator;
 							}),
-							...reading.notes.map((n) => "DD-ORIGINAL   " + n.id),
-							...anchors
-								.slice(0, 2)
-								.map((n) => n.source + "   " + n.rule + "   " + n.id),
-							...extra
-								.slice(0, c.gr ? 3 : 0)
-								.map((n) => n.source + "   " + n.rule + "   " + n.id),
-							...(q.deck === "tarot"
-								? ["คำอ่านไพ่ฉบับภาษาไทย DD-ORIGINAL cards.thai-individual.v2"]
+							...(c.moon
+								? ["ปฏิทินดวงจันทร์ตามเวลาประเทศไทย ตรวจเทียบกับตารางของนาซา"]
 								: []),
-							...(q.deck === "custom"
-								? ["สำรับผู้ดูแล " + r.credit + " " + sourceEdition(q.deck, v)]
-								: []),
-							...r.cards.map(
-								(x) => cardTitle(q.deck, x) + "   " + q.deck + "   " + x.id,
-							),
+							"หากต้องการตรวจวิธีคำนวณ ให้เปิดรายงานในเว็บแล้วเลือกที่มาและวิธีอ่านใต้หัวข้อที่สนใจ",
+							"ฉบับเนื้อหา " +
+								contentEdition.slice(1) +
+								"   ฉบับการตั้งค่า " +
+								r.version,
 						],
 					},
 				],
@@ -784,49 +767,48 @@ export function Reading({
 				{r.choice === 0 && q.mode !== "overview" && <p>{reading.question}</p>}
 				<details>
 					<summary>ทำไมจึงอ่านแบบนี้</summary>
-					{r.cards.length > 0 && (
-						<p>รหัสไพ่ที่เปิด {r.cards.map((x) => x.id).join(" ")}</p>
-					)}
-					<p>ข้อความชวนคิดเป็นสำนวนของดูดวง แหล่งคำนวณอยู่ใต้ผังแต่ละศาสตร์</p>
+					<p>
+						คำอ่านเริ่มจากเรื่องที่เลือก แล้วนำผลของแต่ละวิธีมาชวนคิดต่อ
+						ส่วนที่เป็นคำแนะนำเรียบเรียงโดยดูดวง
+					</p>
 					{reading.notes.map((n) => (
 						<p key={n.id}>
 							<b>{caption[n.system]}</b> {n.text}
-							<br />
-							<small>
-								DD-ORIGINAL / {n.id} / {contentEdition}
-							</small>
 						</p>
 					))}
 					{anchors.map((n) => (
-						<p key={n.id}>
-							<b>{n.fact}</b>
-							<br />
-							{n.text}
-							<br />
-							<small>
-								{n.source} / {n.rule}{" "}
+						<p key={n.id}>{n.text}</p>
+					))}
+					{extra.map((n) => (
+						<p key={n.id}>{n.text}</p>
+					))}
+					<details>
+						<summary>ดูแหล่งข้อมูลและรหัสอ้างอิง</summary>
+						{r.cards.length > 0 && (
+							<p>ไพ่ที่เปิด {r.cards.map((x) => x.id).join(" ")}</p>
+						)}
+						{reading.notes.map((n) => (
+							<p key={n.id}>DD-ORIGINAL / {n.id}</p>
+						))}
+						{anchors.map((n) => (
+							<p key={n.id}>
+								{n.fact}{" "}
 								<a href={n.url} target="_blank" rel="noreferrer">
 									{n.anchor} ที่มาของชื่อช่อง
 								</a>{" "}
-								DD-ORIGINAL / {n.id} / {contentEdition}
-							</small>
-						</p>
-					))}
-					{extra.map((n) => (
-						<p key={n.id}>
-							<b>{n.fact}</b>
-							<br />
-							{n.text}
-							<br />
-							<small>
-								{n.source} / {n.rule} DD-ORIGINAL / {n.id} / {contentEdition}
-							</small>
-						</p>
-					))}
-					<small>
-						DD-ORIGINAL / {reading.id} / {contentEdition}
-						{first && " " + first.id}
-					</small>
+								{n.source} / {n.rule} / {n.id}
+							</p>
+						))}
+						{extra.map((n) => (
+							<p key={n.id}>
+								{n.fact} {n.source} / {n.rule} / {n.id}
+							</p>
+						))}
+						<small>
+							DD-ORIGINAL / {reading.id} / {contentEdition}
+							{first && " " + first.id}
+						</small>
+					</details>
 				</details>
 			</section>
 			{next && (
@@ -834,18 +816,7 @@ export function Reading({
 					เริ่มคำถามใหม่
 				</button>
 			)}
-			{c.weekday !== null && (
-				<p>
-					{c.zone}{" "}
-					{c.exact
-						? c.place
-							? "อ้างอิงตัวเมือง" + c.place
-							: "ไม่มีสถานที่ จึงไม่ระบุลัคนา"
-						: "เวลาไม่แน่ชัด จึงงดลัคนา เรือน จันทร์ และเสาเวลา"}
-					{!c.exact &&
-						" ราศีที่แสดงเป็นค่าประมาณจากการเทียบหลายเวลา อาจเปลี่ยนระหว่างวัน จึงงดระบุองศา"}
-				</p>
-			)}
+			{c.weekday !== null && q.mode !== "overview" && <p>{limits}</p>}
 			{c.th && (
 				<section id="thai">
 					<h2>{systems.thai}</h2>
@@ -882,10 +853,18 @@ export function Reading({
 											{x.name} วันที่ {x.date}
 											{x === c.moon?.today ? " ตรงกับวันเกิด" : ""}
 											<br />
-											<small>{x.id}</small>
 										</p>
 									),
 							)}
+							<details>
+								<summary>รหัสอ้างอิงปฏิทิน</summary>
+								<p>
+									{[c.moon.before, c.moon.today, c.moon.after]
+										.map((x) => x?.id)
+										.filter(Boolean)
+										.join(" / ")}
+								</p>
+							</details>
 							<Evidence ids={["phase"]} v={v} system="astronomy" />
 						</details>
 					)}
@@ -905,9 +884,12 @@ export function Reading({
 									</h3>
 									<p>{x.gloss}</p>
 									<p>{x.reflection}</p>
-									<small>
-										{x.id} / DD-ORIGINAL / {contentEdition}
-									</small>
+									<details>
+										<summary>ตำแหน่งข้อความในเล่ม</summary>
+										<small>
+											{x.id} / DD-ORIGINAL / {contentEdition}
+										</small>
+									</details>
 								</div>
 							))}
 							<Evidence ids={["book"]} v={v} system="history" />
@@ -920,8 +902,8 @@ export function Reading({
 				<section id="life">
 					<h2>กราฟชีวิต</h2>
 					<p>
-						เปลี่ยนวันเวลา {c.dawn ? "06:00" : "00:00"} น.
-						ค่าบนกราฟใช้เทียบช่วงอายุในรอบ 12 ปี ลองเลือกอายุที่ผ่านมา
+						เปลี่ยนวันเวลา {c.dawn ? "06:00" : "00:00"} น. กราฟนี้นับอายุที่กำลังจะครบ เช่น
+						คนอายุ 29 ปีจะอยู่ที่อายุย่าง 30 ปี ลองเลือกอายุที่ผ่านมา
 						แล้วนึกถึงเรื่องที่คุณให้เวลามากที่สุดในปีนั้น
 					</p>
 					<Graph g={c.gr} topic={q.topic} />
@@ -936,7 +918,7 @@ export function Reading({
 				<section id="china">
 					<h2>ปาจื้อ</h2>
 					<p>
-						แกนวันเกิด {c.cn.master} ธาตุ
+						ตามปฏิทินจีน วันเกิดนี้ตรงกับธาตุ
 						{["ไม้", "ไฟ", "ดิน", "ทอง", "น้ำ"][Math.floor(q.facts.bazi! / 2)]}{" "}
 						{
 							[
@@ -948,22 +930,29 @@ export function Reading({
 							][Math.floor(q.facts.bazi! / 2)]
 						}
 					</p>
-					<p>ใช้เวลาท้องถิ่นตามหน้าปัดและเกณฑ์สารทของไลบรารี ไม่ปรับเวลาสุริยะจริง</p>
-					{c.cn.rows.map((row, i) => (
-						<p key={String(i)}>
-							<b>
-								เสา{["ปี", "เดือน", "วัน", "เวลา"][i]} {row[0] || "อยู่ช่วงเปลี่ยนสารท"}
-							</b>{" "}
-							{row.length > 0 && (
-								<>
-									ธาตุ {row[1]} ธาตุแฝง {row[2]} สิบเทพ {row.slice(3).join(" ")}
-								</>
-							)}
+					<details>
+						<summary>ดูตารางวันเกิดตามปฏิทินจีน</summary>
+						<p>
+							แต่ละแถวแทนปี เดือน วัน หรือเวลาเกิด ใช้เวลาท้องถิ่นและแบ่งเดือนตามฤดูกาลของจีน
 						</p>
-					))}
-					<p>
-						{c.cn.luck.length > 0 && "เริ่มรอบสิบปี ค.ศ. " + c.cn.luck.join(" / ")}
-					</p>
+						{c.cn.rows.map((row, i) => (
+							<p key={String(i)}>
+								<b>
+									เสา{["ปี", "เดือน", "วัน", "เวลา"][i]}{" "}
+									{row[0] || "อยู่ช่วงเปลี่ยนสารท"}
+								</b>{" "}
+								{row.length > 0 && (
+									<>
+										ธาตุ {row[1]} ธาตุแฝง {row[2]} สิบเทพ {row.slice(3).join(" ")}
+									</>
+								)}
+							</p>
+						))}
+						<p>
+							{c.cn.luck.length > 0 &&
+								"เริ่มรอบสิบปี ค.ศ. " + c.cn.luck.join(" / ")}
+						</p>
+					</details>
 					<Evidence ids={["bazi"]} system="bazi" v={v} />
 				</section>
 			)}
@@ -971,7 +960,7 @@ export function Reading({
 				<section id="west">
 					<h2>ดวงตะวันตก</h2>
 					<p>
-						ระบบสายนะ หนึ่งราศีต่อเรือน{" "}
+						{b !== undefined ? "ดวงอาทิตย์อยู่ในราศี" + signs[b] + " ลองนึกดูว่า " : ""}
 						{b !== undefined ? prompts[b] : "อาทิตย์คาบเกี่ยวราศี"}
 					</p>
 					<Wheel points={c.we.points} />
@@ -984,10 +973,16 @@ export function Reading({
 				</section>
 			)}
 			{r.rules.map((x) => (
-				<p key={x.id}>
-					<b>{x.title}</b> {x.text} ({x.id} / {x.system} / creative / {x.source}{" "}
-					/ {x.section} / เนื้อหาผู้ดูแลฉบับ {v})
-				</p>
+				<div key={x.id}>
+					<p>
+						<b>{x.title}</b> {x.text}
+					</p>
+					<details>
+						<summary>ที่มาของบทอ่านเสริม</summary>
+						{x.id} / {x.system} / creative / {x.source} / {x.section} /
+						เนื้อหาผู้ดูแลฉบับ {v}
+					</details>
+				</div>
 			))}
 			<section>
 				<h2>สีและเลขประจำวัน</h2>
@@ -1001,8 +996,7 @@ export function Reading({
 						<p key={String(i)}>
 							<span className="swatch" style={{ background: swatches[x] }} />
 							{i ? "สีตามวันเกิด" : "สีวันนี้"} สี{colors[x][0]}
-							{swatches[x] !== colors[x][1] &&
-								" สีตัวอย่างที่ผู้ดูแลเลือก " + swatches[x]}
+							{swatches[x] !== colors[x][1] && " สีตัวอย่างที่ผู้ดูแลเลือก"}
 						</p>
 					),
 				)}

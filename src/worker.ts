@@ -1,4 +1,11 @@
 import { workshop, isEditor, labRequest } from "./workshop";
+import {
+	candidate,
+	checkLocalPaths,
+	testedScope,
+	testPrefix,
+	workflows,
+} from "./release";
 import { purge, sessionSQL, dayKey, ownerStatement } from "./policy";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
@@ -400,6 +407,7 @@ app.get("/api/admin/state", async (c) => {
 		s = await state(db),
 		active = await version(db, s.active);
 	const list = async (sql: string) => (await db.prepare(sql).all()).results;
+	const scope = testedScope(s.tested, c.env.RELEASE ?? "local", Date.now());
 	return c.json({
 		typhoonLab: await isEditor(c.env, c.get("email")),
 		csrf: c.get("csrf"),
@@ -408,7 +416,8 @@ app.get("/api/admin/state", async (c) => {
 		id: s.active,
 		active,
 		draft: s.draft ? JSON.parse(s.draft) : active,
-		tested: !!s.tested,
+		tested: scope !== null,
+		testedScope: scope,
 		history: [
 			...(await list(
 				"SELECT id,created,author FROM revisions ORDER BY id DESC LIMIT 40",
@@ -472,14 +481,26 @@ app.post("/api/admin/change", async (c) => {
 			.run();
 		return r.meta.changes ? c.json({ ok: true }) : err(c, "stale", 409);
 	}
-	let cfg: Config =
+	const saved: Config | null =
 		action === "rollback" && target !== undefined
 			? await version(db, target)
 			: s.draft
 				? JSON.parse(s.draft)
 				: null;
-	if (!cfg || !valid(c.env, cfg)) return err(c, "unverified");
-	const stamp = await mac(c.env.SESSION_SECRET, JSON.stringify(cfg));
+	if (!saved) return err(c, "test");
+	const scope = q.data.scope;
+	const prev = await version(db, s.active);
+	const checkedAt = Date.now();
+	const cfg = candidate(prev, saved, scope, action === "rollback", checkedAt);
+	if (!cfg) return err(c, scope === "all" ? "config" : "scope");
+	if (!valid(c.env, cfg)) return err(c, "unverified");
+	const prefix = testPrefix(scope, c.env.RELEASE ?? "local", checkedAt);
+	const stamp =
+		prefix +
+		(await mac(
+			c.env.SESSION_SECRET,
+			JSON.stringify([prefix, s.active, generation, cfg]),
+		));
 	const needs = cfg.custom.length || cfg.rules.length;
 	const proof = await mac(
 		c.env.SESSION_SECRET,
@@ -507,20 +528,35 @@ app.post("/api/admin/change", async (c) => {
 	)
 		return err(c, "rights");
 	if (action === "test") {
+		const local = await checkLocalPaths(c.env, cfg);
 		const traces = [];
-		for (const mode of ["single", "general", "overview"] as const)
+		for (const mode of workflows)
 			traces.push({
 				mode,
-				...(await run(c.env, cfg, cfg[mode], fixture, true)),
+				...(await run(
+					c.env,
+					cfg,
+					cfg[mode],
+					mode === "overview"
+						? fixture
+						: { ...fixture, facts: mode === "single" ? {} : { thai: 4 } },
+					true,
+				)),
 			});
-		const passed = traces.every((x) =>
-			x.trace.every((t) => ["template", "valid"].includes(t.status)),
-		);
-		await db
+		const passed =
+			local.every((x) => x.passed) &&
+			traces.every(
+				(x) =>
+					x.trace.length > 0 &&
+					x.trace.every((t) => ["template", "valid"].includes(t.status)),
+			);
+		if (dayKey(checkedAt) !== dayKey()) return err(c, "day", 409);
+		const result = await db
 			.prepare("UPDATE state SET tested=? WHERE generation=?")
 			.bind(passed ? stamp : null, generation)
 			.run();
-		return c.json({ traces, passed });
+		if (!result.meta.changes) return err(c, "stale", 409);
+		return c.json({ traces, passed, local, scope });
 	}
 	if (
 		!["publish", "rollback"].includes(action) ||
@@ -530,44 +566,24 @@ app.post("/api/admin/change", async (c) => {
 		return err(c, "test");
 	if ((await verify(c, { email, password })) !== email)
 		return err(c, "reauth", 403);
-	const prev = await version(db, s.active);
-	const scope = q.data.scope;
-	if (scope !== "all") {
-		// Publish just this list against current routes and KM. Preserve unrelated drafts.
-		if (
-			action === "publish" &&
-			Object.keys(prev).some(
-				(k) =>
-					!["general", "single", "overview"].includes(k) &&
-					JSON.stringify(prev[k as keyof Config]) !==
-						JSON.stringify(cfg[k as keyof Config]),
-			)
-		)
-			return err(c, "config");
-		cfg = { ...prev, [scope]: cfg[scope] };
-		if (!valid(c.env, cfg)) return err(c, "unverified");
-	}
-	const tomorrow = dayKey(Date.now() + 86400000);
 	if (
-		cfg.limits.general !== prev.limits.general ||
-		cfg.limits.effective !== prev.limits.effective ||
-		cfg.limits.previous !== prev.limits.previous
+		action === "rollback" &&
+		!(await checkLocalPaths(c.env, cfg)).every((x) => x.passed)
 	)
-		cfg.limits = {
-			...cfg.limits,
-			effective: tomorrow,
-			previous: quota(prev, dayKey()),
-		};
+		return err(c, "test");
 	const now = Date.now();
+	if (dayKey(checkedAt) !== dayKey(now)) return err(c, "day", 409);
+	// The tested scope can change without a generation increment in another editor.
+	const required = action === "publish" ? stamp : null;
 	const rs = await db.batch([
 		db
 			.prepare(
-				"INSERT INTO revisions(body,author,created) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM state WHERE generation=?)",
+				"INSERT INTO revisions(body,author,created) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM state WHERE generation=? AND (? IS NULL OR tested=?))",
 			)
-			.bind(JSON.stringify(cfg), email, now, generation),
+			.bind(JSON.stringify(cfg), email, now, generation, required, required),
 		db
 			.prepare(
-				"UPDATE state SET active=(SELECT max(id) FROM revisions),draft=?,tested=NULL,generation=generation+1 WHERE generation=?",
+				"UPDATE state SET active=(SELECT max(id) FROM revisions),draft=?,tested=NULL,generation=generation+1 WHERE generation=? AND changes()=1",
 			)
 			.bind(
 				scope !== "all" && s.draft

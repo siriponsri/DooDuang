@@ -1,0 +1,24 @@
+# DooDuang feature and acceptance audit
+
+The baseline is commit 44e9506, checked on 1 January 2027 in Bangkok. Production and staging both served this revision over HTTPS with a configured schedule. The independent source inspection covered the guest and administration paths. All acceptance claims below have a limited scope. The in-progress branch has no production deployment yet.
+
+| Area | Baseline evidence | Gap and next acceptance test |
+| --- | --- | --- |
+| Guest | Panel builds a local chart and submits derived facts, topic and a request binding. Today and read use separate 1 and 5 counters. | Check concurrency, a real or controlled day change, interrupted requests and retention. A cookie has no guarantee of human uniqueness. |
+| History | Main keeps up to six reports in the current tab. Remembering a profile separately stores it locally. | Offer explicit report persistence and deletion. Verify reload, privacy and no extra reservation. |
+| Thai calculation | Thai engine 0.4.0, two base examples, intercalation, graph, natal positions, age periods. | The graph day setting changed the initial Maha Taksa ruler. Reproduced in boundary tests. Cover independent source cases and separate schools. |
+| Chinese and Western | Five pillar examples and two Li Chun dates. Five Sun and Moon pairs checked against DE421 fixtures. | Test more transitions, time zones, ascendant, house and aspect conventions. Retain uncertainty for sampled dates. |
+| Cards and symbols | 78 tarot, 36 Lenormand and two original sets of 12. Seven weekday hues and a symbolic digit calculation. | Original editorial readings have limited combination logic. Verify identity, order, orientation, custom credit and safe wording. |
+| Text and sources | 5,700 compositions derived from 1,830 passages. Seven registered historical passages. Source checks cover IDs, size and uniqueness. | Check semantics, assumptions, rules used per conclusion and conflicting signals. The first available fact currently sets the suggested perspective. |
+| Providers | Templates and optional bounded Granite choice. Owner-only Typhoon synthetic drafts. | Template instructions do not change the text. Check provider admission, failures and manual review. Never send personal material. |
+| Admin | Saved draft, conditional rules, authorization, approval, testing, reauthentication, revision history and rollback. | A full draft pass allowed a different scoped candidate. Test the exact combination, stale changes and scope switches. Bundled library still read-only. |
+| Web and PDF | Illustrated reader, keyboard and reduced-motion paths, interactive graph and card controls, local PDFKit with Thai fonts. | Review all states, zoom and physical devices separately. Inspect PDF pages, metadata and content after each report change. |
+| Operations | D1 requests, limits, sessions, metrics and revisions, scheduled cleanup. | Verify actual deletion and restoration with isolated data. Record denominator, duration and error causes separately for live and synthetic checks. |
+
+## Baseline receipts
+
+Unit suite 116/116. Build succeeded with a large chunk warning. Lint succeeded with 52 warnings and 136 informational diagnostics. The canonical K5 composition digest matches the release register. A SHA and a declared cron schedule alone cannot prove authenticated operation, successful deletion or availability over time.
+
+## Closed editorial use
+
+The owner controls the review circle. Only the authorized API account owner can request a draft. An initial live call using the local workshop and synthetic notes returned a draft with both input sentences unchanged. No quality rating is inferred. The [provider terms](https://www.opentyphoon.ai/tac) require human review and restrict third-party access, training, dataset creation and competitive benchmarking. Keep raw drafts private. Internal application fixtures must be independently authored. Do not use API output to build those fixtures.

@@ -8,6 +8,11 @@ import {
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 const local = process.argv[2] === "local";
+// A named local-only fixture lets repeated suites start from an empty D1
+// without changing or deleting the normal development database.
+const fixture = process.argv[3];
+if (fixture !== undefined && (!local || !/^qa-[a-z0-9-]{1,50}$/.test(fixture)))
+	throw Error("Invalid local fixture");
 const config = process.argv[2];
 if (
 	!local &&
@@ -69,6 +74,7 @@ try {
 			"execute",
 			"DB",
 			...(local ? ["--local"] : ["--remote", "--config", config]),
+			...(fixture ? ["--persist-to", ".local/" + fixture] : []),
 			"--file",
 			tmp,
 		],

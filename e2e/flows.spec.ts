@@ -135,6 +135,11 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	}
 	await button(page, "คัดลอกฉบับนี้").click();
 	await expect(page.getByRole("status")).toContainText("คัดลอก");
+	// A previous scenario may have started from a multi-step template. Keep the
+	// first draft step in the test copy and restore the complete active revision below.
+	const removeStep = button(page, "ลบขั้น");
+	for (let remaining = await removeStep.count(); remaining > 1; remaining--)
+		await removeStep.last().click();
 	const lens = page.getByLabel("มุมอ่านในเครื่อง").first();
 	const oldLens = await lens.inputValue();
 	const newLens = oldLens === "1" ? "0" : "1";
@@ -151,9 +156,40 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("single");
 	await button(page, "ทดสอบร่าง").click();
 	await expect(page.getByRole("status")).toContainText("ทดสอบผ่าน");
+	await expect(page.getByRole("status")).toContainText("15 กรณี");
+	const adminState = async () =>
+		(await page.request.get("/api/admin/state")).json();
+	const verified = await adminState();
+	expect(verified.testedScope).toBe("single");
+	const rejected = await page.request.post("/api/admin/change", {
+		headers: { origin: base, "X-CSRF": verified.csrf },
+		data: {
+			action: "publish",
+			scope: "overview",
+			generation: verified.generation,
+		},
+	});
+	expect(rejected.status()).toBe(400);
+	expect((await rejected.json()).error).toBe("test");
+	expect((await adminState()).id).toBe(verified.id);
+	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("all");
+	await expect(button(page, "เผยแพร่")).toBeDisabled();
+	await expect(page.getByText(/ขอบเขตนี้ต่างจากที่ทดสอบไว้/)).toBeVisible();
+	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("single");
+	await expect(button(page, "เผยแพร่")).toBeEnabled();
 	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
 	await button(page, "เผยแพร่").click();
 	await expect(page.getByRole("status")).toContainText("เผยแพร่แล้ว");
+	const released = await adminState();
+	expect(released.testedScope).toBeNull();
+	expect(released.active.single).toEqual(verified.draft.single);
+	expect(released.active.general).toEqual(verified.active.general);
+	expect(released.active.overview).toEqual(verified.active.overview);
+	const stale = await page.request.post("/api/admin/change", {
+		headers: { origin: base, "X-CSRF": verified.csrf },
+		data: { action: "test", generation: verified.generation, scope: "single" },
+	});
+	expect(stale.status()).toBe(409);
 	const p = await browser.newPage({ baseURL: base });
 	await guest(p);
 	await expect(
@@ -163,6 +199,8 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
 	await button(page, "ย้อนกลับฉบับที่เลือก").click();
 	await expect(page.getByRole("status")).toContainText("ย้อนกลับแล้ว");
+	const restored = await adminState();
+	expect(restored.active.single).toEqual(verified.active.single);
 	await guest(p);
 	await expect(
 		p.getByRole("heading", { name: titles[Number(oldLens)] }),

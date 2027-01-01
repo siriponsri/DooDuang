@@ -22,7 +22,7 @@ type Studio = {
 	email: string;
 	id: number;
 	generation: number;
-	tested: boolean;
+	testedScope: string | null;
 	history: { id: number; created: number; author: string }[];
 	metrics: {
 		day: string;
@@ -79,6 +79,7 @@ export default function Admin() {
 		[job, rate] = useState(""),
 		[role, setRole] = useState<Step["role"]>("review");
 	const dirty = !!s && JSON.stringify(s.draft) !== JSON.stringify(c);
+	const tested = !!s && s.testedScope === scope;
 	const refresh = useCallback(async () => {
 		const x = await api<Studio>("admin/state");
 		load(x);
@@ -157,7 +158,11 @@ export default function Admin() {
 		api<T>("admin/" + url, data, s.csrf);
 	const action = (action: string, password?: string) =>
 		act(async () => {
-			const r = await post<{ traces: unknown; passed: boolean }>("change", {
+			const r = await post<{
+				traces: unknown;
+				passed: boolean;
+				local: { passed: boolean }[];
+			}>("change", {
 				action,
 				generation: s.generation,
 				scope,
@@ -167,7 +172,7 @@ export default function Admin() {
 				statement: action === "approve" ? ownerStatement : undefined,
 			});
 			await refresh();
-			if (r.traces) report(JSON.stringify(r.traces, null, 2));
+			report(r.traces ? JSON.stringify(r.traces, null, 2) : "");
 			tell(
 				(
 					{
@@ -175,7 +180,9 @@ export default function Admin() {
 						save: "บันทึกร่างแล้ว",
 						publish: "เผยแพร่แล้ว",
 						rollback: "ย้อนกลับแล้ว",
-						test: r.passed ? "ทดสอบผ่าน" : "ทดสอบไม่ผ่าน",
+						test: r.passed
+							? `ทดสอบผ่านในขอบเขตที่เลือก ตรวจการทำงานในเครื่อง ${r.local?.length ?? 0} กรณี`
+							: "ทดสอบไม่ผ่าน",
 					} as Record<string, string>
 				)[action],
 			);
@@ -255,7 +262,7 @@ export default function Admin() {
 				ใช้งานฉบับ {s.id}{" "}
 				{dirty
 					? "มีการแก้ไขที่ยังไม่บันทึก"
-					: s.tested
+					: tested
 						? "ร่างผ่านการทดสอบแล้ว"
 						: "บันทึกและทดสอบก่อนเผยแพร่"}
 			</p>
@@ -417,6 +424,11 @@ export default function Admin() {
 								</div>
 								<details>
 									<summary>คำสั่ง เงื่อนไข และทางสำรอง</summary>
+									<p>
+										{x.provider === "template"
+											? "ขั้นนี้ใช้มุมอ่านในเครื่อง คำสั่งด้านล่างจะมีผลเมื่อเลือกใช้โมเดลที่เปิดให้ใช้แล้วเท่านั้น"
+											: "โมเดลเลือกมุมอ่านจากสามตัวเลือก คำสั่งนี้ไม่เปลี่ยนข้อความในคลัง"}
+									</p>
 									<label>
 										คำสั่งสำหรับโมเดล
 										<textarea
@@ -958,11 +970,13 @@ export default function Admin() {
 					<p>
 						{dirty
 							? "บันทึกสิ่งที่แก้ไขก่อน ระบบจึงจะทดสอบฉบับนี้ได้"
-							: s.tested
-								? "ทดสอบผ่านแล้ว ตรวจขอบเขตและยืนยันรหัสผ่านเพื่อเผยแพร่"
-								: c.rules.length || c.custom.length
-									? "ตรวจที่มาและรับรองร่างที่บันทึกไว้ด้านล่าง แล้วกดทดสอบร่าง"
-									: "ทดสอบร่างให้ผ่านก่อน จึงจะกดเผยแพร่ได้"}
+							: tested
+								? "ทดสอบผ่านแล้วในขอบเขตนี้ ยืนยันรหัสผ่านเพื่อเผยแพร่ภายในวันนี้ตามเวลาไทย"
+								: s.testedScope
+									? "ขอบเขตนี้ต่างจากที่ทดสอบไว้ กดทดสอบร่างอีกครั้งก่อนเผยแพร่"
+									: c.rules.length || c.custom.length
+										? "ตรวจที่มาและรับรองร่างที่บันทึกไว้ด้านล่าง แล้วกดทดสอบร่าง"
+										: "ทดสอบร่างให้ผ่านก่อน จึงจะกดเผยแพร่ได้"}
 					</p>
 					<div className="actions">
 						<button
@@ -982,17 +996,30 @@ export default function Admin() {
 						</button>
 					</div>
 					<p role="status">{msg}</p>
-					{test && <pre>{test}</pre>}
+					{test && (
+						<details>
+							<summary>ดูผลการทำงานของแต่ละขั้น</summary>
+							<pre>{test}</pre>
+						</details>
+					)}
 					<label>
 						ขอบเขตการเผยแพร่และย้อนกลับ
 						<select
 							value={scope}
-							onChange={(e) => publishScope(e.target.value)}
+							onChange={(e) => {
+								publishScope(e.target.value);
+								report("");
+								tell("");
+							}}
 						>
 							{options({ all: "ทุกขั้นตอนและการตั้งค่า", ...names })}
 						</select>
 					</label>
 					<p>ถ้าแก้ผู้ให้บริการ คลังความรู้ หรือสิทธิ์ ให้เลือกทุกขั้นตอนและการตั้งค่า</p>
+					<p>
+						การทดสอบครอบคลุมห้าหัวข้อในสามวิธีอ่านแบบไม่ใช้โมเดล
+						และทดลองแต่ละวิธีด้วยเรื่องงานตามการตั้งค่าจริง ผู้ดูแลยังต้องตรวจเนื้อหาก่อนเผยแพร่
+					</p>
 					<label>
 						ฉบับก่อนหน้า
 						<select value={target} onChange={(e) => select(+e.target.value)}>
@@ -1075,7 +1102,7 @@ export default function Admin() {
 							<button
 								type="submit"
 								className="primary"
-								disabled={dirty || !s.tested}
+								disabled={dirty || !tested}
 							>
 								เผยแพร่
 							</button>

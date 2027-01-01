@@ -23,7 +23,7 @@ export type Unfinished = Omit<SavedReading, "data">;
 type Props = {
 	interrupted: (reading: Unfinished, message: string) => void;
 	quick?: SavedReading;
-	keep: (entry: SavedReading) => void;
+	keep: (entry: SavedReading) => boolean;
 	p: Profile;
 	setP: (p: Profile) => void;
 	today: Today;
@@ -121,7 +121,7 @@ export default function Panel({
 				}
 				throw e;
 			}
-			keep({ chart, data, q, concern });
+			if (!keep({ chart, data, q, concern })) return;
 			show({ chart, data, q, concern });
 			refresh();
 			scrollTo(0, 0);

@@ -130,3 +130,64 @@ test("cancelling a disconnected request does not automatically resubmit", async 
 	expect((await sync(page)).used).toBe(0);
 	expect(calls).toBe(1);
 });
+for (const path of ["quick", "interrupted", "panel", "deleted"]) {
+	test(
+		"discard a late response after a day change or deletion: " + path,
+		async ({ page }) => {
+			let release!: () => void;
+			const hold = new Promise<void>((r) => {
+				release = r;
+			});
+			let ready!: () => void;
+			const held = new Promise<void>((r) => {
+				ready = r;
+			});
+			let tomorrow = false;
+			await page.route("**/api/today", async (route) => {
+				const response = await route.fetch();
+				const json = await response.json();
+				if (tomorrow) {
+					json.day = new Date(Date.parse(json.day) + 86400000)
+						.toISOString()
+						.slice(0, 10);
+					json.used = 0;
+					json.overviewUsed = 0;
+				}
+				await route.fulfill({ response, json });
+			});
+			await page.route("**/api/read", async (route) => {
+				const response = await route.fetch();
+				expect(response.status()).toBe(200);
+				ready();
+				await hold;
+				if (path === "interrupted") await route.abort("failed");
+				else await route.fulfill({ response });
+			});
+			await page.goto("/");
+			if (path === "panel") {
+				await page.getByText("เลือกศาสตร์เอง").click();
+				await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+			} else await page.getByRole("button", { name: /เปิดรายงาน/ }).click();
+			await held;
+			if (path === "deleted") {
+				await page.getByText("สิทธิ์และข้อมูลส่วนตัว", { exact: true }).click();
+				await page.getByRole("button", { name: /ลบข้อมูลเกิด/ }).click();
+			} else {
+				tomorrow = true;
+				await sync(page);
+				await expect(page.getByText("ขึ้นวันใหม่แล้ว เลือกอ่านได้อีกครั้ง")).toBeVisible();
+			}
+			const done = page.waitForEvent(
+				path === "interrupted" ? "requestfailed" : "requestfinished",
+				(r) => r.url().endsWith("/api/read"),
+			);
+			release();
+			await done;
+			await expect(
+				page.getByRole("button", { name: /เปิดรายงาน/ }),
+			).toBeEnabled();
+			await expect(page.locator(".sample")).toBeVisible();
+			await expect(page.locator(".shelf,.recovery,.returnbar")).toHaveCount(0);
+		},
+	);
+}

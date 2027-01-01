@@ -129,8 +129,12 @@ function Guest() {
 	const [reports, archive] = useState<SavedReading[]>([]);
 	const generation = useRef(0);
 	const openedAt = generation.current;
+	const lastDay = useRef("");
+	function current(day: string) {
+		return openedAt === generation.current && day === lastDay.current;
+	}
 	function keep(entry: SavedReading) {
-		if (openedAt !== generation.current) return;
+		if (!current(entry.q.day)) return false;
 		archive((items) =>
 			[
 				entry,
@@ -139,8 +143,8 @@ function Guest() {
 				),
 			].slice(0, 6),
 		);
+		return true;
 	}
-	const lastDay = useRef("");
 	const refreshSequence = useRef(0);
 	const [pending, setPending] = useState<Unfinished>();
 	const refresh = useCallback(() => {
@@ -148,7 +152,12 @@ function Guest() {
 		api<Today>("today")
 			.then((x) => {
 				if (sequence !== refreshSequence.current) return;
-				if (lastDay.current && lastDay.current !== x.day) problem("");
+				if (lastDay.current && lastDay.current !== x.day) {
+					generation.current++;
+					setQuick(undefined);
+					open(false);
+					problem("ขึ้นวันใหม่แล้ว เลือกอ่านได้อีกครั้ง");
+				}
 				lastDay.current = x.day;
 				setPending((old) => (old?.q.day === x.day ? old : undefined));
 				set(x);
@@ -184,7 +193,7 @@ function Guest() {
 		[waiting, wait] = useState(false),
 		[failed, problem] = useState("");
 	function interrupted(item: Unfinished, message: string) {
-		if (openedAt !== generation.current) return;
+		if (!current(item.q.day)) return;
 		setPending(item);
 		problem(message);
 		open(false);
@@ -192,9 +201,10 @@ function Guest() {
 		scrollTo(0, 0);
 	}
 	async function receive(item: Unfinished) {
+		if (!current(item.q.day)) return;
 		try {
 			const data = await api<Receipt>("read", item.q);
-			if (openedAt !== generation.current) return;
+			if (!current(item.q.day)) return;
 			const report = { ...item, data };
 			keep(report);
 			setQuick(report);
@@ -205,7 +215,7 @@ function Guest() {
 			refresh();
 			scrollTo(0, 0);
 		} catch (e) {
-			if (openedAt !== generation.current) return;
+			if (!current(item.q.day)) return;
 			if (e instanceof InterruptedReading) interrupted(item, e.message);
 			else {
 				setPending(undefined);
@@ -310,6 +320,7 @@ function Guest() {
 				</div>
 			) : start && today ? (
 				<Panel
+					key={today.day}
 					{...{
 						today,
 						mode,

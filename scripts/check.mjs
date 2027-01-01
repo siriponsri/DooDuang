@@ -81,12 +81,27 @@ assert.equal((await (await call("today", null, guest)).json()).used, 5);
 console.log(
 	"PASS duplicate, replay, shape, day, independent 1 + 5 in both orders, final-slot race and admin denial",
 );
+const rate = (owner, value = 1) => call("feedback", { id: q.id, value }, owner);
+assert.equal((await rate(fresh)).status, 409);
+assert.equal((await rate("")).status, 401);
+const votes = await Promise.all([rate(guest), rate(guest)]);
+assert.deepEqual(votes.map((x) => x.status).sort(), [200, 409]);
+assert.equal((await rate(guest, -1)).status, 409);
 const qa = await localLogin(JSON.parse(readFileSync(".local/qa.json")));
 const login = await call("login", qa);
 assert.equal(login.status, 200);
 const admin = cookie(login);
 const s = await (await call("admin/state", null, admin)).json();
 assert(s.csrf);
+const stats = s.metrics.find((m) => m.day === day);
+assert.deepEqual(
+	[stats.total, stats.fallback, stats.helpful, stats.other],
+	[8, 0, 1, 0],
+);
+console.log(
+	"PASS eight completed reservations, one credited vote, no duplicate or cross-guest feedback",
+);
+
 assert.equal((await call("admin/logout", {}, admin)).status, 403);
 assert.equal(
 	(await call("admin/logout", {}, admin, s.csrf, "https://invalid.example"))

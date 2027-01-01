@@ -25,7 +25,12 @@ import {
 import { run, spend, valid, status, type Env } from "./pipeline";
 type Bindings = {
 	Bindings: Env;
-	Variables: { admin: string; email: string; csrf: string };
+	Variables: {
+		admin: string;
+		email: string;
+		csrf: string;
+		signingKey?: CryptoKey;
+	};
 };
 type C = Context<Bindings>;
 const app = new Hono<Bindings>();
@@ -36,14 +41,19 @@ function random() {
 function hex(bytes: Uint8Array) {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function mac(secret: string, data: string) {
-	const key = await crypto.subtle.importKey(
-		"raw",
-		enc.encode(secret),
-		{ name: "HMAC", hash: "SHA-256" },
-		false,
-		["sign"],
-	);
+async function mac(c: C, data: string) {
+	// Reuse only within this request, including when the Worker isolate handles other tenants.
+	let key = c.get("signingKey");
+	if (!key) {
+		key = await crypto.subtle.importKey(
+			"raw",
+			enc.encode(c.env.SESSION_SECRET),
+			{ name: "HMAC", hash: "SHA-256" },
+			false,
+			["sign"],
+		);
+		c.set("signingKey", key);
+	}
 	return hex(
 		new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(data))),
 	);
@@ -74,17 +84,15 @@ async function guest(c: C, create = false) {
 		/^[a-f0-9]{64}$/.test(id) &&
 		sig &&
 		/^[a-f0-9]{64}$/.test(sig) &&
-		equal(await mac(c.env.SESSION_SECRET, "cookie" + id), sig)
+		equal(await mac(c, "cookie" + id), sig)
 	)
 		return id;
 	if (!create) return "";
 	const raw = random();
-	setCookie(
-		c,
-		"__Host-guest",
-		raw + "." + (await mac(c.env.SESSION_SECRET, "cookie" + raw)),
-		{ ...cookie, maxAge: 172800 },
-	);
+	setCookie(c, "__Host-guest", raw + "." + (await mac(c, "cookie" + raw)), {
+		...cookie,
+		maxAge: 172800,
+	});
 	return raw;
 }
 type State = {
@@ -102,14 +110,28 @@ async function version(db: D1Database, id: number): Promise<Config> {
 		.prepare("SELECT body FROM revisions WHERE id=?")
 		.bind(id)
 		.first<string>("body");
+	return decodeRevision(id, raw);
+}
+function decodeRevision(id: number, raw: string | null) {
+	if (!id) return defaults;
 	if (!raw) throw Error("version");
 	const config: Config = JSON.parse(raw);
 	config.limits = schema.shape.limits.parse(config.limits);
 	return config;
 }
+// Public routes never need the unpublished draft or its approval state.
+async function published(db: D1Database) {
+	const row = await db
+		.prepare(
+			"SELECT s.active,r.body FROM state s LEFT JOIN revisions r ON r.id=s.active WHERE s.id=1",
+		)
+		.first<{ active: number; body: string | null }>();
+	if (!row) throw Error("state");
+	return { active: row.active, cfg: decodeRevision(row.active, row.body) };
+}
 async function limited(c: C, kind: string, max: number) {
 	const k = await mac(
-		c.env.SESSION_SECRET,
+		c,
 		kind + dayKey() + ":" + (c.req.header("cf-connecting-ip") ?? "local"),
 	);
 	return !(await spend(c.env.DB, k, max, 172800000));
@@ -131,7 +153,7 @@ app.use("*", async (c, next) => {
 app.use("*", bodyLimit({ maxSize: 58000, onError: (c) => err(c, "size") }));
 app.get("/api/health", async (c) =>
 	c.json({
-		ok: !!(await state(c.env.DB)),
+		ok: !!(await c.env.DB.prepare("SELECT 1 FROM state WHERE id=1").first()),
 		revision: c.env.RELEASE ?? "local",
 		day: dayKey(),
 	}),
@@ -140,9 +162,8 @@ app.get("/api/today", async (c) => {
 	const db = c.env.DB,
 		day = dayKey(),
 		id = await guest(c, true),
-		g = await mac(c.env.SESSION_SECRET, day + id);
-	const s = await state(db),
-		cfg = await version(db, s.active);
+		g = await mac(c, day + id);
+	const { cfg } = await published(db);
 	const row = await db
 		.prepare(
 			"SELECT count(*) FILTER (WHERE mode='general') used, count(*) FILTER (WHERE mode='overview') overviewUsed FROM requests WHERE guest=? AND day=?",
@@ -187,8 +208,8 @@ app.post("/api/read", async (c) => {
 	if (!parsed.success) return err(c, "input");
 	const q = parsed.data;
 	if (q.day !== day) return err(c, "day", 409);
-	const g = await mac(c.env.SESSION_SECRET, day + id),
-		digest = await mac(c.env.SESSION_SECRET, g + JSON.stringify(q));
+	const g = await mac(c, day + id),
+		digest = await mac(c, g + JSON.stringify(q));
 	const find = () =>
 		db
 			.prepare(
@@ -196,6 +217,24 @@ app.post("/api/read", async (c) => {
 			)
 			.bind(q.id)
 			.first<Saved>();
+	// Only the winner of a conditional completion increments the day's counters.
+	// Both the normal pipeline and a late retry use the same transaction.
+	const finish = async (choice: number, trace: string, fallback: boolean) => {
+		const [done] = await db.batch<Saved>([
+			db
+				.prepare(
+					"UPDATE requests SET choice=?,trace=? WHERE id=? AND choice IS NULL RETURNING guest,digest,revision,draw,choice,created,trace",
+				)
+				.bind(choice, trace, q.id),
+			db
+				.prepare(
+					"INSERT INTO metrics(day,total,fallback) SELECT ?,1,? WHERE changes()=1 ON CONFLICT(day) DO UPDATE SET total=total+1,fallback=fallback+excluded.fallback",
+				)
+				.bind(day, Number(fallback)),
+		]);
+		return done.results[0] ?? (await find());
+	};
+	let snapshot: Awaited<ReturnType<typeof published>> | undefined;
 	let row = await find();
 	if (!row) {
 		if (
@@ -203,8 +242,8 @@ app.post("/api/read", async (c) => {
 			!(await spend(db, "total:" + day, 1800, 172800000))
 		)
 			return err(c, "busy", 429);
-		const s = await state(db),
-			cfg = await version(db, s.active);
+		snapshot = await published(db);
+		const { cfg, active } = snapshot;
 		const deck = q.deck === "custom" ? cfg.custom : decks[q.deck];
 		if (q.deck && !deck?.length) return err(c, "deck");
 		const cards = q.deck
@@ -219,7 +258,7 @@ app.post("/api/read", async (c) => {
 				day,
 				q.mode,
 				digest,
-				s.active,
+				active,
 				JSON.stringify(cards),
 				now,
 				now + 172800000,
@@ -240,39 +279,25 @@ app.post("/api/read", async (c) => {
 				choice: 0,
 				trace: [],
 			}));
-			await db.batch([
-				db
-					.prepare(
-						"UPDATE requests SET choice=?,trace=? WHERE id=? AND choice IS NULL",
-					)
-					.bind(out.choice, JSON.stringify(out.trace), q.id),
-				db
-					.prepare(
-						"INSERT INTO metrics(day,total,fallback) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET total=total+1,fallback=fallback+excluded.fallback",
-					)
-					.bind(
-						day,
-						Number(
-							out.trace.some((t) => !["valid", "template"].includes(t.status)),
-						),
-					),
-			]);
-		}
-		row = await find();
+			row = await finish(
+				out.choice,
+				JSON.stringify(out.trace),
+				!out.trace.length ||
+					out.trace.some((t) => !["valid", "template"].includes(t.status)),
+			);
+		} else row = await find();
 		if (!row) return err(c, "quota", 429);
 	}
 	if (row.guest !== g || row.digest !== digest) return err(c, "conflict", 409);
 	if (row.choice === null) {
 		if (Date.now() - row.created < 15000) return err(c, "pending", 409);
-		await db
-			.prepare(
-				"UPDATE requests SET choice=0,trace='[]' WHERE id=? AND choice IS NULL",
-			)
-			.bind(q.id)
-			.run();
-		row = (await find())!;
+		row = await finish(0, "[]", true);
+		if (!row || row.choice === null) return err(c, "pending", 409);
 	}
-	const cfg = await version(db, row.revision);
+	const cfg =
+		snapshot?.active === row.revision
+			? snapshot.cfg
+			: await version(db, row.revision);
 	const cards = (JSON.parse(row.draw) as [string, boolean][]).map(
 		([card, reversed]) => {
 			const a = (q.deck === "custom" ? cfg.custom : decks[q.deck]).find(
@@ -303,26 +328,26 @@ app.post("/api/read", async (c) => {
 		offset: cfg.digitOffset,
 	});
 });
+const feedbackInput = z.strictObject({
+	id: z.uuid(),
+	value: z.union([z.literal(1), z.literal(-1)]),
+});
 app.post("/api/feedback", async (c) => {
-	const q = z
-		.strictObject({
-			id: z.uuid(),
-			value: z.union([z.literal(1), z.literal(-1)]),
-		})
-		.safeParse(await c.req.json());
+	const q = feedbackInput.safeParse(await c.req.json().catch(() => null));
 	if (!q.success) return err(c, "input");
-	const key = await mac(c.env.SESSION_SECRET, dayKey() + (await guest(c)));
-	const ok = await c.env.DB.prepare(
-		"UPDATE requests SET feedback=? WHERE guest=? AND id=? AND choice IS NOT NULL AND feedback IS NULL RETURNING day",
-	)
-		.bind(q.data.value, key, q.data.id)
-		.first();
-	if (!ok) return err(c, "conflict", 409);
-	await c.env.DB.prepare(
-		"UPDATE metrics SET helpful=helpful+?,other=other+? WHERE day=?",
-	)
-		.bind(Number(q.data.value === 1), Number(q.data.value === -1), dayKey())
-		.run();
+	const day = dayKey(),
+		guestID = await guest(c);
+	if (!guestID) return err(c, "cookie", 401);
+	const key = await mac(c, day + guestID);
+	const [saved] = await c.env.DB.batch([
+		c.env.DB.prepare(
+			"UPDATE requests SET feedback=? WHERE guest=? AND day=? AND id=? AND choice IS NOT NULL AND feedback IS NULL",
+		).bind(q.data.value, key, day, q.data.id),
+		c.env.DB.prepare(
+			"INSERT INTO metrics(day,helpful,other) SELECT ?,?,? WHERE changes()=1 ON CONFLICT(day) DO UPDATE SET helpful=helpful+excluded.helpful,other=other+excluded.other",
+		).bind(day, Number(q.data.value === 1), Number(q.data.value === -1)),
+	]);
+	if (!saved.meta.changes) return err(c, "conflict", 409);
 	return c.json({ ok: true });
 });
 app.post("/api/salt", async (c) => {
@@ -332,7 +357,7 @@ app.post("/api/salt", async (c) => {
 		.strictObject({ email: z.email().max(200) })
 		.safeParse(await c.req.json().catch(() => null));
 	if (!q.success) return err(c, "login", 401);
-	const fallback = await mac(c.env.SESSION_SECRET, "salt:" + q.data.email);
+	const fallback = await mac(c, "salt:" + q.data.email);
 	const salt = await c.env.DB.prepare(
 		"SELECT salt FROM admin_users WHERE email=? AND enabled=1",
 	)
@@ -367,7 +392,7 @@ app.post("/api/login", async (c) => {
 	const email = await verify(c, await c.req.json());
 	if (!email) return err(c, "login", 401);
 	const token = random(),
-		hash = await mac(c.env.SESSION_SECRET, "session" + token);
+		hash = await mac(c, "session" + token);
 	await c.env.DB.batch([
 		c.env.DB.prepare("DELETE FROM admin_sessions WHERE email=?").bind(email),
 		c.env.DB.prepare("INSERT INTO admin_sessions VALUES(?,?,?,?)").bind(
@@ -383,7 +408,7 @@ app.post("/api/login", async (c) => {
 app.use("/api/admin/*", async (c, next) => {
 	const token = getCookie(c, "__Host-admin");
 	if (!token) return err(c, "login", 401);
-	const hash = await mac(c.env.SESSION_SECRET, "session" + token);
+	const hash = await mac(c, "session" + token);
 	const a = await c.env.DB.prepare(sessionSQL)
 		.bind(hash, Date.now())
 		.first<{ email: string; csrf: string }>();
@@ -497,13 +522,10 @@ app.post("/api/admin/change", async (c) => {
 	const prefix = testPrefix(scope, c.env.RELEASE ?? "local", checkedAt);
 	const stamp =
 		prefix +
-		(await mac(
-			c.env.SESSION_SECRET,
-			JSON.stringify([prefix, s.active, generation, cfg]),
-		));
+		(await mac(c, JSON.stringify([prefix, s.active, generation, cfg])));
 	const needs = cfg.custom.length || cfg.rules.length;
 	const proof = await mac(
-		c.env.SESSION_SECRET,
+		c,
 		JSON.stringify([cfg.custom, cfg.credit, cfg.rules]),
 	);
 	if (action === "approve") {

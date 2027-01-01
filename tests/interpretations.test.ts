@@ -1,5 +1,13 @@
+import { fitsVoice } from "../src/thaiVoice";
+import { readings } from "../src/editorial";
 import { expect, it } from "vitest";
-import { cases, entries, interpret, perspective } from "../src/interpretations";
+import {
+	citation,
+	cases,
+	entries,
+	interpret,
+	perspective,
+} from "../src/interpretations";
 import { situations, type Topic } from "../src/reflections";
 import { decks } from "../src/cards";
 import { selected } from "../src/DeepReading";
@@ -69,4 +77,32 @@ it("keeps a user-selected lens distinct from a chart and changes the advice for 
 	expect(selected({ ...choice, stage: 0 }, th)?.action).not.toEqual(
 		selected(choice, th)?.action,
 	);
+});
+
+it("exports only the six public source fields for a selected passage", () => {
+	expect(citation(interpret("money", 6, 2, 2))).toEqual({
+		system_id: "reflection",
+		school_id: "creative",
+		source_id: "DD-ORIGINAL",
+		content_version: contentEdition,
+		rule_id: "reflection.situation.v1",
+		id: "deep.money.6.2.2",
+	});
+});
+
+it("checks each rendered passage and the editorial source against the Thai voice rule", () => {
+	for (const x of entries())
+		if (![x.hook, x.insight, x.check, x.action, x.close].every(fitsVoice))
+			throw Error(x.id);
+	expect(Object.values(readings).flat(2).every(fitsVoice)).toBe(true);
+	for (const text of [
+		"ตามหลักโหราศาสตร์",
+		"ทำการตรวจ",
+		"โดยอาศัยสิ่งที่เห็น ซึ่งต้องพิจารณา",
+		"คุณกับเรา",
+		"ไพ่ใบนี้หมายถึง",
+		"คิดก่อน.",
+		"สั้นสั้น",
+	])
+		expect(fitsVoice(text)).toBe(false);
 });

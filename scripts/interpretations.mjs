@@ -1,3 +1,4 @@
+import { fitsVoice } from "../src/thaiVoice.ts";
 import { entries } from "../src/interpretations/index.ts";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -13,15 +14,20 @@ export function receipt(save = false) {
 		subject: 95,
 		lens: 12,
 		stage: 5,
+		hook: 95,
+		close: 25,
 		insight: 1140,
 		check: 60,
 		action: 475,
 		id: 5700,
 	};
 	for (const [k, n] of Object.entries(counts)) assert.equal(unique(k), n, k);
-	const texts = all.map((x) => [x.insight, x.check, x.action].join("\n"));
+	const texts = all.map((x) =>
+		[x.hook, x.insight, x.check, x.action, x.close].join("\n"),
+	);
 	assert.equal(new Set(texts.map((t) => t.replace(/\s/g, ""))).size, 5700);
 	for (const [i, t] of texts.entries()) {
+		assert(t.split("\n").every(fitsVoice), all[i].id);
 		assert.match(t, /^[ก-๙ \n]+$/u);
 		assert(
 			!/เจ้าชะตา|ราศี|ลัคนา|รับประกันผล|เสี่ยงโชค|พนัน|ลงทุน|หวย|รักษาโรค|คำทำนาย/.test(
@@ -48,9 +54,11 @@ export function receipt(save = false) {
 			"เรื่อง",
 			"มุมอ่าน",
 			"สถานการณ์",
+			"เปิดเรื่อง",
 			"ข้อสังเกต",
 			"คำถามชวนคิด",
 			"เริ่มตรงนี้",
+			"ส่งท้าย",
 			"ที่มา",
 			"ฉบับ",
 			"กฎ",
@@ -64,9 +72,11 @@ export function receipt(save = false) {
 			x.subject,
 			x.lens,
 			x.stage,
+			x.hook,
 			x.insight,
 			x.check,
 			x.action,
+			x.close,
 			x.source_id,
 			x.content_version,
 			x.rule_id,

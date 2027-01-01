@@ -44,6 +44,7 @@ const packages = Object.entries(manifest.packages)
 		};
 	});
 const original = [
+	"src/thaiVoice.ts",
 	"src/DeepReading.tsx",
 	...readdirSync("src/interpretations")
 		.filter((f) => f.endsWith(".ts"))

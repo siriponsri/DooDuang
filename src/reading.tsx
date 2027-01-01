@@ -6,7 +6,7 @@ import {
 } from "./almanacKnowledge";
 import type { Topic } from "./reflections";
 import { DeepReading, selected, type Choice } from "./DeepReading";
-import { perspective } from "./interpretations";
+import { perspective, citation } from "./interpretations";
 import { Dao } from "./Dao";
 import { Story, Guide } from "./Story";
 import { editorial } from "./editorial";
@@ -520,10 +520,10 @@ export function Reading({
 	const summary = article.text;
 	const lead = {
 		today: "เรื่องที่ต้องจัดการก่อน",
-		work: "ประเด็นตัดสินใจเรื่องงาน",
+		work: "เรื่องงานที่น่าคิด",
 		love: "เรื่องที่ต้องคุยให้ชัด",
-		money: "จุดที่ต้องตรวจในรายจ่าย",
-		choice: "เกณฑ์ตัดสินใจ",
+		money: "เงินหมดไปกับอะไรบ้าง",
+		choice: "ถ้ายังเลือกไม่ถูก",
 	}[q.topic];
 	const compare =
 		a !== undefined && b !== undefined
@@ -554,15 +554,17 @@ export function Reading({
 			if (c.we) sourceKeys.push("western");
 			if (q.deck === "tarot" || q.deck === "lenormand") sourceKeys.push(q.deck);
 			const personal = entry
-				? {
-						heading: entry.subject + " เมื่อ" + entry.stage,
-						body: [
-							entry.insight,
-							"คำถามชวนคิด   " + entry.check,
-							"เริ่มตรงนี้   " + entry.action,
-						],
-					}
-				: null;
+				? [
+						{
+							heading: entry.subject,
+							newPage: true,
+							pageTitle: "เรื่องใกล้ตัว",
+							body: [entry.hook, entry.insight],
+						},
+						{ heading: "ก่อนตัดสินใจ", body: [entry.check] },
+						{ heading: "ลองเริ่มตรงนี้", body: [entry.action, entry.close] },
+					]
+				: [];
 			const chartNotes = reading.notes.map((n) => [
 				caption[n.system],
 				n.system === "thai" && a !== undefined
@@ -663,14 +665,13 @@ export function Reading({
 										]),
 									},
 								},
-								personal ?? {
+								{
 									heading: "จุดที่ใช้ประกอบการอ่าน",
 									body: extra.slice(0, 3).map((n) => n.text),
 								},
 							]
-						: personal
-							? [personal]
-							: []),
+						: []),
+					...personal,
 					{
 						heading: "คำอ่านนี้มาจากไหน",
 						pageTitle: "ที่มาและวิธีอ่าน",
@@ -685,6 +686,9 @@ export function Reading({
 							...(c.moon
 								? ["ปฏิทินดวงจันทร์ตามเวลาประเทศไทย ตรวจเทียบกับตารางของนาซา"]
 								: []),
+							...(entry
+								? ["ดูรหัสอ้างอิงของบทตามสถานการณ์ได้ในช่องคำสำคัญของคุณสมบัติไฟล์ PDF"]
+								: []),
 							"หากต้องการตรวจวิธีคำนวณ ให้เปิดรายงานในเว็บแล้วเลือกที่มาและวิธีอ่านใต้หัวข้อที่สนใจ",
 							"ฉบับเนื้อหา " +
 								contentEdition.slice(1) +
@@ -694,6 +698,7 @@ export function Reading({
 					},
 				],
 				topics[q.topic],
+				entry ? citation(entry) : undefined,
 			);
 		} catch {
 			failPdf("สร้างไฟล์ไม่สำเร็จ ลองเปิดผ่านเบราว์เซอร์รุ่นล่าสุดแล้วกดอีกครั้ง");

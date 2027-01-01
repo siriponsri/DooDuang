@@ -34,6 +34,7 @@ export async function downloadReport(
 	date: string,
 	chapters: Chapter[],
 	subject: string,
+	reference?: ReturnType<typeof import("./interpretations").citation>,
 ) {
 	const face = async (file: string) => {
 		const res = await fetch("/fonts/THSarabunNew" + file + ".ttf", {
@@ -52,7 +53,11 @@ export async function downloadReport(
 		bufferPages: true,
 		size: "A4",
 		pdfVersion: "1.4",
-		info: { Title: "รายงานภาพรวม", Author: "DooDuang" },
+		info: {
+			Title: "รายงานภาพรวม",
+			Author: "DooDuang",
+			...(reference ? { Keywords: JSON.stringify(reference) } : {}),
+		},
 	});
 	doc.registerFont("body", regular);
 	doc.registerFont("head", bold);

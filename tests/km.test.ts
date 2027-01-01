@@ -49,6 +49,9 @@ it("requires exact evidence order, shape and safe draft text", () => {
 		...[
 			"คุณควร",
 			"เจ้าชะตาควร",
+			"ไพ่ใบนี้หมายถึง",
+			"จงโอบรับ",
+			"ทำการ",
 			"ผู้ถามควร",
 			"ลอง",
 			"ทำใจให้สบาย",
@@ -94,7 +97,7 @@ it("synthetic lab cannot receive raw questions or chart data", async () => {
 	expect(fn.mock.calls[0][1].body).not.toContain("fake-test");
 	expect(JSON.parse(fn.mock.calls[0][1].body).messages[0]).toMatchObject({
 		role: "system",
-		content: expect.stringContaining("บุคคลที่สาม"),
+		content: expect.stringContaining("พี่หมอใจดี"),
 	});
 	expect(fn.mock.calls[0][1].redirect).toBe("manual");
 });
@@ -131,14 +134,12 @@ it("withholds a draft that rewrites the locked premise", async () => {
 	expect((await workshop(env, fixture)).status).toBe("rejected");
 });
 it("never follows upstream redirects with the authorization header", async () => {
-	const fn = vi
-		.fn()
-		.mockResolvedValue(
-			new Response(null, {
-				status: 307,
-				headers: { Location: "https://example.invalid" },
-			}),
-		);
+	const fn = vi.fn().mockResolvedValue(
+		new Response(null, {
+			status: 307,
+			headers: { Location: "https://example.invalid" },
+		}),
+	);
 	vi.stubGlobal("fetch", fn);
 	expect(await workshop(env, fixture)).toMatchObject({
 		status: "unavailable",

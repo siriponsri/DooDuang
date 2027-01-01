@@ -109,9 +109,9 @@ export async function workshop(env: Env, q: z.infer<typeof labRequest>) {
 		return { status: "budget" };
 	const sample = synthetic(q.topic, q.index, q.variant);
 	const tone = {
-		warm: "ใช้น้ำเสียงสุภาพและตรงประเด็น",
+		warm: "พูดตรง ๆ เหมือนพี่คุยด้วย ใช้ภาษาที่ได้ยินกันทุกวัน",
 		short: "ตอบสั้นไม่เกินสองบรรทัด",
-		question: "ระบุประเด็นที่ต้องตรวจสอบเพิ่มเป็นประโยคบอกเล่า",
+		question: "ชี้เรื่องที่น่าถามต่อจากโน้ตด้วยประโยคบอกเล่า",
 	}[q.tone];
 	const ctl = new AbortController(),
 		timeout = setTimeout(() => ctl.abort(), 55000);

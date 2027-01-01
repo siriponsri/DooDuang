@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { citation } from "./interpretations";
 import { topics } from "./catalog";
 import {
 	cases,
@@ -119,16 +120,14 @@ export function DeepReading({
 			<div aria-live="polite" aria-atomic="true">
 				{entry && (
 					<>
-						<h3>
-							{entry.subject} ในมุม{entry.lens}
-						</h3>
+						<h3>{entry.subject}</h3>
+						<p>
+							<strong>{entry.hook}</strong>
+						</p>
 						<p>{entry.insight}</p>
-						<p>
-							<strong>ถามตัวเอง</strong> {entry.check}
-						</p>
-						<p>
-							<strong>เริ่มตรงนี้</strong> {entry.action}
-						</p>
+						<p>{entry.check}</p>
+						<p>{entry.action}</p>
+						<p>{entry.close}</p>
 					</>
 				)}
 			</div>
@@ -136,14 +135,12 @@ export function DeepReading({
 				<>
 					<small>
 						{s.lens < 0
-							? "ใช้" + theme?.via + " เลือกประเด็นชวนคิด"
+							? "ชวนมองเรื่อง" + entry.lens + "จาก" + theme?.via
 							: "อ่านตามมุมที่เลือกเอง"}{" "}
-						เป็นตัวอย่างจากชีวิตประจำวัน{overview ? " บทนี้จะอยู่ในไฟล์ PDF ด้วย" : ""}
+						{overview ? " บทนี้จะอยู่ในไฟล์ PDF ด้วย" : ""}
 					</small>
 					{admin ? (
-						<p>
-							{entry.source_id} / {entry.content_version} / {entry.id}
-						</p>
+						<p>{Object.values(citation(entry)).join(" / ")}</p>
 					) : (
 						<details>
 							<summary>ที่มาของบทนี้</summary>
@@ -151,9 +148,7 @@ export function DeepReading({
 								ดูดวงเขียนตัวอย่างและคำถามสำหรับสถานการณ์นี้โดยเฉพาะ
 								ใช้ทบทวนทางเลือกของตัวเอง เหตุการณ์ในตัวอย่างอาจต่างจากชีวิตจริง
 							</p>
-							<small>
-								{entry.source_id} / {entry.content_version} / {entry.id}
-							</small>
+							<small>{Object.values(citation(entry)).join(" / ")}</small>
 						</details>
 					)}
 				</>

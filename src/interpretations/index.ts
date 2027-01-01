@@ -1,3 +1,4 @@
+import { opening, closing } from "./voice.ts";
 import { workAngles } from "./workAngles.ts";
 import { workActions } from "./workActions.ts";
 import { loveAngles } from "./loveAngles.ts";
@@ -51,12 +52,19 @@ export function interpret(
 		subject: row[0],
 		lens: lenses[lens],
 		stage: stages[stage],
+		hook: opening[topic][subject],
 		insight,
 		check,
 		action: row[stage + 1],
+		close: closing[topic][stage],
 	};
 }
 export type Entry = ReturnType<typeof interpret>;
+export function citation(entry: Entry) {
+	const { source_id, content_version, system_id, school_id, rule_id, id } =
+		entry;
+	return { source_id, content_version, system_id, school_id, rule_id, id };
+}
 export function* entries() {
 	for (const topic of domains)
 		for (const subject of cases[topic].keys())

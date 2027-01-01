@@ -31,7 +31,7 @@ for (const width of [320, 390, 1366, 1920])
 			await deep.getByLabel("เรื่องที่สนใจ").selectOption("work.0");
 			await deep.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("3");
 			await deep.getByLabel("มุมที่อยากอ่าน").selectOption("7");
-			await expect(deep).toContainText("ข้อเสนอที่ให้ตอบภายในวันนี้");
+			await expect(deep).toContainText("ถ้าเขาให้ตอบวันนี้เลย");
 			await expect(deep).toContainText("ขอให้อีกฝ่ายยืนยัน");
 			await expect(deep).toContainText("deep.work.0.7.3");
 			expect(

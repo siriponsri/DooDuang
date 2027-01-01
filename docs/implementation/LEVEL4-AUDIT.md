@@ -30,3 +30,9 @@ The workshop now uses 18 selected subjects with five general articles available 
 The offline regression in tests/draft-boundaries.test.ts applies 60 deliberately unsupported additions to 18 internal note pairs, producing 1,080 invalid inputs. It also checks each unchanged pair and three broken versions per pair. Thirteen subjects are in the main partition and five in a separate regression partition. The transformations are shared, and both partitions are visible to developers. These tests measure application filters only. They do not constitute a blind test, 1,080 different user scenarios, provider output or a human language rating.
 
 Two further local live smoke requests with synthetic topics, one concerning a job change and one a reversible trial, preserved the two sentences verbatim. Combined with the earlier shared-goal check this shows connectivity to the selected model and no demonstrated improvement from rewriting. The calls did not use the deployed login path or test production latency.
+
+## Optional reader copies
+
+G08 adds an explicit save action. The notebook stores only a text selection and citations in this browser, including topic and derived interpretation. It excludes the question, birth profile, interactive chart, credentials and reading request. Text can still be personal. Other people using that browser profile can read it. Use individual or bulk deletion on the home page, or clear site data. These copies have no server backup or synchronization. Clearing the browser may remove them permanently. The interactive report remains in memory.
+
+For local browser tests use a fresh qa-prefixed D1 directory with Wrangler migrations and scripts/admin.mjs local, then set DD_TEST_STORE to its basename for Playwright. Never combine this with deployment URL overrides. The dedicated fixture keeps previous rate limits and workflow edits out of the next run.

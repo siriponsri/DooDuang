@@ -8,6 +8,8 @@ import type { Topic } from "./reflections";
 import { DeepReading, selected, type Choice } from "./DeepReading";
 import { perspective, citation } from "./interpretations";
 import { Dao } from "./Dao";
+import { KeepPage } from "./Notebook";
+import type { Page } from "./savedText";
 import { Story, Guide } from "./Story";
 import { advice } from "./interpretations/voice";
 import { retrieve } from "./reflections";
@@ -543,6 +545,90 @@ export function Reading({
 				? caption[main.system] + " แนะนำให้" + main.text.replace(/^ลอง/, "")
 				: cardMeaning;
 	const lead = "คำอ่านเรื่อง" + topics[q.topic];
+	// Freeze only the visible editorial content, never a profile or a replayable request.
+	const page: Page = {
+		title: title + (concern >= 0 ? " เรื่อง" + reading.label : ""),
+		date: dated,
+		edition: "เนื้อหา " + contentEdition + " การตั้งค่าฉบับ " + v,
+		passages: [
+			...(concern >= 0
+				? [
+						{
+							title: lead,
+							body: summary,
+							reference:
+								"DD-ORIGINAL / creative / reflection / reflection.situation.v1 / " +
+								q.topic +
+								"." +
+								concern,
+						},
+					]
+				: []),
+			...reading.notes.map((n) => ({
+				title: caption[n.system],
+				body: n.text,
+				reference: [
+					"DD-ORIGINAL",
+					"creative",
+					n.system,
+					evidence("original", v, n.system).rule_id.split(",")[0],
+					n.id,
+					contentEdition,
+				].join(" / "),
+			})),
+			...r.cards.map((x, i) => ({
+				title:
+					"ใบที่ " +
+					(i + 1) +
+					" " +
+					cardTitle(q.deck, x) +
+					(x.reversed ? " กลับหัว" : ""),
+				body: x.reversed && x.reverse ? x.reverse : x.meaning,
+				reference: [
+					q.deck === "custom" ? "DD-ADMIN" : "DD-ORIGINAL",
+					"creative",
+					q.deck,
+					evidence("original", v, q.deck).rule_id,
+					x.id,
+					x.reversed ? "กลับหัว" : "หัวตั้ง",
+					...(q.deck === "custom" ? [r.credit] : []),
+					sourceEdition(q.deck, v),
+				].join(" / "),
+			})),
+			...(entry
+				? [
+						{
+							title: entry.subject + " " + entry.stage,
+							body: entry.advice + " " + entry.guidance,
+							reference: Object.values(citation(entry)).join(" / "),
+						},
+					]
+				: []),
+			...r.rules.map((rule) => ({
+				title: rule.title,
+				body: rule.text,
+				reference: [
+					rule.source,
+					"creative",
+					rule.system,
+					rule.id,
+					rule.section,
+					"admin-" + v,
+				].join(" / "),
+			})),
+			{
+				title: "สีและเลขประจำวัน",
+				body:
+					"สี" +
+					colors[wd][0] +
+					" เลข " +
+					((c.digit + r.offset) % 10) +
+					" ใช้เป็นสัญลักษณ์เพื่อความบันเทิง",
+				reference:
+					"symbols / TH-WEEK / weekday / weekday.seven-colours / DD-ORIGINAL / creative / digit.date-fold31",
+			},
+		],
+	};
 	const compare =
 		a !== undefined && b !== undefined
 			? a === b
@@ -1080,6 +1166,7 @@ export function Reading({
 				</p>
 				<Evidence ids={["weekday"]} v={v} system="symbols" />
 			</section>
+			<KeepPage key={JSON.stringify(choice)} page={page} />
 			<details>
 				<summary>รายละเอียดผลคำนวณและรหัสอ้างอิง</summary>
 				<p>ข้อมูลในส่วนนี้อาจบอกวันเกิดได้ ควรเก็บไว้ดูเอง</p>

@@ -1,6 +1,70 @@
 import { test, expect } from "@playwright/test";
 import { inspectText } from "./contrast";
 
+test("optional local text edition survives reload and deletes without calling read again", async ({
+	page,
+}) => {
+	test.skip(!!process.env.DD_QA_URL);
+	await page.setViewportSize({ width: 320, height: 840 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	let reads = 0;
+	page.on("request", (r) => {
+		if (r.url().endsWith("/api/read")) reads++;
+	});
+	const stored = () =>
+		page.evaluate(() =>
+			Object.entries(localStorage).filter(([key]) =>
+				key.startsWith("dd.notebook."),
+			),
+		);
+	const button = (name: RegExp | string) =>
+		page.getByRole("button", { name, exact: typeof name === "string" });
+	await page.goto("/");
+	await button("งาน").click();
+	await button(/เปิดรายงาน/).click();
+	await expect(page.getByText(/วันนี้เหลือ 4/)).toBeVisible();
+	const section = page.locator("#situations");
+	await section.getByLabel("เรื่องที่สนใจ").selectOption("work.0");
+	await section.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("3");
+	await section.getByLabel("มุมที่อยากอ่าน").selectOption("7");
+	await page.getByText("เก็บคำอ่านไว้ดูภายหลัง").click();
+	expect(await stored()).toEqual([]);
+	await button("บันทึกในเครื่องนี้").click();
+	await expect(button("บันทึกในเครื่องนี้")).toBeDisabled();
+	const entries = await stored();
+	expect(entries).toHaveLength(1);
+	expect(entries[0][1]).not.toMatch(
+		/binding|profile|question|consent|nonce|birth|chart|swatches/,
+	);
+	await page.reload();
+	await page.locator(".notebook > details > summary").click();
+	await page.locator(".notebook button[aria-expanded]").click();
+	await expect(page.locator(".notebook article")).toContainText(
+		"ควรเทียบหน้าที่จริง",
+	);
+	await expect(page.locator(".notebook article")).toContainText(
+		"deep.work.0.7.3",
+	);
+	await expect(page.locator(".notebook article h4")).toHaveCount(5);
+	await inspectText(page, "saved");
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+		320,
+	);
+	await page
+		.locator(".notebook")
+		.screenshot({ path: ".local/level4/saved-320.png" });
+	await button(/^ลบ งาน/).click();
+	await button("ยกเลิก").click();
+	expect(await stored()).toHaveLength(1);
+	await button(/^ลบ งาน/).click();
+	await button("ยืนยันลบ").click();
+	await page.reload();
+	await expect(button(/เปิดรายงาน/)).toBeVisible();
+	await expect(page.locator(".notebook")).toHaveCount(0);
+	expect(await stored()).toEqual([]);
+	expect(reads).toBe(1);
+});
+
 for (const width of [320, 390, 1366, 1920])
 	test(
 		"two taps, no form, report controls and free replay " + width,

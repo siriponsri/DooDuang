@@ -9,6 +9,7 @@ import {
 	useEffect,
 } from "react";
 import { SampleBook } from "./Story";
+import { Notebook } from "./Notebook";
 import { Firmament } from "./Firmament";
 import { Seal } from "./Seal";
 import { Dao } from "./Dao";
@@ -397,6 +398,7 @@ function Guest() {
 					</div>
 				</section>
 			)}
+			{!start && <Notebook />}
 			{!start && <SampleBook topic={topic} />}
 			<section id="help" tabIndex={-1}>
 				<h2>เพิ่งดูดวงครั้งแรก</h2>

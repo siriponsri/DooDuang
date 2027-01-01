@@ -46,6 +46,8 @@ const packages = Object.entries(manifest.packages)
 const original = [
 	"src/thaiVoice.ts",
 	"src/DeepReading.tsx",
+	"src/Notebook.tsx",
+	"src/savedText.ts",
 	...readdirSync("src/interpretations")
 		.filter((f) => f.endsWith(".ts"))
 		.sort()

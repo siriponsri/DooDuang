@@ -322,3 +322,51 @@
 	margin: 0.65em 0;
 	line-height: 1.75;
 }
+.notebook article {
+	max-width: 44rem;
+	margin-block: 1rem 2rem;
+	overflow-wrap: anywhere;
+}
+.notebook-entry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 1.25rem;
+	align-items: center;
+	max-width: 44rem;
+	padding-block: 0.7rem;
+	border-block-end: 1px solid var(--line);
+}
+.notebook-entry button {
+	min-width: 44px;
+	min-height: 44px;
+}
+.notebook-entry button:first-child {
+	display: grid;
+	gap: 0.1rem;
+	font-size: 1.18rem;
+	text-align: left;
+	text-decoration: none;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.notebook-entry button[aria-expanded="true"] {
+	color: var(--focus);
+}
+.notebook-entry small {
+	color: var(--sub);
+	font-weight: 400;
+	font-size: 0.95rem;
+}
+.notebook h4 {
+	margin: 1.4em 0 0.3em;
+	font-weight: 600;
+	color: var(--accent);
+}
+.notebook .actions {
+	margin-block: 0.8rem;
+}
+.notebook .actions button {
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}

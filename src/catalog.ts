@@ -43,8 +43,8 @@ export const sources = {
 		"หนังสือจักรทีปนี ตำราโหราศาสตร์",
 		"กรมพระปรมานุชิตชิโนรส",
 		"พ.ศ. 2469",
-		"https://th.wikisource.org/wiki/ไฟล์:จักรทีปนี_-_ปรมานุชิต_-_๒๔๖๙.pdf#page=30",
-		"ฉบับพิมพ์หน้า ๒๒ ภาพสแกนลำดับที่ ๓๐ อ่านเทียบต้นฉบับเฉพาะข้อความที่ระบุ",
+		"https://upload.wikimedia.org/wikipedia/commons/0/00/จักรทีปนี_-_ปรมานุชิต_-_๒๔๖๙.pdf",
+		"ฉบับพิมพ์หน้า 18 ถึง 23 ภาพสแกนลำดับที่ 26 ถึง 31 เฉพาะข้อความที่ระบุ",
 		"historical reference, original commentary",
 		"chakrathipani",
 	],
@@ -173,7 +173,7 @@ export type Source = keyof typeof sources;
 export type System = keyof typeof systems;
 export const rules: Record<Source, string[]> = {
 	phase: ["phase.bangkok-civil-window"],
-	book: ["chak.22.planet-sign"],
+	book: ["chak.planet-sign.v2"],
 	thai: [
 		"surya.ten-points",
 		"surya.lakkhana-whole-sign",
@@ -204,6 +204,7 @@ export const rules: Record<Source, string[]> = {
 	original: ["editorial.v1", "reflection.situation.v1"],
 };
 export const editorial: Record<string, string[]> = {
+	history: ["chak.modern-application.v2"],
 	thai: ["sign.reflection"],
 	western: ["sign.reflection", "whole-sign.mean-obliquity", "aspects.orb3"],
 	life: ["life.reflect", "graph.compare"],
@@ -216,7 +217,7 @@ export const editorial: Record<string, string[]> = {
 	custom: ["deck.original-approved"],
 };
 // Bump this edition only when bundled editorial content changes.
-export const contentEdition = "K5.1";
+export const contentEdition = "K5.2";
 export function sourceEdition(system: string, revision: number) {
 	return system === "custom" ? "admin-" + revision : contentEdition;
 }

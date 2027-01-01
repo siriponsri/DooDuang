@@ -1,5 +1,5 @@
 {
-  "contentEdition": "K5.1",
+  "contentEdition": "K5.2",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -252,7 +252,11 @@
     },
     {
       "file": "src/almanacKnowledge.ts",
-      "sha256": "bae4e4aa28247eaaa9a1307ebb018ec2db3afc57a673416c28df39227daa6c18"
+      "sha256": "68982273fddabf3a004f284a77ebb3ff1ae18eee7810fa378e7a9da7e6e34fe7"
+    },
+    {
+      "file": "src/historical.ts",
+      "sha256": "fcfa3d22ff0b6cfaa775ee4ff796b346ceef7a3d04458b7379ff9e98ac29044f"
     },
     {
       "file": "src/phase-minutes.json",
@@ -280,7 +284,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "ac24a1d9e81f8e427e46fcc590a9fd4d39dc28e2f51b6aeaad1767d6c7aac6ce"
+      "sha256": "066da40c84557709b681730a1b36f4b8ab4c99d4253a3129a099eaeed939ed6a"
     },
     {
       "file": "src/reflections.ts",
@@ -316,7 +320,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "a3a511973c9eb70cb000ef793d39e9a0f07270967c95815a04c877b0dcc2a809"
+      "sha256": "0685b3afc0c2427499b51ab09dfe4d93869294cf672f0a6b5e845574f649edbc"
     },
     {
       "file": "public/method.html",
@@ -331,9 +335,9 @@
       "rights": "MIT, independently calculated"
     },
     {
-      "id": "chak.22.planet-sign",
+      "id": "chak.planet-sign.v2",
       "source": "TH-JAK-2469",
-      "scope": "ฉบับพิมพ์หน้า ๒๒ ภาพสแกนลำดับที่ ๓๐ อ่านเทียบต้นฉบับเฉพาะข้อความที่ระบุ",
+      "scope": "ฉบับพิมพ์หน้า 18 ถึง 23 ภาพสแกนลำดับที่ 26 ถึง 31 เฉพาะข้อความที่ระบุ",
       "rights": "historical reference, original commentary"
     },
     {
@@ -488,6 +492,9 @@
     }
   ],
   "editorial": {
+    "history": [
+      "chak.modern-application.v2"
+    ],
     "thai": [
       "sign.reflection"
     ],
@@ -1607,6 +1614,261 @@
       "sha256": "d6112a0ec5c42069cd9ea733373f52639cb2ed7ffe0d6770263448bc8d2d8a9e"
     }
   ],
+  "historical": [
+    {
+      "id": "chak.18.aries.1",
+      "page": 18,
+      "scan": 26,
+      "paragraph": 1,
+      "name": "อาทิตย์",
+      "sign": 0,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.18.aries.3",
+      "page": 18,
+      "scan": 26,
+      "paragraph": 3,
+      "name": "อังคาร",
+      "sign": 0,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.18.taurus.1",
+      "page": 18,
+      "scan": 26,
+      "paragraph": 1,
+      "name": "อาทิตย์",
+      "sign": 1,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.18.taurus.2",
+      "page": 18,
+      "scan": 26,
+      "paragraph": 2,
+      "name": "จันทร์",
+      "sign": 1,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.19.taurus.2",
+      "page": 19,
+      "scan": 27,
+      "paragraph": 2,
+      "name": "พฤหัสบดี",
+      "sign": 1,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.20.cancer.3",
+      "page": 20,
+      "scan": 28,
+      "paragraph": 3,
+      "name": "ราหู",
+      "sign": 3,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.20.leo.2",
+      "page": 20,
+      "scan": 28,
+      "paragraph": 2,
+      "name": "จันทร์",
+      "sign": 4,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.20.leo.3",
+      "page": 20,
+      "scan": 28,
+      "paragraph": 3,
+      "name": "อังคาร",
+      "sign": 4,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.20.virgo.1",
+      "page": 20,
+      "scan": 28,
+      "paragraph": 1,
+      "name": "อาทิตย์",
+      "sign": 5,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.20.virgo.3",
+      "page": 20,
+      "scan": 28,
+      "paragraph": 3,
+      "name": "อังคาร",
+      "sign": 5,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.21.libra.1",
+      "page": 21,
+      "scan": 29,
+      "paragraph": 1,
+      "name": "อาทิตย์",
+      "sign": 6,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.21.libra.2",
+      "page": 21,
+      "scan": 29,
+      "paragraph": 2,
+      "name": "จันทร์",
+      "sign": 6,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.21.libra.4",
+      "page": 21,
+      "scan": 29,
+      "paragraph": 4,
+      "name": "พุธ",
+      "sign": 6,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.21.libra.7",
+      "page": 21,
+      "scan": 29,
+      "paragraph": 7,
+      "name": "เสาร์",
+      "sign": 6,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.21.scorpio.1",
+      "page": 21,
+      "scan": 29,
+      "paragraph": 1,
+      "name": "อาทิตย์",
+      "sign": 7,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.scorpio.p22.3",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 3,
+      "name": "เสาร์",
+      "sign": 7,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.scorpio.p22.4",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 4,
+      "name": "ราหู",
+      "sign": 7,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.sagittarius.2",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 2,
+      "name": "จันทร์",
+      "sign": 8,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.sagittarius.5",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 5,
+      "name": "พฤหัสบดี",
+      "sign": 8,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.capricorn.1",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 1,
+      "name": "อาทิตย์",
+      "sign": 9,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.capricorn.2",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 2,
+      "name": "จันทร์",
+      "sign": 9,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.22.capricorn.5",
+      "page": 22,
+      "scan": 30,
+      "paragraph": 5,
+      "name": "พฤหัสบดี",
+      "sign": 9,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    },
+    {
+      "id": "chak.23.aquarius.2",
+      "page": 23,
+      "scan": 31,
+      "paragraph": 2,
+      "name": "จันทร์",
+      "sign": 10,
+      "source": "TH-JAK-2469",
+      "rule": "chak.planet-sign.v2",
+      "application": "chak.modern-application.v2"
+    }
+  ],
   "interpretations": {
     "domain": 5,
     "subject": 95,
@@ -1620,7 +1882,7 @@
     "id": 5700,
     "minimum": 248,
     "maximum": 362,
-    "sha256": "5dd5e9de6e3c5e0feff6e479c61289b27af9717e53e1f81c1f3f4a4336cd7e33"
+    "sha256": "8e969a694f781044c8d6d8a6d1cf648e50aff029c81b14845b538de550906386"
   },
   "reportFonts": [
     {

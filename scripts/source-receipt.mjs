@@ -54,6 +54,7 @@ const original = [
 		.map((f) => "src/interpretations/" + f),
 	"src/Almanac.tsx",
 	"src/almanacKnowledge.ts",
+	"src/historical.ts",
 	"src/phase-minutes.json",
 	"src/Dao.tsx",
 	"src/Firmament.tsx",
@@ -83,6 +84,7 @@ const { sources, rules, editorial, contentEdition } = await import(
 	"../src/catalog.ts"
 );
 const { readings } = await import("../src/editorial.ts");
+const { historical } = await import("../src/historical.ts");
 const articles = Object.entries(readings).flatMap(([topic, rows]) =>
 	rows.map((row, i) => ({
 		id: topic + "." + (i === rows.length - 1 ? "general" : i),
@@ -120,6 +122,19 @@ console.log(
 			editorial,
 			inventory,
 			articles,
+			historical: historical.map(
+				({ id, page, scan, paragraph, name, sign }) => ({
+					id,
+					page,
+					scan,
+					paragraph,
+					name,
+					sign,
+					source: sources.book[0],
+					rule: rules.book[0],
+					application: editorial.history[0],
+				}),
+			),
 			interpretations: receipt(),
 			reportFonts: [
 				"THSarabunNew.ttf",

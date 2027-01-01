@@ -12,6 +12,52 @@ import times from "../src/phase-minutes.json";
 import { isEditor } from "../src/workshop";
 import type { Env } from "../src/pipeline";
 import { status } from "../src/pipeline";
+import { historical } from "../src/historical";
+it("indexes only individually read single-planet statements on six leaves", () => {
+	const planets = [
+		"อาทิตย์",
+		"จันทร์",
+		"อังคาร",
+		"พุธ",
+		"พฤหัสบดี",
+		"ศุกร์",
+		"เสาร์",
+		"ราหู",
+	];
+	const expected = [
+		"1,3",
+		"1,2,5",
+		"",
+		"8",
+		"2,3",
+		"1,3",
+		"1,2,4,7",
+		"1,7,8",
+		"2,5",
+		"1,2,5",
+		"2",
+		"",
+	];
+	for (let sign = 0; sign < 12; sign++) {
+		const matches = folioMatches(planets.map((name) => ({ sign, name })));
+		expect(matches.map((x) => planets.indexOf(x.name) + 1).join(",")).toBe(
+			expected[sign],
+		);
+	}
+	expect(new Set(historical.map((x) => x.id)).size).toBe(23);
+	expect(new Set(historical.map((x) => x.reflection)).size).toBe(23);
+	expect(
+		[18, 19, 20, 21, 22, 23].map(
+			(p) => historical.filter((x) => x.page === p && x.scan === p + 8).length,
+		),
+	).toEqual([4, 1, 5, 5, 7, 1]);
+	expect(folioMatches([{ name: "พฤหัสบดี", sign: 1 }])[0]).toMatchObject({
+		page: 19,
+		paragraph: 2,
+		scan: 27,
+	});
+	expect(folioMatches([{ name: "อาทิตย์", sign: 11 }])).toEqual([]);
+});
 it("publishes independently calculated events with a stable identity and chronology", () => {
 	expect(times).toHaveLength(6283);
 	expect(createHash("sha256").update(JSON.stringify(times)).digest("hex")).toBe(

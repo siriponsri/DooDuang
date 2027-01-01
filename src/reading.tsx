@@ -28,6 +28,7 @@ import {
 } from "./engines";
 import {
 	contentEdition,
+	sources,
 	sourceEdition,
 	evidence,
 	systems,
@@ -1052,10 +1053,10 @@ export function Reading({
 						<details>
 							<summary>อ่านคู่กับตำราจักรทีปนี</summary>
 							<p>
-								หนังสือฉบับ พ.ศ. 2469 หน้า ๒๒ กล่าวถึงดาวในราศีเหล่านี้
+								หนังสือฉบับ พ.ศ. 2469 กล่าวถึงดาวในราศีเหล่านี้
 								เราใช้ผังที่คำนวณในปัจจุบันค้นข้อความที่ตรงกัน
 								ยังยืนยันไม่ได้ว่าผู้แต่งใช้วิธีคำนวณเดียวกัน ข้อความต่อไปนี้สรุปความเชื่อในยุคนั้น
-								ส่วนคำชวนคิดเป็นงานเขียนร่วมสมัยของ DooDuang
+								ส่วนคำแนะนำเป็นงานเขียนร่วมสมัยของ DooDuang
 							</p>
 							{c.folios.map((x) => (
 								<div key={x.id}>
@@ -1063,11 +1064,30 @@ export function Reading({
 										{x.name}ในราศี{signs[x.sign]}
 									</h3>
 									<p>{x.gloss}</p>
-									<p>{x.reflection}</p>
+									<p>
+										<b>คำแนะนำจาก DooDuang</b> {x.reflection}
+									</p>
 									<details>
 										<summary>ตำแหน่งข้อความในเล่ม</summary>
+										<p>
+											<a
+												href={sources.book[4] + "#page=" + x.scan}
+												target="_blank"
+												rel="noopener noreferrer"
+											>
+												เปิดต้นฉบับหน้า {x.page} ในไฟล์ PDF
+											</a>{" "}
+											ย่อหน้าที่ {x.paragraph} นับเฉพาะราศี{signs[x.sign]}ในหน้านี้
+										</p>
 										<small>
-											{x.id} / DD-ORIGINAL / {contentEdition}
+											ตำรา {sources.book[0]} / history / chakrathipani /{" "}
+											{evidence("book", v, "history").rule_id} / {x.id} /{" "}
+											{contentEdition}
+										</small>
+										<small>
+											คำแนะนำ DD-ORIGINAL / history / creative /{" "}
+											{evidence("original", v, "history").rule_id} / {x.id} /{" "}
+											{contentEdition}
 										</small>
 									</details>
 								</div>

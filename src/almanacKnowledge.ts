@@ -1,72 +1,7 @@
 import minutes from "./phase-minutes.json";
 import type { Topic } from "./reflections";
 
-// Hand checked against printed p.22 (scan 30), numbered by visible paragraph within sign on this page.
-// Only non-sensitive historical themes. A computed chart is a modern index, not a reconstruction of the old school's ephemeris.
-const folios = [
-	[
-		"เสาร์",
-		7,
-		"scorpio.p22.3",
-		"ตำราผูกดาวเสาร์ในราศีพิจิกกับการเปลี่ยนที่อยู่",
-		"ถ้ากำลังย้ายบ้าน สิ่งที่เสียดายที่สุดในย่านเดิมคืออะไร ที่ใหม่ยังให้สิ่งนั้นได้แค่ไหน",
-	],
-	[
-		"ราหู",
-		7,
-		"scorpio.p22.4",
-		"ต้นฉบับยกภาพคนทำสวนที่ชอบปลูกต้นไม้",
-		"งานแบบไหนที่คุณยอมดูแลทีละน้อยทุกวัน แม้ยังมองไม่เห็นผล",
-	],
-	[
-		"จันทร์",
-		8,
-		"sagittarius.2",
-		"ข้อความตอนนี้กล่าวถึงการทำประโยชน์ให้ผู้อื่น",
-		"เวลาช่วยใคร ลองถามก่อนว่าเขาอยากให้ช่วยลงมือหรือแค่อยากให้รับฟัง",
-	],
-	[
-		"พฤหัสบดี",
-		8,
-		"sagittarius.5",
-		"ผู้แต่งเน้นเรื่องความรู้ที่ติดตัวมา",
-		"เรื่องที่อธิบายให้คนเพิ่งเริ่มเข้าใจได้ง่ายที่สุด อาจเป็นเรื่องที่คุณรู้ลึกกว่าที่คิด",
-	],
-	[
-		"อาทิตย์",
-		9,
-		"capricorn.1",
-		"ตำราเชื่อมอาทิตย์ในราศีมังกรกับสติปัญญา",
-		"เมื่อต้องตัดสินใจเรื่องยาก ข้อมูลชิ้นไหนที่ทำให้เปลี่ยนใจจากคำตอบแรก",
-	],
-	[
-		"จันทร์",
-		9,
-		"capricorn.2",
-		"ผู้แต่งกล่าวถึงความรู้ที่คนรอบตัวมองเห็น",
-		"คำถามที่เพื่อนร่วมงานมักมาขอให้ช่วยตอบ บอกอะไรเกี่ยวกับความถนัดที่คนอื่นเห็นในตัวคุณ",
-	],
-	[
-		"พฤหัสบดี",
-		9,
-		"capricorn.5",
-		"บทนี้ใช้ภาพคนที่รับภาระงานของผู้ปกครองบ้านเมือง",
-		"ถ้าต้องรับงานแทนคนอื่น ส่วนไหนตัดสินใจเองได้ และส่วนไหนต้องให้เจ้าของงานยืนยัน",
-	],
-] as const;
-export function folioMatches(points: { name: string; sign: number }[]) {
-	return folios
-		.filter(([planet, sign]) =>
-			points.some((p) => p.name === planet && p.sign === sign),
-		)
-		.map(([name, sign, key, gloss, reflection]) => ({
-			name,
-			sign,
-			id: "chak.22." + key,
-			gloss,
-			reflection,
-		}));
-}
+export { folioMatches } from "./historical";
 
 const phaseNames = [
 	"จันทร์ดับ",

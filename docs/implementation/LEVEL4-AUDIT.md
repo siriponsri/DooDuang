@@ -22,3 +22,11 @@ Unit suite 116/116. Build succeeded with a large chunk warning. Lint succeeded w
 ## Closed editorial use
 
 The owner controls the review circle. Only the authorized API account owner can request a draft. An initial live call using the local workshop and synthetic notes returned a draft with both input sentences unchanged. No quality rating is inferred. The [provider terms](https://www.opentyphoon.ai/tac) require human review and restrict third-party access, training, dataset creation and competitive benchmarking. Keep raw drafts private. Internal application fixtures must be independently authored. Do not use API output to build those fixtures.
+
+### K5.1 application checks
+
+The workshop now uses 18 selected subjects with five general articles available to the editor. No personal question, editor draft, birth record or calculated chart enters a request to Typhoon. The editor sees whether a draft simply repeats the notes. Before using any draft, compare actors, conditions, units, timing, actions and negation against the two notes. The public workflow remains separate.
+
+The offline regression in tests/draft-boundaries.test.ts applies 60 deliberately unsupported additions to 18 internal note pairs, producing 1,080 invalid inputs. It also checks each unchanged pair and three broken versions per pair. Thirteen subjects are in the main partition and five in a separate regression partition. The transformations are shared, and both partitions are visible to developers. These tests measure application filters only. They do not constitute a blind test, 1,080 different user scenarios, provider output or a human language rating.
+
+Two further local live smoke requests with synthetic topics, one concerning a job change and one a reversible trial, preserved the two sentences verbatim. Combined with the earlier shared-goal check this shows connectivity to the selected model and no demonstrated improvement from rewriting. The calls did not use the deployed login path or test production latency.

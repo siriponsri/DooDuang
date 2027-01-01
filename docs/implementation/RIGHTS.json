@@ -1,5 +1,5 @@
 {
-  "contentEdition": "K5.0",
+  "contentEdition": "K5.1",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -280,7 +280,7 @@
     },
     {
       "file": "src/editorial.ts",
-      "sha256": "32d0897d6b30d8539c3a4c4b4bfe2c421ec76c0ed071e678195b22b7994c15b6"
+      "sha256": "a7d1aca2a342d3bd40d17e04677867ad45d9159693777495205ab170acb96c0c"
     },
     {
       "file": "src/thaiNotes.ts",
@@ -296,7 +296,7 @@
     },
     {
       "file": "src/workshop.ts",
-      "sha256": "d1b91beff8c2bc90a225c4cd2281bc025898fa92c053bc956d05b2f1d361814a"
+      "sha256": "c0c4dbe18fe6f03d96bb895d995159035681e0c17a5c88cd3e3a4f1ec572a676"
     },
     {
       "file": "src/engines.ts",
@@ -308,7 +308,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "23ee84714f892db96f00154aefe2742e49f62f501f87ecb37cf7ef78c153a2be"
+      "sha256": "a3a511973c9eb70cb000ef793d39e9a0f07270967c95815a04c877b0dcc2a809"
     },
     {
       "file": "public/method.html",
@@ -1486,67 +1486,67 @@
     {
       "id": "work.0",
       "source": "DD-ORIGINAL",
-      "sha256": "8001855b62bfa73048f0ac263e2297bd4637d91da7ac07db016f496ef9dfa357"
+      "sha256": "70d81fcba47b764a990928ba97358bd50dad535ccdef2f1c1a9ce6644027eadd"
     },
     {
       "id": "work.1",
       "source": "DD-ORIGINAL",
-      "sha256": "4e9c5596b100e2fcae031bba7228520348f2bf229e13c067324c1237effe98eb"
+      "sha256": "ae6c907957074b44a6e053a0694c5f48e5e9fdd0b6600c5df5fcb1d81c98871d"
     },
     {
       "id": "work.2",
       "source": "DD-ORIGINAL",
-      "sha256": "05e3ceca0efd4f0e431568d1c1802402eb95f6f9fbed1fb413f4e5c0796969ca"
+      "sha256": "50fa71ce080fa602bde8194464d89cd77f331b52bef1114e99eb7bc198868899"
     },
     {
       "id": "work.3",
       "source": "DD-ORIGINAL",
-      "sha256": "c243ca7be0033fafacc5f4a05a27907755d0894e4b3bb5035022a9f9ba5ab698"
+      "sha256": "92e6a17f93f401b1c5ff6934fedf56c1a01769eccdb93d408be967bf5000753a"
     },
     {
       "id": "work.4",
       "source": "DD-ORIGINAL",
-      "sha256": "6db5523f632633299862a51a1992bbf9516bbd1b6bcf31aea595412b04482d94"
+      "sha256": "eb58eb33643c71bae94e23f0d1d2752d6a44dcba7d02af41f87601df81a3b807"
     },
     {
       "id": "work.general",
       "source": "DD-ORIGINAL",
-      "sha256": "0308e6037647b270eb85acbd9271261020d525a109299564ceaa74b6d8de6966"
+      "sha256": "ce4ed2284a00e7b728e26f61511d0b49bdf7f4f111e11bf7cea57fafbd55f4fc"
     },
     {
       "id": "love.0",
       "source": "DD-ORIGINAL",
-      "sha256": "1d90b8d6ac73361e21e19d6730b24d6ab4bef60177ecd388b3129cade68b76f6"
+      "sha256": "7437ad5a8a460790b4a9bc412d1934d34e5b5b743e2330ece1327642d3d12d3b"
     },
     {
       "id": "love.1",
       "source": "DD-ORIGINAL",
-      "sha256": "f4fe33f8eca97e29c9f724b71f39be433aaee344216929eb82ba6e55d26dc161"
+      "sha256": "dbf91e9a14708946ad2a09bd7e6d65fb95c0dc730dce6bd10c232c00311056ec"
     },
     {
       "id": "love.2",
       "source": "DD-ORIGINAL",
-      "sha256": "2673a780281d464bb52566992bc7ad2eadef8dd697cf7e7853cab4d631dc787b"
+      "sha256": "86238588bab1c796e997f7ce62600536708f4c39a1e60f39311ce8f70e19afe0"
     },
     {
       "id": "love.3",
       "source": "DD-ORIGINAL",
-      "sha256": "ac5040764febec533d458cb3f5fff574dc3eaccedee9f2f4abb07ce27190eb7f"
+      "sha256": "5130e474f0b63d06f267c7f4865e0e0c804f7c3253753f8e1c3accb29e15ef6b"
     },
     {
       "id": "love.general",
       "source": "DD-ORIGINAL",
-      "sha256": "6c1ee199c0bf5467a45750071227d7aefd37d9f1deff841117771449b0b7b3ab"
+      "sha256": "ad31e49913686d70c1a45878512b5e628c3d7928bf9ae48381415d1a7f700ea5"
     },
     {
       "id": "money.0",
       "source": "DD-ORIGINAL",
-      "sha256": "272d4263628ffc3455c74c8bff859ad80c9de170c5f2b8afaf222a9bf9a9241b"
+      "sha256": "b3cca29f50385527bac55445d53bde212b02bae01801247384f366883879659c"
     },
     {
       "id": "money.1",
       "source": "DD-ORIGINAL",
-      "sha256": "778f2d28a2996fc6b89c24a26b5e10ba97f383e3cca4e748551907fcd78caae7"
+      "sha256": "473c17aa30a383c689336eb2b31b53e8ba32317c79e44a9fd8dc1462e41afee9"
     },
     {
       "id": "money.2",
@@ -1556,47 +1556,47 @@
     {
       "id": "money.general",
       "source": "DD-ORIGINAL",
-      "sha256": "8b0d1f3eb6ef296c8ffec810bd0e1220929df2a4eb1c7f45e7cdb38b276232ec"
+      "sha256": "73cd8553de1cb7cb21f7cdda8809e88986b16e6b3944a7ae243c0f0b7c1fa782"
     },
     {
       "id": "choice.0",
       "source": "DD-ORIGINAL",
-      "sha256": "9d25b538e4a6b444527293e496c2042e7b6c96ba73c050c4d9b5e95dfcd8685f"
+      "sha256": "0c5f04ad5f007132d92b61c5a4daa851d069600c1f14f48fee1bf630dfafff55"
     },
     {
       "id": "choice.1",
       "source": "DD-ORIGINAL",
-      "sha256": "bd5d273feacc0b7b03c4b4bac016ce38e70ba2d3e82c4c1378b5ec9f949e1fa9"
+      "sha256": "e49445afddc69645d16e32e558510ccb86528be1d12c928253ad094a46a32fd2"
     },
     {
       "id": "choice.2",
       "source": "DD-ORIGINAL",
-      "sha256": "880b15f03c846bb20271f397cb2bcd8015d9c64336d32867e3fe94592bcbe3d4"
+      "sha256": "95ae69cb5a2f547e33cddaf3b46c33975ee5b65a5290ef447b04b78784294b16"
     },
     {
       "id": "choice.general",
       "source": "DD-ORIGINAL",
-      "sha256": "8d3d5dd61cd5cfc8f4dd434fcfc71a359d8119831e69a1a1566b672115ec70d4"
+      "sha256": "20e9778789b9c7acd21541f3b53652d3445f187c801948dcc5124f3c4dafc0f3"
     },
     {
       "id": "today.0",
       "source": "DD-ORIGINAL",
-      "sha256": "857000d0940be9f141d6fa8a9c8dc53ec2c4d16bb551fbfa7902839ff397e1fc"
+      "sha256": "1d84f934aa3a681a02a7766339e74a1470b938f9ac2ea38747337bd2bdebaa2c"
     },
     {
       "id": "today.1",
       "source": "DD-ORIGINAL",
-      "sha256": "fec702915b61de091b2d4dc65af74e5bad30780512549852b156c397e960ab5d"
+      "sha256": "062a63a12930479e7feca0ffb10fefd10b03b225b88793741c08d3ecc103f57c"
     },
     {
       "id": "today.2",
       "source": "DD-ORIGINAL",
-      "sha256": "8ebc522b95e58fd671b1bbaa9656c761529eeed9683b182569203d41052a51e1"
+      "sha256": "bfacf5e1f0e153472fcea3037cca5953f19a99fa0e855551d4cdad1601569c5c"
     },
     {
       "id": "today.general",
       "source": "DD-ORIGINAL",
-      "sha256": "8db33c47015fdfd4f4c60489dc37a4c66a7974a97a1c473084d7976b011f303b"
+      "sha256": "d6112a0ec5c42069cd9ea733373f52639cb2ed7ffe0d6770263448bc8d2d8a9e"
     }
   ],
   "interpretations": {
@@ -1612,7 +1612,7 @@
     "id": 5700,
     "minimum": 248,
     "maximum": 362,
-    "sha256": "c3201005b0df8aea207ac8672b8697e502ff8366c9d086b710be311d715f3eff"
+    "sha256": "5dd5e9de6e3c5e0feff6e479c61289b27af9717e53e1f81c1f3f4a4336cd7e33"
   },
   "reportFonts": [
     {

@@ -243,6 +243,11 @@ export function Workshop({
 				{result &&
 					(result.draft ? (
 						<>
+							<h3>
+								{result.draft.text === editorial(topic, index).text
+									? "ข้อความตรงกับต้นฉบับทุกคำ"
+									: "ร่างที่ต้องตรวจเทียบกับต้นฉบับ"}
+							</h3>
 							<p>{result.draft.text}</p>
 							<small>
 								{result.draft.ids.join(" / ")} {result.ms} ms{" "}

@@ -102,7 +102,7 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await page.getByLabel("บริบท").selectOption("1");
 	await expect(
 		page.locator("article,section").filter({ hasText: "จากคลังความรู้" }).last(),
-	).toContainText("หัวหน้า");
+	).toContainText("ทักษะที่อยากพัฒนา");
 	await page.getByLabel("ผังสมมติ").selectOption("2");
 	await expect(page.getByText("thai.2", { exact: true })).toBeVisible();
 	await page.screenshot({ path: ".local/km-workshop.png" });

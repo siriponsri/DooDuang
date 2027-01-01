@@ -27,7 +27,7 @@ const correct = {
 	ids: sample.notes.map((x) => x.id),
 	text:
 		sample.notes[0].text +
-		" ถ้าปัญหาอยู่ที่วิธีทำงาน การย้ายทีมก็เป็นทางเลือก ควรเทียบสิ่งที่ทำเมื่อวาน",
+		" ควรแยกหน้าที่ที่อยากทำต่อกับหน้าที่ที่อยากเปลี่ยน แล้วดูว่างานใหม่ต่างจากงานเดิมตรงไหน",
 };
 const check = (x: unknown) =>
 	parseDraft(JSON.stringify([x]), [sample], guard)[0];
@@ -105,7 +105,7 @@ it("blocks missing anchors and an invented rewriting step across a locked premis
 	const first = sample.notes[0].text;
 	expect(intact(correct.text, first, "work", 0)).toBe(true);
 	expect(
-		intact(correct.text.replace("ย้ายทีม", "ย้ายงาน"), first, "work", 0),
+		intact(correct.text.replace("งานใหม่", "งานอื่น"), first, "work", 0),
 	).toBe(false);
 	expect(intact(correct.text + " อาจต้องเรียบเรียงใหม่", first, "work", 0)).toBe(
 		false,

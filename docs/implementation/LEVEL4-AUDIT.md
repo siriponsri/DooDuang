@@ -48,3 +48,15 @@ Scope is 23 of 96 possible single placements across these twelve signs and eight
 K5.3 adds 28 original comparison rules in src/synthesis.ts. Each rule depends on two specific existing editorial entries from distinct methods. A comparison requires matching text and IDs and exact birth time. Tradeoffs precede agreement, then use source order and consume each system at most once. The remaining notes stay visible separately. These are editorial choices, with no implied statistical independence or historical authority. Card draws are not evidence for these pairs. A case without a rule receives no paired conclusion.
 
 The report file keeps the selected entry in Keywords and the citation list in DooDuangEvidence in its information dictionary. It links to the original scan by page, without embedding external images or transmitting a report to a PDF service. Readers who follow a link open Wikimedia. Citations and the downloaded file can contain personal derived information.
+
+Legacy local previews with a single citation remain readable and deletable. The reader preserves the old string, labels its origin and leaves storage unmodified. Only the structured format can be newly saved. No legacy preview was on the previous public release.
+
+## Editorial imports and conflict checks
+
+In the knowledge tab, search the book by placement, page or phrase and inspect both dependencies of a comparison. Bundled historical content and comparison rules are read-only. The transfer format DooDuang.rules.1 covers administrator-written rules, preserving the content edition and active revision at export. It excludes model settings, prompts, authentication and reader data. It can include author names and unpublished writing. Keep it private.
+
+The editor validates the file locally, checks edition and schema, skips identical IDs with unchanged text and conditions, rejects conflicting IDs, and clears verification on newly imported rules. The preview is additive. The author must explicitly apply it to the draft, review rights and overlapping conditions, save, attest, test the entire configuration and reauthenticate to publish. The server enforces schema, authorization, rights receipt and release checks. IDs from an external file are untrusted. Condition overlap and exact duplicate text are flagged for review. Meaning and actual authorship still need a person. This tool cannot resolve contradictory meanings on its own. Restore a published configuration from its version history using the full scope.
+
+## Resilience checks
+
+Run node scripts/restore-test.mjs on a Node runtime with node:sqlite. It uses synthetic data and the actual migrations to create a separate local snapshot, check expiry and cleanup, compare revision data and check relational integrity. A local restore does not prove a Cloudflare restore. Do not restore a live database merely to test this path. Run node scripts/release-race.mjs on a newly created local DD_TEST_STORE fixture at port 18763 with the initial active revision. Each pair of simultaneous saves, publishes and rollbacks must produce one success and one conflict. This test writes only to the disposable local fixture.

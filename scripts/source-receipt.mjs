@@ -48,6 +48,8 @@ const original = [
 	"src/DeepReading.tsx",
 	"src/Notebook.tsx",
 	"src/savedText.ts",
+	"src/ruleBook.ts",
+	"src/RuleFiles.tsx",
 	...readdirSync("src/interpretations")
 		.filter((f) => f.endsWith(".ts"))
 		.sort()

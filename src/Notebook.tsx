@@ -141,6 +141,7 @@ export function Notebook() {
 										{current.page.passages.map((p, index) => (
 											<p key={String(index)}>
 												{p.title}{" "}
+												{p.legacy && <small>ที่มาตามฉบับเดิม {p.legacy}</small>}
 												{p.references.map((r) => (
 													<small key={r.rule_id + r.id}>
 														แหล่ง {r.source_id} ระบบ {r.system_id} สำนัก{" "}

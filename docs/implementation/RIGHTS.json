@@ -188,11 +188,19 @@
     },
     {
       "file": "src/Notebook.tsx",
-      "sha256": "30fab37ef11a85da5a7db34b8b10c896035cf53b5297f81261ba62df8897dde7"
+      "sha256": "b2ecadcad048b9bf78b053f1430ed47c703e29c1ca4b75c0d8bf1330ae14fb51"
     },
     {
       "file": "src/savedText.ts",
-      "sha256": "e6a0742f2f4e6e76d0c5dcf6d2cd3fd11b2f2e93fea3ca9ebe4420b03ff0dbde"
+      "sha256": "6e4aeb3922c60feba1e69ffe5808f0a17ac8ae8d2e20e5f1e53b18dea5b759b2"
+    },
+    {
+      "file": "src/ruleBook.ts",
+      "sha256": "46ca79a3d898f250f958efcd21cde9b957c29f4e8267bf837a85287105f5c459"
+    },
+    {
+      "file": "src/RuleFiles.tsx",
+      "sha256": "7f2e3b2333b65a5d899e1e310e32ec2d21e3d3d110b5a164520f7b7d352e13c8"
     },
     {
       "file": "src/interpretations/choiceActions.ts",

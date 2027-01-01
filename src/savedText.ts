@@ -9,7 +9,12 @@ export type Reference = {
 	content_version: string;
 	id: string;
 };
-export type Passage = { title: string; body: string; references: Reference[] };
+export type Passage = {
+	title: string;
+	body: string;
+	references: Reference[];
+	legacy?: string;
+};
 export type Page = {
 	date: string;
 	title: string;
@@ -98,7 +103,46 @@ export function readPage(storage: Storage, key: string): Page | null {
 	if (!raw || raw.length > 128000) return null;
 	try {
 		const page: unknown = JSON.parse(raw);
-		return isPage(page) ? page : null;
+		if (isPage(page)) {
+			// Never display extra fields injected into a current record.
+			for (const item of page.passages) delete item.legacy;
+			return page;
+		}
+		// Early local previews used a single text citation. Preserve the original
+		// string without inventing fields or rewriting anything in storage.
+		if (!page || typeof page !== "object") return null;
+		const { title, date, edition, passages } = page as Record<string, unknown>;
+		if (
+			!plain(title) ||
+			!plain(date) ||
+			!plain(edition) ||
+			!Array.isArray(passages) ||
+			!passages.length ||
+			passages.length > 100
+		)
+			return null;
+		if (
+			!passages.every(
+				(p) =>
+					p &&
+					plain(p.title) &&
+					plain(p.body) &&
+					plain(p.reference) &&
+					!("references" in p),
+			)
+		)
+			return null;
+		return {
+			title,
+			date,
+			edition,
+			passages: passages.map((p) => ({
+				title: p.title,
+				body: p.body,
+				legacy: p.reference,
+				references: [],
+			})),
+		};
 	} catch {
 		return null;
 	}

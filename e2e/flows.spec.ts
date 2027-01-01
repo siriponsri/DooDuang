@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { contentEdition } from "../src/catalog";
 const base =
 	process.env.DD_QA_URL ?? process.env.DD_LOCAL_URL ?? "http://127.0.0.1:18763";
 const target = base.startsWith("https://") ? "stage" : "local";
@@ -92,6 +93,60 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await button(page, "เข้าสู่ระบบ").click();
 	await expect(page.getByRole("heading", { name: "จัดการคำอ่าน" })).toBeVisible();
 	await button(page, "คลังความรู้").click();
+	await page.getByText("ค้นตำราและวิธีเทียบคำอ่าน").click();
+	await page
+		.getByLabel("ค้นด้วยดาว ราศี เลขหน้า หรือคำในบทอ่าน")
+		.fill("chak.22.sagittarius.2");
+	await expect(page.getByText(/พบข้อความจากตำรา 1 รายการ/)).toBeVisible();
+	await page.getByText("ค้นตำราและวิธีเทียบคำอ่าน").click();
+	await page.getByText("นำเข้าและส่งออกคำอ่านของผู้ดูแล").click();
+	const rules = [
+		{
+			id: "preview_entry",
+			system: "life",
+			topic: "work",
+			value: 1,
+			title: "หัวข้อทดลอง",
+			text: "ควรตรวจขอบเขตก่อนรับงาน",
+			source: "DD-ORIGINAL",
+			section: "บททดลองเรื่องงาน",
+			verified: true,
+			rights: "original",
+		},
+	];
+	await page
+		.getByLabel("เลือกไฟล์คลังคำอ่าน")
+		.setInputFiles({
+			name: "rules.json",
+			mimeType: "application/json",
+			buffer: Buffer.from(
+				JSON.stringify({
+					format: "DooDuang.rules.1",
+					edition: contentEdition,
+					base: 0,
+					rules,
+				}),
+			),
+		});
+	await expect(
+		page
+			.locator("[data-km-row] input")
+			.and(page.locator('[value="หัวข้อทดลอง"]')),
+	).toHaveCount(0);
+	await button(page, "เพิ่มรายการใหม่ลงในร่าง").click();
+	const imported = page
+		.locator("[data-km-row]")
+		.filter({ has: page.locator('[value="หัวข้อทดลอง"]') });
+	await expect(imported.getByRole("checkbox")).not.toBeChecked();
+	const download = page.waitForEvent("download");
+	await button(page, "ส่งออกคำอ่านในร่าง").click();
+	const downloaded = JSON.parse(
+		readFileSync(await (await download).path(), "utf8"),
+	);
+	expect(downloaded.rules).toContainEqual({ ...rules[0], verified: false });
+	await imported.getByRole("button", { name: "ลบรายการ" }).click();
+	await expect(imported).toHaveCount(0);
+	await page.getByText("นำเข้าและส่งออกคำอ่านของผู้ดูแล").click();
 	await page.getByText(/เปิดดูบทอ่านตามสถานการณ์/).click();
 	const deep = page.locator("#situations");
 	await deep.getByLabel("เรื่องที่สนใจ").selectOption("today.18");

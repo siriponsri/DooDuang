@@ -1,4 +1,5 @@
 import { Workshop, RuleCondition, Library } from "./WorkshopUI";
+import { RuleFiles } from "./RuleFiles";
 import { credential } from "./credential";
 import { ownerStatement } from "./policy";
 import { useState, useCallback, useEffect } from "react";
@@ -218,6 +219,16 @@ export default function Admin() {
 	);
 	const deckInvalid =
 		c.custom.length > 0 && !custom.safeParse(c.custom).success;
+	const tooLarge =
+		new TextEncoder().encode(
+			JSON.stringify({
+				action: "save",
+				generation: s.generation,
+				scope,
+				body: c,
+				target,
+			}),
+		).length > 58000;
 	const steps = c[mode];
 	function replace(i: number, x: Partial<Step>) {
 		change({ [mode]: steps.map((a, j) => (j === i ? { ...a, ...x } : a)) });
@@ -628,6 +639,16 @@ export default function Admin() {
 				{tab === 2 && (
 					<>
 						<Library />
+						<RuleFiles
+							draft={c.rules}
+							active={s.active.rules}
+							revision={s.id}
+							apply={(rules) => {
+								change({ rules });
+								search("");
+								publishScope("all");
+							}}
+						/>
 						<details>
 							<summary>แหล่งคำนวณที่ใช้</summary>
 							{Object.values(sources).map((x) => (
@@ -960,6 +981,11 @@ export default function Admin() {
 				)}
 				<section id="release-actions">
 					<h2>ก่อนเผยแพร่</h2>
+					{tooLarge && (
+						<p role="alert">
+							ร่างนี้ใหญ่เกินกว่าที่ระบบจะบันทึกได้ กรุณาลดข้อความหรือจำนวนรายการก่อนบันทึก
+						</p>
+					)}
 					{incomplete && (
 						<p role="alert">
 							กรอกชื่อและบทอ่านของ “{incomplete.title}”
@@ -982,7 +1008,7 @@ export default function Admin() {
 						<button
 							type="button"
 							className="primary"
-							disabled={!!incomplete || deckInvalid}
+							disabled={!!incomplete || deckInvalid || tooLarge}
 							onClick={() => action("save")}
 						>
 							บันทึกร่าง

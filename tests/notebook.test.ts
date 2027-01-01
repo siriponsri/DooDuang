@@ -75,6 +75,32 @@ it("persists only selected text and removes only notebook keys", () => {
 	expect(listPages(store)).toEqual([key2]);
 	expect(store.getItem("profile")).toBe("preserved");
 });
+it("opens an early local copy without modifying storage or inventing citation fields", () => {
+	const store = memory(),
+		key = prefix + "preview";
+	const raw = JSON.stringify({
+		...page,
+		passages: [
+			{
+				title: "ไพ่",
+				body: "ชะลอการตัดสินใจ",
+				reference: "DD-ORIGINAL / tarot / major-9 / K5.1",
+			},
+		],
+	});
+	store.setItem(key, raw);
+	const previous = readPage(store, key);
+	expect(previous?.passages[0]).toEqual({
+		title: "ไพ่",
+		body: "ชะลอการตัดสินใจ",
+		legacy: "DD-ORIGINAL / tarot / major-9 / K5.1",
+		references: [],
+	});
+	expect(store.getItem(key)).toBe(raw);
+	expect(() => savePage(store, previous!)).toThrow();
+	removePages(store, [key]);
+	expect(store.getItem(key)).toBeNull();
+});
 it("keeps damaged records deletable without treating them as pages", () => {
 	const store = memory();
 	for (const raw of [

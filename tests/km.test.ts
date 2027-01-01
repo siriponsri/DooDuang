@@ -1,5 +1,11 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { guard, topics } from "../src/catalog";
+import {
+	contentEdition,
+	sourceEdition,
+	evidence,
+	guard,
+	topics,
+} from "../src/catalog";
 import { km } from "../src/config";
 import {
 	intent,
@@ -39,7 +45,10 @@ it("requires exact evidence order, shape and safe draft text", () => {
 		{ ...correct, prompt: 1 },
 		null,
 		...[
-			"คุณควร", "ลอง", "ทำใจให้สบาย", "ดาวเสาร์อยู่เรือน",
+			"คุณควร",
+			"ลอง",
+			"ทำใจให้สบาย",
+			"ดาวเสาร์อยู่เรือน",
 			"หวย",
 			"เลขเด็ด",
 			"https://",
@@ -62,13 +71,11 @@ it("synthetic lab cannot receive raw questions or chart data", async () => {
 	])
 		expect(labRequest.safeParse({ ...fixture, ...extra }).success).toBe(false);
 	expect(status(env, "typhoon").allowed).toBe(false);
-	const fn = vi
-		.fn()
-		.mockResolvedValue(
-			Response.json({
-				choices: [{ message: { content: JSON.stringify([correct]) } }],
-			}),
-		);
+	const fn = vi.fn().mockResolvedValue(
+		Response.json({
+			choices: [{ message: { content: JSON.stringify([correct]) } }],
+		}),
+	);
 	vi.stubGlobal("fetch", fn);
 	expect(
 		(await workshop({ ...env, TYPHOON_LAB: undefined }, fixture)).status,
@@ -81,8 +88,11 @@ it("synthetic lab cannot receive raw questions or chart data", async () => {
 		"https://api.opentyphoon.ai/v1/chat/completions",
 	);
 	expect(fn.mock.calls[0][1].body).not.toContain("fake-test");
-	expect(JSON.parse(fn.mock.calls[0][1].body).messages[0]).toMatchObject({role:"system",content:expect.stringContaining("บุคคลที่สาม")});
-expect(fn.mock.calls[0][1].redirect).toBe("error");
+	expect(JSON.parse(fn.mock.calls[0][1].body).messages[0]).toMatchObject({
+		role: "system",
+		content: expect.stringContaining("บุคคลที่สาม"),
+	});
+	expect(fn.mock.calls[0][1].redirect).toBe("error");
 });
 it("lab fails closed on malformed, exhausted and rate limited replies", async () => {
 	vi.stubGlobal(
@@ -168,4 +178,19 @@ it("uses actual effort star and specific slots in bases eight and nine", () => {
 	expect(result[2].fact).toContain("สักกะ ได้ " + g.rows[8][1]);
 	expect(thaiFocus({ ...th, taksa: [] }, null, "love")).toEqual([]);
 });
-expect(check({...correct,text:"ดวงชะตาจะนำมาซึ่งโอกาสในการเริ่มต้นใหม่"})).toBeFalsy();
+expect(
+	check({ ...correct, text: "ดวงชะตาจะนำมาซึ่งโอกาสในการเริ่มต้นใหม่" }),
+).toBeFalsy();
+it("keeps content edition independent of workflow changes and scopes custom cards", () => {
+	for (const revision of [3, 9]) {
+		for (const key of ["original", "tarot"] as const)
+			expect(evidence(key, revision, "tarot")).toMatchObject({
+				content_version: contentEdition,
+				configuration_revision: revision,
+			});
+		expect(evidence("original", revision, "custom").content_version).toBe(
+			sourceEdition("custom", revision),
+		);
+	}
+	expect(sourceEdition("custom", 3)).not.toBe(sourceEdition("custom", 9));
+});

@@ -2,7 +2,14 @@ import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 const manifest = JSON.parse(readFileSync("package-lock.json"));
 function hash(file) {
-	return createHash("sha256").update(readFileSync(file)).digest("hex");
+	const data = readFileSync(file);
+	return createHash("sha256")
+		.update(
+			file.endsWith(".txt")
+				? data.toString("utf8").replace(/\r\n/g, "\n")
+				: data,
+		)
+		.digest("hex");
 }
 const packages = Object.entries(manifest.packages)
 	.filter(([dir, p]) => dir && !p.dev)
@@ -58,7 +65,9 @@ const original = [
 		.digest("hex"),
 }));
 const { decks } = await import("../src/cards.ts");
-const { sources, rules, editorial } = await import("../src/catalog.ts");
+const { sources, rules, editorial, contentEdition } = await import(
+	"../src/catalog.ts"
+);
 const inventory = Object.entries(decks).flatMap(([deck, cards]) =>
 	cards.map((card, i) => ({
 		id: card.id,
@@ -81,6 +90,7 @@ const methods = Object.entries(rules).flatMap(([key, ids]) =>
 console.log(
 	JSON.stringify(
 		{
+			contentEdition,
 			packages,
 			original,
 			methods,

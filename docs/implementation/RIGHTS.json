@@ -1,4 +1,5 @@
 {
+  "contentEdition": "K2.2",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -203,7 +204,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "a11aa5e44d35b3220d0df6e59cb4baf5fa1e0841d004d677a1ea2b81bc7a63b5"
+      "sha256": "3b33e24c53c3fbb0c469f3c4cfb7d15e6064feb4d59c004001f43bb6346162bb"
     },
     {
       "file": "src/reflections.ts",
@@ -231,7 +232,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "790d13293e16a008e28d46ba527985c98a5705dd8000de3acdbb557e757b7fe8"
+      "sha256": "23d6ff80d5f14e5b1ac1782439b6a408460ed22af4a345445ab61cf5838672cf"
     },
     {
       "file": "public/method.html",

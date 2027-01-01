@@ -15,6 +15,8 @@ import {
 	type Profile,
 } from "./engines";
 import {
+	contentEdition,
+	sourceEdition,
 	evidence,
 	systems,
 	deckNames,
@@ -107,7 +109,8 @@ export function Evidence({
 						<br />
 						<small>
 							{e.source_id} / {e.system_id} / {e.school_id} / {e.rule_id} /{" "}
-							{e.engine_version} / K2.1 ตั้งค่า {v}
+							{e.engine_version} / เนื้อหา {e.content_version} / การตั้งค่าฉบับ{" "}
+							{e.configuration_revision}
 						</small>
 					</p>
 				);
@@ -333,7 +336,7 @@ export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 	]);
 	const snapshot = groups.map(([system_id, keys, values]) => ({
 		system_id,
-		content_version: "K2.1",
+		content_version: sourceEdition(system_id, r.version),
 		configuration_revision: r.version,
 		as_of: q.day,
 		assumptions:
@@ -576,7 +579,12 @@ export function Reading({
 						pageTitle: "แหล่งอ้างอิงและวิธีอ่าน",
 						newPage: true,
 						body: [
-							"เนื้อหา K2.1   การตั้งค่าฉบับ " + r.version + "   " + reading.id,
+							"เนื้อหา " +
+								contentEdition +
+								"   การตั้งค่าฉบับ " +
+								r.version +
+								"   " +
+								reading.id,
 							...sourceKeys.map((s) => {
 								const e = evidence(s, v);
 								return e.title + "   " + e.source_id + "   " + e.rule_id;
@@ -590,6 +598,9 @@ export function Reading({
 								.map((n) => n.source + "   " + n.rule + "   " + n.id),
 							...(q.deck === "tarot"
 								? ["คำอ่านไพ่ฉบับภาษาไทย DD-ORIGINAL cards.thai-individual.v2"]
+								: []),
+							...(q.deck === "custom"
+								? ["สำรับผู้ดูแล " + r.credit + " " + sourceEdition(q.deck, v)]
 								: []),
 							...r.cards.map(
 								(x) => cardTitle(q.deck, x) + "   " + q.deck + "   " + x.id,
@@ -716,7 +727,9 @@ export function Reading({
 						<p key={n.id}>
 							<b>{caption[n.system]}</b> {n.text}
 							<br />
-							<small>DD-ORIGINAL / {n.id} / K2.1</small>
+							<small>
+								DD-ORIGINAL / {n.id} / {contentEdition}
+							</small>
 						</p>
 					))}
 					{anchors.map((n) => (
@@ -730,7 +743,7 @@ export function Reading({
 								<a href={n.url} target="_blank" rel="noreferrer">
 									{n.anchor} ที่มาของชื่อช่อง
 								</a>{" "}
-								DD-ORIGINAL / {n.id} / K2.1
+								DD-ORIGINAL / {n.id} / {contentEdition}
 							</small>
 						</p>
 					))}
@@ -741,12 +754,12 @@ export function Reading({
 							{n.text}
 							<br />
 							<small>
-								{n.source} / {n.rule} DD-ORIGINAL / {n.id} / K2.1
+								{n.source} / {n.rule} DD-ORIGINAL / {n.id} / {contentEdition}
 							</small>
 						</p>
 					))}
 					<small>
-						DD-ORIGINAL / {reading.id} / K2.1
+						DD-ORIGINAL / {reading.id} / {contentEdition}
 						{first && " " + first.id}
 					</small>
 				</details>
@@ -862,7 +875,7 @@ export function Reading({
 			{r.rules.map((x) => (
 				<p key={x.id}>
 					<b>{x.title}</b> {x.text} ({x.id} / {x.system} / creative / {x.source}{" "}
-					/ {x.section} / KM {v})
+					/ {x.section} / เนื้อหาผู้ดูแลฉบับ {v})
 				</p>
 			))}
 			<section>

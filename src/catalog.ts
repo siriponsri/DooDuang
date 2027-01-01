@@ -182,6 +182,11 @@ export const editorial: Record<string, string[]> = {
 	chinese_cards: ["chinese.original"],
 	custom: ["deck.original-approved"],
 };
+// Bump this edition only when bundled editorial content changes.
+export const contentEdition = "K2.2";
+export function sourceEdition(system: string, revision: number) {
+	return system === "custom" ? "admin-" + revision : contentEdition;
+}
 export function evidence(s: Source, version: number, system: string = s) {
 	const [
 		source_id,
@@ -202,7 +207,8 @@ export function evidence(s: Source, version: number, system: string = s) {
 			? (editorial[system] ?? rules.original)
 			: rules[s]
 		).join(", "),
-		content_version: version,
+		content_version: sourceEdition(system, version),
+		configuration_revision: version,
 		title,
 		creator,
 		uri,

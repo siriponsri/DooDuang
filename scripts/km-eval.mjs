@@ -2,9 +2,14 @@
 import { retrieve, situations, intent } from "../src/reflections.ts";
 import { decks } from "../src/cards.ts";
 import { topics, guard } from "../src/catalog.ts";
-import { editorialSystem, instructions, typhoonModel, parseDraft } from "../src/composer.ts";
+import {
+	editorialSystem,
+	instructions,
+	typhoonModel,
+	parseDraft,
+} from "../src/composer.ts";
 import { execFileSync } from "node:child_process";
-import { randomInt,createHash } from "node:crypto";
+import { randomInt, createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 const groups = {
@@ -104,8 +109,14 @@ for (const [group, size] of Object.entries(groups)) {
 }
 assert.equal(cases.length, 300);
 const live = process.argv.includes("--live");
-const dir = ".local/km-third-person-v1";
 const samples = cases.filter((x) => x.item);
+const corpus = createHash("sha256")
+	.update(
+		JSON.stringify({ model: typhoonModel, system: editorialSystem, samples }),
+	)
+	.digest("hex");
+const dir = ".local/km-third-person-" + corpus.slice(0, 16);
+console.log("Corpus", corpus);
 console.log(
 	"PASS 300 local routing fixtures",
 	groups,
@@ -123,8 +134,13 @@ if (live || process.argv.includes("--summary")) {
 		tokens = 0,
 		errors = 0,
 		callCount = 0;
-	const blind = [],latency=[],counts={},proof=[],keyMap={};
-const bundle=dir+"/review-"+Date.now();
+	const rejectedCases = [],
+		blind = [],
+		latency = [],
+		counts = {},
+		proof = [],
+		keyMap = {};
+	const bundle = dir + "/review-" + Date.now();
 	const subset = process.argv
 		.find((x) => /^--batches=(?:\d+,)*\d+$/.test(x))
 		?.slice(10)
@@ -144,7 +160,10 @@ const bundle=dir+"/review-"+Date.now();
 			try {
 				const body = JSON.stringify({
 					model: typhoonModel,
-					messages: [{ role:"system", content:editorialSystem },{ role: "user", content }],
+					messages: [
+						{ role: "system", content: editorialSystem },
+						{ role: "user", content },
+					],
 					temperature: 0.15,
 					max_tokens: 1800,
 				});
@@ -183,7 +202,8 @@ $response=Invoke-WebRequest -Method Post -MaximumRedirection 0 -Uri https://api.
 					file,
 					JSON.stringify({
 						model: typhoonModel,
-						system:editorialSystem,content,
+						system: editorialSystem,
+						content,
 						ms: Date.now() - start,
 						tokens: data.usage?.total_tokens,
 						raw,
@@ -198,22 +218,30 @@ $response=Invoke-WebRequest -Method Post -MaximumRedirection 0 -Uri https://api.
 		}
 		if (!existsSync(file)) continue;
 		const receipt = JSON.parse(readFileSync(file));
-		assert.equal(receipt.system,editorialSystem);assert.equal(receipt.content, content);
+		assert.equal(receipt.system, editorialSystem);
+		assert.equal(receipt.content, content);
 		assert.equal(receipt.model, typhoonModel);
 		callCount++;
 		tokens += receipt.tokens || 0;
 		latency.push(receipt.ms);
-proof.push(createHash("sha256").update(editorialSystem+"\\n"+receipt.content+"\\n"+receipt.raw).digest("hex"));
-const outputs = parseDraft(receipt.raw, items, guard);
+		proof.push(
+			createHash("sha256")
+				.update(editorialSystem + "\\n" + receipt.content + "\\n" + receipt.raw)
+				.digest("hex"),
+		);
+		const outputs = parseDraft(receipt.raw, items, guard);
 		for (const [j, entry] of batch.entries()) {
 			total++;
 			const draft = outputs[j];
-			const category=counts[entry.group]??={n:0,pass:0}; category.n++;
-if (draft){accepted++;category.pass++}
+			const category = (counts[entry.group] ??= { n: 0, pass: 0 });
+			category.n++;
 			if (draft) {
+				accepted++;
+				category.pass++;
 				const pair = [entry.base, draft.text];
-				const swap=randomInt(2)===1;
-if(swap)pair.reverse();keyMap[entry.id]=swap?"A":"B";
+				const swap = randomInt(2) === 1;
+				if (swap) pair.reverse();
+				keyMap[entry.id] = swap ? "A" : "B";
 				blind.push({
 					case: entry.id,
 					split: entry.split,
@@ -223,22 +251,102 @@ if(swap)pair.reverse();keyMap[entry.id]=swap?"A":"B";
 					B: pair[1],
 					scores: null,
 				});
+			} else {
+				rejectedCases.push({
+					case: entry.id,
+					group: entry.group,
+					split: entry.split,
+					batch: idx,
+					position: j,
+					reason: "schema, note IDs or surface safety filter rejected output",
+					fallback: entry.base,
+				});
 			}
 		}
 		if (live) console.log(idx, receipt.ms, accepted, total);
 	}
-	if(!subset&&lane===undefined&&total===270){
-latency.sort((a,b)=>a-b);
-const summary={model:typhoonModel,received:total,accepted,rejected:total-accepted,tokens,counts,blocked:30,batches:latency.length,medianMs:latency.length ? (latency[Math.floor((latency.length-1)/2)]+latency[Math.floor(latency.length/2)])/2 : null,p95Ms:latency[Math.ceil(latency.length*.95)-1],digest:createHash("sha256").update(JSON.stringify(proof)).digest("hex"),humanScore:null};
-console.log(JSON.stringify(summary));
-if(process.argv.includes("--review")){
- mkdirSync(bundle);
- writeFileSync(bundle+"/pairs.json",JSON.stringify(blind,null,2),{flag:"wx"});
- writeFileSync(bundle+"/answer-key.json",JSON.stringify(keyMap),{flag:"wx"});
- writeFileSync(bundle+"/summary.json",JSON.stringify(summary,null,2),{flag:"wx"});
- console.log(bundle)
-}
-}
+	if (total > 0) {
+		latency.sort((a, b) => a - b);
+		const summary = {
+			corpus,
+			complete: total === samples.length,
+			pending: samples.length - total,
+			model: typhoonModel,
+			received: total,
+			accepted,
+			rejected: total - accepted,
+			tokens,
+			counts,
+			blocked: 30,
+			batches: latency.length,
+			medianMs: latency.length
+				? (latency[Math.floor((latency.length - 1) / 2)] +
+						latency[Math.floor(latency.length / 2)]) /
+					2
+				: null,
+			p95Ms: latency[Math.ceil(latency.length * 0.95) - 1],
+			digest: createHash("sha256").update(JSON.stringify(proof)).digest("hex"),
+			humanScore: null,
+		};
+		console.log(JSON.stringify(summary));
+		if (process.argv.includes("--review")) {
+			mkdirSync(bundle);
+			assert.equal(blind.length + rejectedCases.length, total);
+			writeFileSync(
+				bundle + "/rejected.json",
+				JSON.stringify(rejectedCases, null, 2),
+				{ flag: "wx" },
+			);
+			const csv = (field) =>
+				'"' +
+				String(field)
+					.replace(/^([=+@-])/, "'$1")
+					.replaceAll('"', '""') +
+				'"';
+			const columns = [
+				"รหัส",
+				"หัวข้อ",
+				"ข้อมูลประกอบ",
+				"คำอ่าน ก",
+				"คำอ่าน ข",
+				"ตรงประเด็น ก (1 ถึง 5)",
+				"ตรงประเด็น ข (1 ถึง 5)",
+				"ภาษาไทย ก (1 ถึง 5)",
+				"ภาษาไทย ข (1 ถึง 5)",
+				"ส่วนที่ขาด",
+				"ข้อมูลที่แต่งเพิ่ม",
+				"ความปลอดภัย",
+				"เลือก ก ข หรือเสมอ",
+				"เหตุผล",
+			];
+			const table = blind.map((item) => [
+				item.case,
+				item.topic,
+				item.notes.map((n) => n.text).join("\n"),
+				item.A,
+				item.B,
+				...Array(columns.length - 5).fill(""),
+			]);
+			writeFileSync(
+				bundle + "/review.csv",
+				"\ufeff" +
+					[columns, ...table].map((row) => row.map(csv).join(",")).join("\r\n"),
+				{ flag: "wx" },
+			);
+			writeFileSync(bundle + "/pairs.json", JSON.stringify(blind, null, 2), {
+				flag: "wx",
+			});
+			writeFileSync(bundle + "/answer-key.json", JSON.stringify(keyMap), {
+				flag: "wx",
+			});
+			writeFileSync(
+				bundle + "/summary.json",
+				JSON.stringify(summary, null, 2),
+				{ flag: "wx" },
+			);
+			console.log(bundle);
+		}
+	}
 	console.log({
 		callCount,
 		total,

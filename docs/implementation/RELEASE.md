@@ -1,6 +1,15 @@
 # Release evidence
 
-## Tested runtime
+## Illustrated reader, staging only
+
+On 1 January 2027 the project staging Worker served d24e07e4092158b3ec0d381b65de32593513c22c. The health endpoint matched the pinned revision. The staging D1 identifier, cleanup schedule and session binding were checked. Both the Typhoon secret and enablement flag were absent. A fresh guest had five general readings and one independent overview. The prior deployment remains the rollback target for this environment. There was no database migration.
+
+* Local candidate 5556f8b passed 98 unit and 12 browser tests. The API harness covered both quota orders, replay, concurrent final reservations, origin checks and logout. HTML contrast measurement at widths 320, 390, 1366 and 1920 returned a minimum of 6.84 across 48 samples. It excludes art, SVG and browser-native widgets. The test server reached its abuse counter after repeated runs. Only an exhausted local test counter was cleared. Login tests were repeated after the window changed. No production thresholds were changed.
+* A read-only review admitted isolated synthetic staging and found a mismatch between the content edition and administrator revision. The correction at d24e07e passed 99 unit tests and seven focused local browser checks. The build and error-level lint passed. Large lazy JavaScript chunks for the calculation engines and PDF generator remain.
+* Live Chromium checks on staging passed three tests in 35.9 seconds. Nine cases are configured for local use only. Coverage included a 320 pixel overview and download, a 390 pixel reading and replay, and an administrator editing a draft, testing, publishing, observing guest behavior, reverting and signing out. The synthetic account was removed. The staging PDF contained five pages, the two TH Sarabun New faces, 64 drawing items and zero raster images.
+* Staging does not establish production readiness. Language evaluation, research source review and production account setup remain open. No guest-facing Typhoon service is enabled.
+
+## Earlier tested runtime
 
 The implementation was inspected at the local candidate e2f4505. The public release is a normal forward replacement based on 6d8f2a37b29e710e6822a10f18bc1c526c0fa106. Internal instructions, initial design briefs, machine paths and account details are kept separately. Runtime identity can be compared using the Git tree IDs for src, public and migrations. See /api/health for the deployed revision.
 

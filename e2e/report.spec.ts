@@ -258,6 +258,7 @@ test("compares actual matching notes, opens a primary source and downloads a cit
 		.filter({ hasText: "ผังไทย กับ ผังตะวันตก" });
 	await pair.locator(":scope > summary").click();
 	await expect(pair).toContainText("ผังไทย กับ ผังตะวันตก");
+	await expect(pair).toContainText("สองมุมมองจากข้อมูลเดียวกัน");
 	await page
 		.locator(".overview-lead")
 		.screenshot({ path: ".local/level4/comparison.png" });

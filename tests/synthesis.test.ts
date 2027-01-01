@@ -30,7 +30,7 @@ it("prioritizes tradeoffs, uses no vote count and keeps unsupported combinations
 	);
 	expect(matched.map((x) => x.id)).toEqual(["pair.trial-rest"]);
 	expect(
-		synthesize(retrieve("today", -1, { thai: 0, western: 0 }).notes, true),
+		synthesize(retrieve("today", -1, { thai: 0, western: 6 }).notes, true),
 	).toEqual([]);
 	expect(
 		synthesize([{ id: "life.0", system: "life", text: angles.life[0] }], true),
@@ -79,4 +79,18 @@ it("exercises actual exact-time and unknown-time charts", () => {
 			true,
 		).folios.map((x) => x.id),
 	).toEqual(["chak.20.leo.3", "chak.22.sagittarius.2"]);
+});
+
+it("compares both observed Sun combinations for each sign without counting a second vote", () => {
+	for (let thai = 0; thai < 12; thai++)
+		for (const western of [thai, (thai + 1) % 12]) {
+			const { notes } = retrieve("today", -1, { thai, western });
+			const read = synthesize(notes, true);
+			expect(read).toHaveLength(1);
+			expect(read[0].notes.map((n) => n.id).sort()).toEqual([
+				"thai." + thai,
+				"western." + western,
+			]);
+			expect(synthesize(notes, false)).toEqual([]);
+		}
 });

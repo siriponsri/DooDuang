@@ -76,7 +76,7 @@ it("distinguishes same output, overlapping rules, disjoint values and topic filt
 	).toBe(false);
 });
 
-it.each(["K5.3", "K5.4", "K5.5"])(
+it.each(["K5.3", "K5.4", "K5.5", "K5.6"])(
 	"imports %s editorial files as unverified drafts under the current schema",
 	(edition) => {
 		const old = { ...JSON.parse(ruleFile([rule], 9)), edition };

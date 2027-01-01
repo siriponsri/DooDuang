@@ -218,7 +218,7 @@ export const editorial: Record<string, string[]> = {
 	custom: ["deck.original-approved"],
 };
 // Bump this edition only when bundled editorial content changes.
-export const contentEdition = "K5.6";
+export const contentEdition = "K5.7";
 export function sourceEdition(system: string, revision: number) {
 	return system === "custom" ? "admin-" + revision : contentEdition;
 }

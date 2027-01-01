@@ -566,6 +566,11 @@ export function Reading({
 			x.notes.map((n) => caption[n.system]).join(" กับ ") +
 			(x.kind === "balance" ? " เน้นคนละด้าน" : " มีข้อคิดร่วมกัน"),
 		body: x.text,
+		sharedSun: x.notes.every(
+			(n) => n.system === "thai" || n.system === "western",
+		)
+			? "ทั้งสองผังอ่านดวงอาทิตย์จากวันและเวลาเกิดชุดเดียวกัน จึงเป็นสองมุมมองจากข้อมูลเดียวกัน"
+			: "",
 		notes: x.notes,
 		references: [
 			ref("synthesis", "reflection.pair.v1", x.id),
@@ -871,6 +876,7 @@ export function Reading({
 									body: [
 										x.body,
 										...x.notes.map((n) => caption[n.system] + "   " + n.text),
+										...(x.sharedSun ? [x.sharedSun] : []),
 									],
 								})),
 								...(book.length
@@ -954,7 +960,10 @@ export function Reading({
 										<b>{caption[n.system]}</b> {n.text}
 									</p>
 								))}
-								<p>ข้อสรุปนี้มาจากการเทียบคำแนะนำของ DooDuang ทั้งสองข้อ</p>
+								<p>
+									{x.sharedSun ||
+										"ข้อสรุปนี้มาจากการเทียบคำแนะนำของ DooDuang ทั้งสองข้อ"}
+								</p>
 								<details>
 									<summary>ที่มาของข้อสรุป</summary>
 									{x.references.map((r) => (
@@ -968,7 +977,7 @@ export function Reading({
 						{!combined.length && reading.notes.length > 1 && (
 							<small>
 								{c.exact
-									? "แต่ละวิธีให้ข้อคิดคนละเรื่อง จึงแยกคำแนะนำไว้ตามวิธีอ่าน"
+									? "ยังไม่มีบทที่เทียบผลคู่นี้ จึงแยกคำแนะนำไว้ตามวิธีอ่าน"
 									: "เมื่อเวลาเกิดไม่แน่ชัด จะแยกอ่านแต่ละวิธี"}
 							</small>
 						)}

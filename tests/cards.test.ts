@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { decks, draw, type Card } from "../src/cards";
+import { fitsVoice } from "../src/thaiVoice";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -16,6 +17,22 @@ function stubRandom(words: number[]) {
 }
 
 describe("card catalogs", () => {
+	it("keeps 216 distinct plain-language readings without the known invented scenes", () => {
+		const texts = Object.values(decks)
+			.flat()
+			.flatMap((x) => (x.reverse ? [x.meaning, x.reverse] : [x.meaning]));
+		expect(texts.length).toBe(216);
+		expect(new Set(texts).size).toBe(216);
+		for (const t of texts) {
+			expect(fitsVoice(t), t).toBe(true);
+			expect(t).not.toMatch(
+				/ไฟเริ่มติดแล้ว|งานส่วนแรกส่งออกไปแล้ว|งานถึงจุดที่ควรฉลอง|คนในทีมต้องการ|ได้สิ่งที่ขอแล้ว|ผลงานเริ่มเป็นที่เห็น|ภาพครอบครัวที่อยากเห็น|[a-zA-Z0-9]/u,
+			);
+		}
+		expect(decks.tarot.find((x) => x.id === "wands-03")?.meaning).toMatch(
+			/^ถ้าส่งงานต่อ/,
+		);
+	});
 	it("contains 78 uniquely named RWS cards with upright and reversed Thai meanings", () => {
 		expect(decks.tarot).toHaveLength(78);
 		expect(new Set(decks.tarot.map((card) => card.name)).size).toBe(78);

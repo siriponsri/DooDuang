@@ -211,14 +211,14 @@ export const editorial: Record<string, string[]> = {
 	life: ["life.reflect", "graph.compare"],
 	bazi: ["day-master.reflect"],
 	symbols: ["digit.date-fold31"],
-	tarot: ["cards.thai-individual.v2"],
-	lenormand: ["cards.thai-symbol"],
-	oracle: ["oracle.original"],
-	chinese_cards: ["chinese.original"],
+	tarot: ["cards.thai-individual.v3"],
+	lenormand: ["cards.thai-symbol.v2"],
+	oracle: ["oracle.original.v2"],
+	chinese_cards: ["chinese.original.v2"],
 	custom: ["deck.original-approved"],
 };
 // Bump this edition only when bundled editorial content changes.
-export const contentEdition = "K5.3";
+export const contentEdition = "K5.4";
 export function sourceEdition(system: string, revision: number) {
 	return system === "custom" ? "admin-" + revision : contentEdition;
 }

@@ -57,6 +57,10 @@ In the knowledge tab, search the book by placement, page or phrase and inspect b
 
 The editor validates the file locally, checks edition and schema, skips identical IDs with unchanged text and conditions, rejects conflicting IDs, and clears verification on newly imported rules. The preview is additive. The author must explicitly apply it to the draft, review rights and overlapping conditions, save, attest, test the entire configuration and reauthenticate to publish. The server enforces schema, authorization, rights receipt and release checks. IDs from an external file are untrusted. Condition overlap and exact duplicate text are flagged for review. Meaning and actual authorship still need a person. This tool cannot resolve contradictory meanings on its own. Restore a published configuration from its version history using the full scope.
 
+## Reading voice
+
+K5.4 replaces the 156 upright and reversed Tarot readings, 36 Lenormand readings and 24 original Oracle and Chinese symbolic readings. These are revisions of 216 existing texts. They add no cards or new historical sources. Rosters and draw logic are unchanged. Each interpretation is editorial. A card cannot establish what the reader has done, their workplace, family circumstances or feelings. The new texts use a condition where the subject is not known. Specific named examples, uniqueness and language filters are regression checks. These checks cannot measure comprehension or certify every meaning.
+
 ## Resilience checks
 
 Run node scripts/restore-test.mjs on a Node runtime with node:sqlite. It uses synthetic data and the actual migrations to create a separate local snapshot, check expiry and cleanup, compare revision data and check relational integrity. A local restore does not prove a Cloudflare restore. Do not restore a live database merely to test this path. Run node scripts/release-race.mjs on a newly created local DD_TEST_STORE fixture at port 18763 with the initial active revision. Each pair of simultaneous saves, publishes and rollbacks must produce one success and one conflict. This test writes only to the disposable local fixture.

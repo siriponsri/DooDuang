@@ -30,8 +30,14 @@ describe("card catalogs", () => {
 			);
 		}
 		expect(decks.tarot.find((x) => x.id === "wands-03")?.meaning).toMatch(
-			/^ถ้าส่งงานต่อ/,
+			/^ไพ่สื่อถึงการติดตามผลเมื่อเริ่มลงมือ ถ้าส่งงานต่อ/,
 		);
+		for (const card of decks.tarot) {
+			expect(card.meaning).toMatch(/^ไพ่สื่อถึง[^ ]{5,} .+/);
+			expect(card.reverse).toMatch(/^ไพ่สื่อถึง[^ ]{5,} .+/);
+		}
+		expect(decks.lenormand[2].meaning).not.toContain("เวลาเดินทาง");
+		expect(decks.lenormand[34].meaning).toContain("ถ้าต้องปรับตัว");
 	});
 	it("contains 78 uniquely named RWS cards with upright and reversed Thai meanings", () => {
 		expect(decks.tarot).toHaveLength(78);

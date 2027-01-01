@@ -1,3 +1,4 @@
+import { sizes } from "./deckSizes";
 import { z } from "zod";
 import { guard } from "./catalog";
 export const providers = {
@@ -187,7 +188,11 @@ export function quota(c: Config, day: string) {
 export const input = z
 	.strictObject({
 		id: z.uuid(),
-		picks: z.array(z.int().min(0).max(4)).length(4).optional(),
+		picks: z
+			.array(z.int().min(0))
+			.length(sizes.length)
+			.refine((a) => a.every((p, i) => p < sizes[i]))
+			.optional(),
 		mode: z.enum(["general", "overview"]),
 		topic: z.enum(["work", "love", "money", "choice", "today"]),
 		system: z.enum(["thai", "life", "bazi", "western", "cards"]),

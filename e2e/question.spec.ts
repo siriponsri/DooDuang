@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 for (const width of [320, 390, 1366])
 	test("readable Thai and interactive chart " + width, async ({ page }) => {
-		test.skip(!!process.env.DD_QA_URL);
+		test.skip(!!process.env.DD_QA_URL && !process.env.DD_STAGE_SYNTHETIC);
 		await page.setViewportSize({ width, height: width > 900 ? 800 : 844 });
 		await page.emulateMedia({
 			reducedMotion: width === 320 ? "reduce" : "no-preference",
@@ -35,8 +35,34 @@ for (const width of [320, 390, 1366])
 		await page
 			.locator(".card-table")
 			.screenshot({ path: ".local/picker" + width + ".png" });
-		for (let i = 0; i < 4; i++)
-			await page.locator(".ct-card").nth([0, 4, 2, 3][i]).click();
+		for (const size of [78, 36, 12, 12]) {
+			const cards = page.locator(".ct-card");
+			await expect(cards).toHaveCount(size);
+			if (size === 78) {
+				await page.getByText("กางทุกใบ").click();
+				await expect(page.locator(".ct-open .ct-card")).toHaveCount(78);
+				await page.getByText("เรียงเป็นแถว").click();
+			}
+			await expect(page.locator(".ct-instruction")).toContainText(size + " ใบ");
+			if (size === 36) {
+				await page.getByText("กางทุกใบ").click();
+				await expect(page.locator(".ct-open")).toBeVisible();
+				await page
+					.locator(".ct-open")
+					.screenshot({
+						path: ".local/open" + width + ".png",
+						animations: "disabled",
+					});
+				await cards.last().click();
+			} else if (size === 78) {
+				await cards.first().press("End");
+				await expect(cards.last()).toBeFocused();
+				await page.keyboard.press("Enter");
+			} else {
+				await page.getByRole("button", { name: "เลื่อนไพ่ไปทางขวา" }).click();
+				await cards.last().click();
+			}
+		}
 		const request = page.waitForResponse((r) => r.url().endsWith("/api/read"));
 		await page.getByText("เปิดไพ่ทั้งสี่ใบ", { exact: true }).click();
 		const res = await request;

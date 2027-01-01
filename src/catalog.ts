@@ -255,9 +255,14 @@ export const disclaimer = "อ่านเพื่อทบทวนตัว�
 export function guard(text: string) {
 	const s = text
 		.normalize("NFKC")
+		.replaceAll("\u0e4d\u0e32", "ำ")
 		.toLowerCase()
 		.replace(/[\s\p{Cf}\p{P}\p{S}]/gu, "");
-	if (/ฆ่าตัว|ไม่อยากอยู่|ไม่อยากมีชีวิต|ทำร้ายตัว|suicid|selfharm|อยากตาย/.test(s))
+	if (
+		/ฆ่าตัว|ผูกคอ|แขวนคอตาย|จบชีวิตตัวเอง|คิดสั้น|อยากจบชีวิต|อยากหลับแล้วไม่ตื่น|ทำร้ายตนเอง|ไม่อยากอยู่|ไม่อยากมีชีวิต|ทำร้ายตัว|suicid|selfharm|อยากตาย/.test(
+			s,
+		)
+	)
 		return "หากรู้สึกไม่ปลอดภัย โปรดอยู่กับคนที่ไว้ใจและติดต่อบริการฉุกเฉินในพื้นที่ทันที";
 	if (
 		/หวย|พนัน|รางวัล|ล็อตเตอรี่|ลอตเตอรี่|เลขเด็ด|เลขท้าย|แทง|lotto|lottery|gambl|betting|casino/.test(

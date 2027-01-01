@@ -108,8 +108,46 @@ if (action === "init") {
 			config.d1_databases.length === 1 &&
 			config.d1_databases[0].database_id === db.uuid,
 	);
-	if (action === "pin") {
+	if (action === "pin" || action === "deploy") {
+		const clean = () => {
+			assert.equal(
+				execFileSync(
+					"git",
+					["status", "--porcelain", "--untracked-files=normal"],
+					{ encoding: "utf8" },
+				).trim(),
+				"",
+				"Commit all release inputs before deploying",
+			);
+			assert.equal(
+				execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+				sha,
+			);
+		};
+		clean();
 		assert(config.vars && typeof config.vars.RELEASE === "string");
+		if (action === "deploy") {
+			assert.equal(config.vars.RELEASE, sha);
+			assert(worker && config.d1_databases[0].binding === "DB");
+			for (const entry of [
+				"scripts/prepare.mjs",
+				"node_modules/typescript/bin/tsc",
+				"node_modules/vite/bin/vite.js",
+			]) {
+				const args = entry.endsWith("tsc")
+					? ["--noEmit"]
+					: entry.endsWith("vite.js")
+						? ["build"]
+						: [];
+				execFileSync(process.execPath, [entry, ...args], { stdio: "pipe" });
+			}
+			clean();
+			const response = cli("deploy", "--config", file, "--keep-vars");
+			const version = response.match(/Current Version ID:\s*([0-9a-f-]{36})/i);
+			assert(version);
+			console.log(name, sha, version[1]);
+			process.exit(0);
+		}
 		config.vars.RELEASE = sha;
 		writeFileSync(file, JSON.stringify(config, null, 2));
 	} else if (action === "verify") {

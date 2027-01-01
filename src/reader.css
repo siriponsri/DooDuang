@@ -262,55 +262,6 @@
 	}
 }
 
-.page button.ct-card {
-	left: calc(50% + var(--off) * 19%);
-	transform: translateX(-50%) rotate(calc(var(--angle) * 0.31));
-	width: 19%;
-	min-width: 44px;
-	min-height: 0;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	animation: fan-out 0.48s cubic-bezier(0.26, 0.74, 0.24, 1) both;
-}
-.ct-card-0 {
-	--off: -2;
-}
-.ct-card-1 {
-	--off: -1;
-}
-.ct-card-2 {
-	--off: 0;
-}
-.ct-card-3 {
-	--off: 1;
-}
-.ct-card-4 {
-	--off: 2;
-}
-@keyframes fan-out {
-	from {
-		left: 50%;
-		transform: translateX(-50%) rotate(0deg);
-	}
-	40% {
-		left: calc(50% - var(--off) * 5%);
-	}
-}
-.page .ct-fan {
-	height: clamp(120px, 35vw, 208px);
-	width: 100%;
-	max-width: 560px;
-}
-.page .ct-card svg {
-	pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-	.page button.ct-card {
-		animation: none;
-	}
-}
-
 .page h1,
 .page h2,
 .page h3 {

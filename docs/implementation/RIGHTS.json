@@ -170,11 +170,11 @@
     },
     {
       "file": "src/CardTable.tsx",
-      "sha256": "342c6974324e52b9e95b5488babe59697a6599340ff0a67ce19c7468b1983e32"
+      "sha256": "ea1a4cab90de28610c2ea60200b48fd8f92cc376cb0a59eab261eaba181153e5"
     },
     {
       "file": "src/spread.ts",
-      "sha256": "a0fdf226eeb7104fb91b80242604885ccd873a815fc3f289c36608fbf2ef6a0c"
+      "sha256": "c2aebd6b24a7a4838a881f20ca0216d16276f7b9d0b4d28a252e5d319c5327d3"
     },
     {
       "file": "src/thaiVoice.ts",
@@ -294,7 +294,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "0096fbcfcb3cfc6b1d9397d3aacd13d174fbcaa94e72fd9c0b8f37cfd97581c5"
+      "sha256": "9291936ee6a2688b8ae96dd539766362a9faaceb68a796a16d8d03d6fb8cd894"
     },
     {
       "file": "src/reflections.ts",
@@ -330,7 +330,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "8671ef00204c894814e79c585bc804fcaf308a9daf3a2617d06e072ee07eab88"
+      "sha256": "1db316c0e166773bdb91ca5b0abdad7fab42c4cf0607c6c63fd435fd073590f9"
     },
     {
       "file": "public/method.html",

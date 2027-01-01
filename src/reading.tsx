@@ -1,5 +1,5 @@
 import { cases } from "./interpretations";
-const four = ["tarot", "lenormand", "oracle", "chinese_cards"] as const;
+import { spreadDecks as four } from "./deckSizes";
 import {
 	lunarWindow,
 	graphReading,
@@ -1146,8 +1146,26 @@ export function Reading({
 					</h2>
 					{q.picks && (
 						<div className="spread-result">
-							{subject && <p className="verdict">{summary}</p>}
-							<p>อ่านทั้งสี่มุมด้วยกัน แล้วแตะไพ่เพื่อดูที่มา</p>
+							{subject && (
+								<>
+									<small>คำแนะนำตามหัวข้อที่ถาม</small>
+									<p className="verdict">{summary}</p>
+									<details>
+										<summary>ที่มาของคำแนะนำ</summary>
+										<small>
+											{Object.values(
+												ref(
+													"reflection",
+													"reflection.situation.v1",
+													reading.id,
+												),
+											).join(" / ")}
+										</small>
+									</details>
+								</>
+							)}
+							<h3>คำอ่านจากไพ่ที่เปิดได้</h3>
+							<p>แตะไพ่เพื่ออ่านความหมายของแต่ละใบ</p>
 							<div className="spread-faces">
 								{r.cards.map((card, i) => (
 									<a

@@ -1,4 +1,5 @@
-﻿import { useRef, useState } from "react";
+﻿import { sizes } from "./deckSizes";
+import { useRef, useState, useLayoutEffect, type CSSProperties } from "react";
 import "./card-table.css";
 
 const decks = ["ทาโรต์", "เลอนอร์มองด์", "ออราเคิล", "ไพ่จีน"] as const;
@@ -11,8 +12,8 @@ function randomBelow(limit: number): number {
 	return values[0] % limit;
 }
 
-function shuffle(): number[] {
-	const result = [0, 1, 2, 3, 4];
+function shuffle(step: number): number[] {
+	const result = Array.from({ length: sizes[step] ?? 0 }, (_, i) => i);
 	for (let i = result.length - 1; i > 0; i--) {
 		const j = randomBelow(i + 1);
 		[result[i], result[j]] = [result[j], result[i]];
@@ -27,6 +28,15 @@ function CardArt({ deck }: { deck: number }) {
 			<rect x="9" y="9" width="82" height="142" rx="1" className="ct-inner" />
 			<path d="M17 20h66M17 140h66M20 17v126M80 17v126" className="ct-fine" />
 			<path d="M50 20v17M50 123v17M20 80h13M67 80h13" className="ct-fine" />
+			<g className="ct-fine">
+				{Array.from({ length: 16 }, (_, i) => (
+					<path
+						key={String(i)}
+						d="M50 48l-2 -5 2 -5 2 5Z"
+						transform={"rotate(" + i * 22.5 + " 50 80)"}
+					/>
+				))}
+			</g>
 			<circle cx="50" cy="80" r="25" className="ct-fine" />
 			<circle cx="50" cy="80" r="30" className="ct-fine ct-dotted" />
 			{deck === 0 && (
@@ -64,6 +74,146 @@ function CardArt({ deck }: { deck: number }) {
 	);
 }
 
+function Fan({
+	step,
+	permutation,
+	choose,
+}: {
+	step: number;
+	permutation: number[];
+	choose: (index: number) => void;
+}) {
+	const track = useRef<HTMLElement>(null);
+	const [current, move] = useState(0);
+	const [all, toggle] = useState(false);
+	const last = permutation.length - 1;
+	const focus = (index: number) => {
+		const target = Math.min(last, Math.max(0, index));
+		const el = track.current?.querySelectorAll("button")[target];
+		if (!el) return;
+		move(target);
+		el.focus({ preventScroll: true });
+		el.scrollIntoView({
+			block: "nearest",
+			inline: "center",
+			behavior: "instant",
+		});
+	};
+	return (
+		<>
+			<div className="ct-instruction">
+				<span>เลือก 1 ใบจาก {last + 1} ใบ</span>
+				<button type="button" aria-expanded={all} onClick={() => toggle(!all)}>
+					{all ? "เรียงเป็นแถว" : "กางทุกใบ"}
+				</button>
+			</div>
+			<section
+				ref={track}
+				className={"ct-fan ct-deck-" + step + (all ? " ct-open" : "")}
+				aria-label={"สำรับ" + decks[step]}
+				onScroll={(e) => {
+					if (all) return;
+					const el = e.currentTarget;
+					const stride =
+						el.children[1].getBoundingClientRect().left -
+						el.children[0].getBoundingClientRect().left;
+					if (stride > 0 && !el.contains(document.activeElement))
+						move(
+							el.scrollLeft < 1
+								? 0
+								: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+									? last
+									: Math.round(
+											(el.scrollLeft +
+												el.clientWidth / 2 -
+												el.children[0].clientWidth / 2) /
+												stride,
+										),
+						);
+				}}
+			>
+				{permutation.map((pos, index) => (
+					<button
+						type="button"
+						className="ct-card"
+						key={pos}
+						style={
+							{ "--i": index, "--side": index % 2 ? 1 : -1 } as CSSProperties
+						}
+						tabIndex={current === index ? 0 : -1}
+						onFocus={() => move(index)}
+						onKeyDown={(e) => {
+							const row = all
+								? Math.max(
+										1,
+										Math.round(
+											(track.current?.clientWidth ?? 0) /
+												(e.currentTarget.offsetWidth + 6),
+										),
+									)
+								: 1;
+							const target = (
+								{
+									ArrowLeft: index - 1,
+									ArrowRight: index + 1,
+									ArrowDown: index + row,
+									ArrowUp: index - row,
+									Home: 0,
+									End: last,
+								} as Record<string, number>
+							)[e.key];
+							if (typeof target === "number") {
+								e.preventDefault();
+								focus(target);
+							}
+						}}
+						onClick={() => choose(index)}
+						aria-label={"เลือกไพ่ " + decks[step] + " ใบที่ " + (index + 1)}
+					>
+						<CardArt deck={step} />
+						<span aria-hidden="true">{index + 1}</span>
+					</button>
+				))}
+			</section>
+			{!all && (
+				<div className="ct-scroll">
+					<button
+						type="button"
+						aria-label="เลื่อนไพ่ไปทางซ้าย"
+						disabled={current === 0}
+						onClick={() => focus(current - 4)}
+					>
+						‹
+					</button>
+					<input
+						aria-label="เลื่อนไปยังไพ่ใบที่"
+						type="range"
+						min="1"
+						max={last + 1}
+						value={current + 1}
+						onChange={(e) => {
+							const index = Number(e.target.value) - 1;
+							move(index);
+							track.current?.children[index]?.scrollIntoView({
+								block: "nearest",
+								inline: "center",
+								behavior: "instant",
+							});
+						}}
+					/>
+					<button
+						type="button"
+						aria-label="เลื่อนไพ่ไปทางขวา"
+						disabled={current === last}
+						onClick={() => focus(current + 4)}
+					>
+						›
+					</button>
+				</div>
+			)}
+		</>
+	);
+}
 export function CardTable({
 	picks,
 	onPick,
@@ -71,33 +221,41 @@ export function CardTable({
 	picks: number[];
 	onPick: (p: number[]) => void;
 }) {
-	const [permutation, setPermutation] = useState(shuffle);
+	const [permutation, setPermutation] = useState(() => shuffle(picks.length));
 	const [deal, setDeal] = useState(0);
 	const lock = useRef({ step: picks.length, locked: false });
 	if (lock.current.step !== picks.length)
 		lock.current = { step: picks.length, locked: false };
 	const step = Math.min(picks.length, decks.length);
+	const heading = useRef<HTMLHeadingElement>(null);
+	const previous = useRef(step);
+	useLayoutEffect(() => {
+		if (previous.current === step) return;
+		previous.current = step;
+		heading.current?.focus({ preventScroll: true });
+		heading.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+	}, [step]);
 	const choose = (index: number) => {
 		if (step >= decks.length || lock.current.locked) return;
 		lock.current.locked = true;
 		onPick([...picks, permutation[index]]);
-		setPermutation(shuffle());
+		setPermutation(shuffle(step + 1));
 		setDeal((value) => value + 1);
 	};
 	const chooseRest = () => {
 		if (step >= decks.length || lock.current.locked) return;
 		lock.current.locked = true;
-		const rest = Array.from({ length: decks.length - step }, () =>
-			randomBelow(5),
-		);
+		const rest = sizes.slice(step).map((size) => randomBelow(size));
 		onPick([...picks, ...rest]);
 	};
 	return (
 		<section className="card-table" aria-label="เลือกไพ่สี่สำรับ">
 			<div className="ct-heading">
 				<div>
-					<p className="ct-kicker">เลือกไพ่ทีละสำรับ</p>
-					<h2>{step < 4 ? `เลือกไพ่ ${decks[step]}` : "เลือกไพ่ครบแล้ว"}</h2>
+					<p className="ct-kicker">เลือกสำรับละใบ</p>
+					<h2 ref={heading} tabIndex={-1}>
+						{step < 4 ? decks[step] : "เลือกไพ่ครบแล้ว"}
+					</h2>
 				</div>
 				<p className="ct-progress" aria-live="polite">
 					{step} / 4 สำรับ
@@ -111,8 +269,8 @@ export function CardTable({
 							index < step ? "ct-done" : index === step ? "ct-current" : ""
 						}
 					>
-						<span className="ct-slot" aria-hidden="true">
-							{index < step ? "✓" : index + 1}
+						<span className={"ct-slot ct-deck-" + index} aria-hidden="true">
+							{index < step ? <CardArt deck={index} /> : index + 1}
 						</span>
 						<span>{deck}</span>
 						<span className="ct-slot-state">
@@ -127,26 +285,18 @@ export function CardTable({
 			</ol>
 			{step < 4 ? (
 				<>
-					<p className="ct-instruction">แตะไพ่หนึ่งใบจากสำรับนี้</p>
-					<div key={`${step}-${deal}`} className={`ct-fan ct-deck-${step}`}>
-						{permutation.map((pos, index) => (
-							<button
-								type="button"
-								className={`ct-card ct-card-${index}`}
-								key={pos}
-								onClick={() => choose(index)}
-								aria-label={`เลือกไพ่ ${decks[step]} ใบที่ ${index + 1}`}
-							>
-								<CardArt deck={step} />
-							</button>
-						))}
-					</div>
+					<Fan
+						step={step}
+						key={step + "." + deal}
+						permutation={permutation}
+						choose={choose}
+					/>
 					<div className="ct-actions">
 						<button
 							type="button"
 							onClick={() => {
 								if (!lock.current.locked) {
-									setPermutation(shuffle());
+									setPermutation(shuffle(step));
 									setDeal((value) => value + 1);
 								}
 							}}
@@ -165,7 +315,7 @@ export function CardTable({
 						type="button"
 						onClick={() => {
 							onPick([]);
-							setPermutation(shuffle());
+							setPermutation(shuffle(0));
 							setDeal((value) => value + 1);
 						}}
 					>

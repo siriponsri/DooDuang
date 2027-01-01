@@ -1,12 +1,7 @@
 import { decks } from "./cards";
-export const spreadDecks = [
-	"tarot",
-	"lenormand",
-	"oracle",
-	"chinese_cards",
-] as const;
-// Each guest/day/reading slot has a fixed hidden 5-card hand per deck.
-// Its seed deliberately does not depend on picks or on the question.
+import { spreadDecks } from "./deckSizes";
+export { spreadDecks };
+// Each position indexes a different card. The seed is independent of user choices.
 export async function spread(
 	picks: number[],
 	seed: (label: string) => Promise<string>,
@@ -25,7 +20,7 @@ export async function spread(
 				}
 			}
 			const hand = [];
-			for (let p = 0; p < 5; p++)
+			for (let p = 0; p < decks[name].length; p++)
 				hand.push(pool.splice(await below(pool.length), 1)[0]);
 			return [hand[picks[i]].id, i === 0 && (await below(2)) === 1] as const;
 		}),

@@ -151,7 +151,7 @@ export const pairs: readonly Pair[] = [
 		"agree",
 		"thai.2",
 		"life.5",
-		"ควรฟังเหตุผลของคนที่เห็นต่าง แล้วตรวจข้อเท็จจริงที่ทั้งสองฝ่ายเข้าใจไม่ตรงกันก่อนสรุป",
+		"ก่อนสรุป ควรฟังเหตุผลของคนที่มองต่างออกไป แล้วหาข้อมูลมุมที่ยังขาด",
 	],
 	[
 		"invite",
@@ -165,7 +165,7 @@ export const pairs: readonly Pair[] = [
 		"agree",
 		"life.9",
 		"western.10",
-		"ควรให้แต่ละคนเสนอวิธีของตัวเองก่อนฟังคำตอบของคนอื่น จะได้เห็นทางเลือกที่ต่างกันจริง",
+		"ถ้าต้องตัดสินใจร่วมกัน ควรเปิดให้แต่ละคนเสนอวิธีใหม่ แล้วช่วยกันเลือกว่าจะนำแนวคิดไหนมารวมกัน",
 	],
 	[
 		"common-goal",
@@ -186,7 +186,7 @@ export const pairs: readonly Pair[] = [
 		"agree",
 		"thai.7",
 		"bazi.3",
-		"ควรถามถึงข้อยกเว้นที่ยังไม่ได้พูดถึง โดยเฉพาะข้อที่อาจทำให้ตัดสินใจต่างไปจากเดิม",
+		"ควรถามให้ชัดว่ามีเงื่อนไขอะไรบ้าง แล้วตรวจรายละเอียดทีละข้อ โดยเฉพาะข้อที่มองข้ามได้ง่าย",
 	],
 	[
 		"boundaries",
@@ -207,7 +207,7 @@ export const pairs: readonly Pair[] = [
 		"agree",
 		"western.4",
 		"bazi.2",
-		"เมื่อต้องเล่าผลงาน ควรเริ่มจากสิ่งที่ตั้งใจทำ แล้วชี้ผลที่คนฟังตรวจสอบได้",
+		"ถ้าจะเล่าเรื่องที่ภูมิใจ ควรบอกก่อนว่าตั้งใจทำอะไร แล้วเล่าให้เห็นภาพว่าทำอย่างไร",
 	],
 	[
 		"pause",
@@ -221,7 +221,7 @@ export const pairs: readonly Pair[] = [
 		"agree",
 		"thai.11",
 		"life.1",
-		"ถ้ายังไม่มีเวลาพัก ไม่ควรรับภาระเพิ่มจนกว่าจะจัดเวลาได้",
+		"ถ้าเรื่องไหนทำให้เหนื่อยใจ ควรเว้นระยะจากเรื่องนั้นและกันเวลาพักไว้ก่อนรับภาระเพิ่ม",
 	],
 	[
 		"lasting",
@@ -349,20 +349,43 @@ export function synthesize(notes: Note[], exact: boolean) {
 			continue;
 		byID.set(n.id, n);
 	}
-	const used = new Set<string>();
-	return pairs.flatMap(([key, kind, left, right, text]) => {
+	const eligible = pairs.flatMap(([key, kind, left, right, text]) => {
 		const a = byID.get(left),
 			b = byID.get(right);
-		if (
-			!a ||
-			!b ||
-			a.system === b.system ||
-			used.has(a.system) ||
-			used.has(b.system)
-		)
-			return [];
-		used.add(a.system);
-		used.add(b.system);
+		if (!a || !b || a.system === b.system) return [];
 		return [{ id: "pair." + key, kind, text, notes: [a, b] }];
 	});
+	if (eligible.length < 2) return eligible;
+
+	// Four systems give at most two disjoint comparisons. Keep registered order
+	// on ties. Two Sun signs are interpretations of a single input.
+	type Selection = typeof eligible;
+	const sharedSun = (group: Selection) =>
+		group.some((m) =>
+			m.notes.every((n) => n.system === "thai" || n.system === "western"),
+		);
+	const tradeoffs = (group: Selection) =>
+		group.filter((m) => m.kind === "balance").length;
+	let best: Selection = [];
+	function consider(group: Selection) {
+		const delta = tradeoffs(group) - tradeoffs(best);
+		if (
+			delta > 0 ||
+			(delta === 0 &&
+				(group.length > best.length ||
+					(group.length === best.length &&
+						sharedSun(best) &&
+						!sharedSun(group))))
+		)
+			best = group;
+	}
+	for (const [i, a] of eligible.entries()) {
+		consider([a]);
+		for (const b of eligible.slice(i + 1)) {
+			if (a.notes.some((n) => b.notes.some((m) => m.system === n.system)))
+				continue;
+			consider([a, b]);
+		}
+	}
+	return best;
 }

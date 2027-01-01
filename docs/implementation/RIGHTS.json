@@ -1,5 +1,5 @@
 {
-  "contentEdition": "K5.7",
+  "contentEdition": "K5.8",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -196,7 +196,7 @@
     },
     {
       "file": "src/ruleBook.ts",
-      "sha256": "0dc13576d2d2ae992a4dd050249c89ce17a592f31befc2ca375346bd27fcd8ce"
+      "sha256": "9e217d9d43352e90451586cab08f3064a7b0d86d65080984135d02b9ccfab40e"
     },
     {
       "file": "src/RuleFiles.tsx",
@@ -268,7 +268,7 @@
     },
     {
       "file": "src/synthesis.ts",
-      "sha256": "782ed3e8cdf0d641201ecac77e48484592c5f5bd1c93d3327e03810c07e992ef"
+      "sha256": "53521d26aac9620bea32f10f122f59acfaa03437736645dbc115dfd5767d2842"
     },
     {
       "file": "src/phase-minutes.json",
@@ -332,7 +332,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "6cb469835c418a33663f9480340e7fb2b6d36963a0cad791f5d31affb2f5ece3"
+      "sha256": "b1611a5574516baf3e25d24db55e6e32f89d20261f4965971cd5a01a57e9d5bd"
     },
     {
       "file": "public/method.html",
@@ -1897,7 +1897,7 @@
     "id": 5700,
     "minimum": 248,
     "maximum": 362,
-    "sha256": "86f75bb8a07f7434bedb70deb3d553a7717214c9578e246eb1163cd33c7db691"
+    "sha256": "302e98e228e85df1068cc099debfd1395f41dac38b89390ec47692dd6400217a"
   },
   "reportFonts": [
     {

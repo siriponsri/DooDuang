@@ -7,7 +7,7 @@ type Rule = Rules[number];
 const format = "DooDuang.rules.1";
 const file = z.strictObject({
 	format: z.literal(format),
-	edition: z.enum(["K5.3", "K5.4", "K5.5", "K5.6", contentEdition]),
+	edition: z.enum(["K5.3", "K5.4", "K5.5", "K5.6", "K5.7", contentEdition]),
 	base: z.int().nonnegative(),
 	rules: schema.shape.rules,
 });

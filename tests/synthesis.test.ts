@@ -109,3 +109,62 @@ it("keeps the comparison tied to the two selected prompts", () => {
 		expect(pair.text).not.toMatch(excluded);
 	}
 });
+
+it("keeps tradeoffs first and avoids using the same Sun as two distinct inputs on a tie", () => {
+	for (const [facts, key] of [
+		[{ thai: 2, western: 2, life: 5 }, "compare-sources"],
+		[{ thai: 10, western: 10, life: 9 }, "invite-new"],
+		[{ thai: 11, western: 11, life: 1 }, "rest"],
+		[{ thai: 5, western: 6, bazi: 6 }, "fix-limits"],
+	] as const) {
+		const { notes } = retrieve("today", -1, facts);
+		const match = synthesize(notes, true);
+		expect(match.map((x) => x.id)).toEqual(["pair." + key]);
+		expect(synthesize([...notes].reverse(), true)).toEqual(match);
+		expect(synthesize(notes, false)).toEqual([]);
+	}
+});
+
+it("selects disjoint comparisons with the most tradeoffs, then the most pairs, then distinct inputs", () => {
+	let count = 0;
+	for (let thai = 0; thai < 12; thai++)
+		for (const western of [thai, (thai + 1) % 12])
+			for (let life = 1; life <= 12; life++)
+				for (let bazi = 0; bazi < 10; bazi++) {
+					const { notes } = retrieve("today", -1, {
+						thai,
+						western,
+						life,
+						bazi,
+					});
+					const matches = synthesize(notes, true);
+					const ids = new Set(notes.map((n) => n.id));
+					const options = pairs.filter((p) => ids.has(p[2]) && ids.has(p[3]));
+					const systems = matches.flatMap((m) => m.notes.map((n) => n.system));
+					if (new Set(systems).size !== systems.length)
+						throw Error("system reused");
+					const rank = (group: typeof options) =>
+						[
+							group.filter((p) => p[1] === "balance").length,
+							group.length,
+							Number(
+								!group.some((p) =>
+									[p[2], p[3]].every((id) => /^(thai|western)\./.test(id)),
+								),
+							),
+						].join("");
+					const chosen = options.filter((p) =>
+						matches.some((m) => m.id === "pair." + p[0]),
+					);
+					const alternatives = options.flatMap((p, i) => [
+						[p],
+						...options
+							.slice(i + 1)
+							.filter((q) => new Set([p[2], p[3], q[2], q[3]]).size === 4)
+							.map((q) => [p, q]),
+					]);
+					expect(rank(chosen)).toBe(alternatives.map(rank).sort().at(-1));
+					count++;
+				}
+	expect(count).toBe(2880);
+});

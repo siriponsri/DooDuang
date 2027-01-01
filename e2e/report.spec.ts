@@ -276,3 +276,34 @@ test("compares actual matching notes, opens a primary source and downloads a cit
 	await page.getByRole("button", { name: "ดาวน์โหลด PDF" }).click();
 	await (await pdf).saveAs(".local/level4/combined.pdf");
 });
+
+test("compares different inputs before two readings of the same Sun on a tie", async ({
+	page,
+}) => {
+	test.skip(!process.env.DD_TEST_STORE || !!process.env.DD_QA_URL);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	await page.getByRole("button", { name: /^ภาพรวม/ }).click();
+	await page.getByText("เริ่มอ่านภาพรวม").click();
+	for (const [i, v] of ["19", "11", "2487"].entries())
+		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+	await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
+	await page
+		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
+		.selectOption("exact");
+	await page.locator("input[type=time]").fill("14:57");
+	await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+	const lead = page.locator(".overview-lead");
+	await expect(lead).toContainText("ควรถามให้ชัดว่ามีเงื่อนไขอะไรบ้าง");
+	const pair = page
+		.locator(".pair-reading")
+		.filter({ hasText: "pair.details" });
+	await pair.locator(":scope > summary").click();
+	await expect(pair).toContainText("ถามถึงเงื่อนไขที่มักไม่มีใครพูดถึง");
+	await expect(pair).toContainText("ใส่ใจรายละเอียดเล็ก ๆ ที่คนมักมองข้าม");
+	await expect(pair).not.toContainText("สองมุมมองจากข้อมูลเดียวกัน");
+	await lead.screenshot({ path: ".local/level4/priority-screen.png" });
+	const pdf = page.waitForEvent("download");
+	await page.getByRole("button", { name: "ดาวน์โหลด PDF" }).click();
+	await (await pdf).saveAs(".local/level4/priority-reading.pdf");
+});

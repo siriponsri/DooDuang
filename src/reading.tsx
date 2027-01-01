@@ -546,6 +546,14 @@ export function Reading({
 				: cardMeaning;
 	const lead = "คำอ่านเรื่อง" + topics[q.topic];
 	// Freeze only the visible editorial content, never a profile or a replayable request.
+	const ref = (
+		system_id: string,
+		rule_id: string,
+		id: string,
+		source_id = "DD-ORIGINAL",
+		school_id = "creative",
+		content_version: string = contentEdition,
+	) => ({ system_id, rule_id, id, source_id, school_id, content_version });
 	const page: Page = {
 		title: title + (concern >= 0 ? " เรื่อง" + reading.label : ""),
 		date: dated,
@@ -556,25 +564,22 @@ export function Reading({
 						{
 							title: lead,
 							body: summary,
-							reference:
-								"DD-ORIGINAL / creative / reflection / reflection.situation.v1 / " +
-								q.topic +
-								"." +
-								concern,
+							references: [
+								ref("reflection", "reflection.situation.v1", reading.id),
+							],
 						},
 					]
 				: []),
 			...reading.notes.map((n) => ({
 				title: caption[n.system],
 				body: n.text,
-				reference: [
-					"DD-ORIGINAL",
-					"creative",
-					n.system,
-					evidence("original", v, n.system).rule_id.split(",")[0],
-					n.id,
-					contentEdition,
-				].join(" / "),
+				references: [
+					ref(
+						n.system,
+						evidence("original", v, n.system).rule_id.split(",")[0],
+						n.id,
+					),
+				],
 			})),
 			...r.cards.map((x, i) => ({
 				title:
@@ -584,37 +589,41 @@ export function Reading({
 					cardTitle(q.deck, x) +
 					(x.reversed ? " กลับหัว" : ""),
 				body: x.reversed && x.reverse ? x.reverse : x.meaning,
-				reference: [
-					q.deck === "custom" ? "DD-ADMIN" : "DD-ORIGINAL",
-					"creative",
-					q.deck,
-					evidence("original", v, q.deck).rule_id,
-					x.id,
-					x.reversed ? "กลับหัว" : "หัวตั้ง",
-					...(q.deck === "custom" ? [r.credit] : []),
-					sourceEdition(q.deck, v),
-				].join(" / "),
+				references: [
+					ref(
+						q.deck,
+						evidence("original", v, q.deck).rule_id,
+						x.id +
+							(x.reversed ? ".reverse" : ".upright") +
+							(q.deck === "custom" ? " " + r.credit : ""),
+						q.deck === "custom" ? "DD-ADMIN" : "DD-ORIGINAL",
+						"creative",
+						sourceEdition(q.deck, v),
+					),
+				],
 			})),
 			...(entry
 				? [
 						{
 							title: entry.subject + " " + entry.stage,
 							body: entry.advice + " " + entry.guidance,
-							reference: Object.values(citation(entry)).join(" / "),
+							references: [citation(entry)],
 						},
 					]
 				: []),
 			...r.rules.map((rule) => ({
 				title: rule.title,
 				body: rule.text,
-				reference: [
-					rule.source,
-					"creative",
-					rule.system,
-					rule.id,
-					rule.section,
-					"admin-" + v,
-				].join(" / "),
+				references: [
+					ref(
+						rule.system,
+						rule.id,
+						rule.section,
+						rule.source,
+						"creative",
+						"admin-" + v,
+					),
+				],
 			})),
 			{
 				title: "สีและเลขประจำวัน",
@@ -624,8 +633,16 @@ export function Reading({
 					" เลข " +
 					((c.digit + r.offset) % 10) +
 					" ใช้เป็นสัญลักษณ์เพื่อความบันเทิง",
-				reference:
-					"symbols / TH-WEEK / weekday / weekday.seven-colours / DD-ORIGINAL / creative / digit.date-fold31",
+				references: [
+					ref(
+						"symbols",
+						"weekday.seven-colours",
+						"weekday." + wd,
+						"TH-WEEK",
+						"weekday",
+					),
+					ref("symbols", "digit.date-fold31", "offset." + r.offset),
+				],
 			},
 		],
 	};

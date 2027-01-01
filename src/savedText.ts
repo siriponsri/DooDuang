@@ -1,7 +1,15 @@
 // Only a reader-selected text edition belongs here. No form, chart, request
 // identifiers, cookies or raw user notes. One key per save avoids cross-tab loss.
 export const prefix = "dd.notebook.1.";
-export type Passage = { title: string; body: string; reference: string };
+export type Reference = {
+	source_id: string;
+	system_id: string;
+	school_id: string;
+	rule_id: string;
+	content_version: string;
+	id: string;
+};
+export type Passage = { title: string; body: string; references: Reference[] };
 export type Page = {
 	date: string;
 	title: string;
@@ -22,7 +30,23 @@ function isPage(x: unknown): x is Page {
 		p.passages.length > 0 &&
 		p.passages.length <= 100 &&
 		p.passages.every(
-			(y) => y && plain(y.title) && plain(y.body) && plain(y.reference),
+			(y) =>
+				y &&
+				plain(y.title) &&
+				plain(y.body) &&
+				Array.isArray(y.references) &&
+				y.references.length > 0 &&
+				y.references.length <= 12 &&
+				y.references.every(
+					(r: Reference) =>
+						r &&
+						plain(r.source_id) &&
+						plain(r.system_id) &&
+						plain(r.school_id) &&
+						plain(r.rule_id) &&
+						plain(r.content_version) &&
+						plain(r.id),
+				),
 		)
 	);
 }
@@ -33,10 +57,26 @@ export function savePage(storage: Storage, page: Page) {
 		date,
 		title,
 		edition,
-		passages: passages.map(({ title, body, reference }) => ({
+		passages: passages.map(({ title, body, references }) => ({
 			title,
 			body,
-			reference,
+			references: references.map(
+				({
+					source_id,
+					system_id,
+					school_id,
+					rule_id,
+					content_version,
+					id,
+				}) => ({
+					source_id,
+					system_id,
+					school_id,
+					rule_id,
+					content_version,
+					id,
+				}),
+			),
 		})),
 	});
 	if (text.length > 128000) throw Error("page too long");

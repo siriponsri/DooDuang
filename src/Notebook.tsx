@@ -18,7 +18,10 @@ export function KeepPage({ page }: { page: Page }) {
 				เก็บข้อความ ไพ่ และเรื่องที่เลือกไว้ในเบราว์เซอร์นี้จนกว่าจะลบ เปิดอ่านได้ฟรีจากหน้าแรก
 				โดยไม่เก็บคำถามที่พิมพ์ วันเกิด หรือผังแบบโต้ตอบ
 			</p>
-			<p>คนอื่นที่ใช้เบราว์เซอร์เดียวกันอ่านได้ หากใช้เครื่องร่วมกันควรข้ามขั้นนี้</p>
+			<p>
+				หากใส่วันเกิด สำเนาจะมีผลที่คำนวณจากวันเกิด เช่น เลขประจำวัน
+				คนอื่นที่ใช้เบราว์เซอร์เดียวกันอ่านได้ หากใช้เครื่องร่วมกันควรข้ามขั้นนี้
+			</p>
 			<button
 				type="button"
 				disabled={status === "saved"}
@@ -137,7 +140,14 @@ export function Notebook() {
 										<p>{current.page.edition}</p>
 										{current.page.passages.map((p, index) => (
 											<p key={String(index)}>
-												{p.title} <small>{p.reference}</small>
+												{p.title}{" "}
+												{p.references.map((r) => (
+													<small key={r.rule_id + r.id}>
+														แหล่ง {r.source_id} ระบบ {r.system_id} สำนัก{" "}
+														{r.school_id} กฎ {r.rule_id} ฉบับ {r.content_version}{" "}
+														รายการ {r.id}
+													</small>
+												))}
 											</p>
 										))}
 									</details>

@@ -188,11 +188,11 @@
     },
     {
       "file": "src/Notebook.tsx",
-      "sha256": "f34ee002125408d45a66dcadbd9129c67d6da4dc4e34ad7cce79883c7c5e37d4"
+      "sha256": "30fab37ef11a85da5a7db34b8b10c896035cf53b5297f81261ba62df8897dde7"
     },
     {
       "file": "src/savedText.ts",
-      "sha256": "b3121115b39fdfa6984402b3a4ac5c05c6eae30e6a85295962a4dbd1eedec4a1"
+      "sha256": "e6a0742f2f4e6e76d0c5dcf6d2cd3fd11b2f2e93fea3ca9ebe4420b03ff0dbde"
     },
     {
       "file": "src/interpretations/choiceActions.ts",
@@ -280,7 +280,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "a08ce5919ae8a578935417062cf1b4a291ec5d45dd252e4d0fd8a4d56b313e64"
+      "sha256": "ac24a1d9e81f8e427e46fcc590a9fd4d39dc28e2f51b6aeaad1767d6c7aac6ce"
     },
     {
       "file": "src/reflections.ts",

@@ -33,7 +33,16 @@ const page = {
 		{
 			title: "การเปลี่ยนงาน",
 			body: "เทียบหน้าที่ของทั้งสองงาน",
-			reference: "DD-ORIGINAL",
+			references: [
+				{
+					source_id: "DD-ORIGINAL",
+					system_id: "reflection",
+					school_id: "creative",
+					rule_id: "reflection.situation.v1",
+					content_version: "K5.1",
+					id: "work.0",
+				},
+			],
 		},
 	],
 };
@@ -46,7 +55,15 @@ it("persists only selected text and removes only notebook keys", () => {
 		question: "private",
 		chart: {},
 		id: "private",
-		passages: [{ ...page.passages[0], profile: "private" }],
+		passages: [
+			{
+				...page.passages[0],
+				profile: "private",
+				references: [
+					{ ...page.passages[0].references[0], birthday: "private" },
+				],
+			},
+		],
 	};
 	const key = savePage(store, withExtra);
 	const key2 = savePage(store, page);
@@ -65,6 +82,10 @@ it("keeps damaged records deletable without treating them as pages", () => {
 		"null",
 		"x".repeat(130000),
 		JSON.stringify({ ...page, passages: [null] }),
+		JSON.stringify({
+			...page,
+			passages: [{ ...page.passages[0], references: [{ source_id: "only" }] }],
+		}),
 	]) {
 		store.setItem(prefix + "bad", raw);
 		expect(readPage(store, prefix + "bad")).toBeNull();

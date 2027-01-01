@@ -28,11 +28,39 @@ test("optional local text edition survives reload and deletes without calling re
 	await section.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("3");
 	await section.getByLabel("มุมที่อยากอ่าน").selectOption("7");
 	await page.getByText("เก็บคำอ่านไว้ดูภายหลัง").click();
+	await expect(page.getByText(/สำเนาจะมีผลที่คำนวณจากวันเกิด/)).toBeVisible();
 	expect(await stored()).toEqual([]);
 	await button("บันทึกในเครื่องนี้").click();
 	await expect(button("บันทึกในเครื่องนี้")).toBeDisabled();
 	const entries = await stored();
 	expect(entries).toHaveLength(1);
+	const snapshot = JSON.parse(entries[0][1]);
+	expect(snapshot.passages.at(-1).references).toMatchObject([
+		{
+			system_id: "symbols",
+			source_id: "TH-WEEK",
+			school_id: "weekday",
+			rule_id: "weekday.seven-colours",
+			content_version: expect.any(String),
+		},
+		{
+			system_id: "symbols",
+			source_id: "DD-ORIGINAL",
+			school_id: "creative",
+			rule_id: "digit.date-fold31",
+			content_version: expect.any(String),
+		},
+	]);
+	for (const passage of snapshot.passages)
+		for (const item of passage.references)
+			expect(Object.keys(item).sort()).toEqual([
+				"content_version",
+				"id",
+				"rule_id",
+				"school_id",
+				"source_id",
+				"system_id",
+			]);
 	expect(entries[0][1]).not.toMatch(
 		/binding|profile|question|consent|nonce|birth|chart|swatches/,
 	);

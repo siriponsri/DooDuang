@@ -10,8 +10,15 @@ async function guest(p: Page) {
 	await p.getByLabel("จดคำถาม").fill("ขอเลขเด็ดหวย");
 	await button(p, "ยืนยันและดูคำอ่าน").click();
 	await expect(p.getByRole("alert")).toContainText("ถูกรางวัล");
+	await button(p, "งาน").click();
 	await p.getByLabel("จดคำถาม").fill("อยากเปลี่ยนงาน");
+	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("0");
+	const sent = p.waitForRequest((req) => req.url().endsWith("/api/read"));
 	await button(p, "ยืนยันและดูคำอ่าน").click();
+	expect((await sent).postData()).not.toContain("อยากเปลี่ยนงาน");
+	await expect(
+		p.getByRole("heading", { name: "เปลี่ยนงาน", exact: true }),
+	).toBeVisible();
 	await expect(p.getByRole("heading", { name: "ทาโรต์" })).toBeVisible();
 }
 test("public browsing, day choice, accessible chart, reduced motion", async ({
@@ -35,9 +42,15 @@ test("public browsing, day choice, accessible chart, reduced motion", async ({
 		page.getByRole("heading", { name: "ภาพรวมของคุณ" }),
 	).toBeVisible();
 	await expect(page.locator(".wheelgrid").first()).toContainText("ลัคนา");
+	await page.getByText("ทำไมจึงอ่านแบบนี้").click();
+	await expect(page.locator(".interpret")).toContainText("TH-WHEEL");
+	await expect(page.locator(".interpret")).toContainText("TH-89");
+	await page.screenshot({ path: ".local/km-mobile.png" });
 	await button(page, "แสดงครบ 9 ฐาน").focus();
 	await page.keyboard.press("Enter");
-	await expect(page.getByText("ฐาน 9")).toBeVisible();
+	await expect(
+		page.getByRole("rowheader", { name: "ฐาน 9", exact: true }),
+	).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		320,
 	);
@@ -58,6 +71,15 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await page.getByLabel("รหัสผ่าน").fill(account.password);
 	await button(page, "เข้าสู่ระบบ").click();
 	await expect(page.getByRole("heading", { name: "จัดการคำอ่าน" })).toBeVisible();
+	await button(page, "ทดลองโมเดล").click();
+	await page.getByLabel("บริบท").selectOption("1");
+	await expect(
+		page.locator("article,section").filter({ hasText: "จากคลังความรู้" }).last(),
+	).toContainText("หัวหน้า");
+	await page.getByLabel("ผังสมมติ").selectOption("2");
+	await expect(page.getByText("thai.2", { exact: true })).toBeVisible();
+	await page.screenshot({ path: ".local/km-workshop.png" });
+	await button(page, "ขั้นตอน").click();
 	const original = await page.getByLabel("ฉบับก่อนหน้า").inputValue();
 	await page.screenshot({ path: ".local/admin.png", fullPage: true });
 	if (target === "local") {

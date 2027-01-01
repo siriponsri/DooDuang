@@ -35,6 +35,10 @@ const packages = Object.entries(manifest.packages)
 const original = [
 	"src/Almanac.tsx",
 	"src/reading.tsx",
+	"src/reflections.ts",
+	"src/thaiNotes.ts",
+	"src/thaiFocus.ts",
+	"src/composer.ts",
 	"src/engines.ts",
 	"src/cards.ts",
 	"src/catalog.ts",

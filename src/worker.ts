@@ -1,3 +1,4 @@
+import { workshop, ready, labRequest } from "./workshop";
 import { purge, sessionSQL, dayKey, ownerStatement } from "./policy";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
@@ -288,6 +289,10 @@ app.post("/api/read", async (c) => {
 		rules: cfg.rules.filter(
 			(r) =>
 				(r.topic === q.topic || r.topic === "all") &&
+				(r.value === undefined ||
+					(r.system !== "glossary" &&
+						r.system !== "cards" &&
+						r.value === q.facts[r.system])) &&
 				(r.system in q.facts || (r.system === "cards" && q.deck)),
 		),
 		credit: cfg.credit,
@@ -399,6 +404,7 @@ app.get("/api/admin/state", async (c) => {
 		active = await version(db, s.active);
 	const list = async (sql: string) => (await db.prepare(sql).all()).results;
 	return c.json({
+		typhoonLab: ready(c.env),
 		csrf: c.get("csrf"),
 		email: c.get("email"),
 		generation: s.generation,
@@ -579,6 +585,11 @@ app.post("/api/admin/change", async (c) => {
 			.bind(action, email, now),
 	]);
 	return rs[1].meta.changes ? c.json({ ok: true }) : err(c, "stale", 409);
+});
+app.post("/api/admin/typhoon", async (c) => {
+	const request = labRequest.safeParse(await c.req.json().catch(() => null));
+	if (!request.success) return err(c, "input");
+	return c.json(await workshop(c.env, request.data));
 });
 app.post("/api/admin/lab", async (c) => {
 	const db = c.env.DB,

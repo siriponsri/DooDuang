@@ -9,6 +9,8 @@ export type Env = {
 	DB: D1Database;
 	SESSION_SECRET: string;
 	AI?: Ai;
+	TYPHOON_API_KEY?: string;
+	TYPHOON_LAB?: string;
 	FREE_MODEL?: string;
 	RELEASE?: string;
 };

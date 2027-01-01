@@ -122,7 +122,7 @@ button {
 	padding: 10px;
 	border: none;
 }
-button:hover:not(:disabled),
+button:where(:hover:not(:disabled)),
 summary:hover,
 a:hover {
 	color: var(--focus);
@@ -145,11 +145,36 @@ button.primary {
 	font: 24px sans-serif;
 }
 button.primary:hover {
-	filter: brightness(1.1);
+	text-decoration: underline;
+	text-underline-offset: 4px;
 }
 button:disabled {
-	opacity: 0.55;
+	opacity: 1;
+	color: var(--sub);
+	background: var(--wash);
+	border-color: var(--line);
+	border-style: dashed;
 	cursor: default;
+}
+button[aria-pressed="true"]:not(:disabled) small,
+button.primary small {
+	color: inherit;
+}
+input::placeholder,
+textarea::placeholder {
+	color: var(--sub);
+	opacity: 1;
+}
+button:where(:hover:not(:disabled)) {
+	outline: 1px solid currentColor;
+	outline-offset: 2px;
+}
+.interpret p {
+	max-width: 64ch;
+	color: var(--ink);
+}
+.interpret small {
+	overflow-wrap: anywhere;
 }
 :focus-visible {
 	outline: 3px solid var(--focus);

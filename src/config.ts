@@ -2,7 +2,7 @@ import { z } from "zod";
 import { guard } from "./catalog";
 export const providers = {
 	template: ["local"],
-	typhoon: ["typhoon-v2.5-30b-a3b-instruct", "typhoon-v2.1-12b-instruct"],
+	typhoon: ["typhoon-v2.5-30b-a3b-instruct"],
 	gemini: ["gemini-2.5-flash-lite"],
 	groq: ["openai/gpt-oss-20b"],
 	openrouter: ["openrouter/free"],
@@ -97,17 +97,28 @@ const steps = z
 const unique = (xs: { id: string }[]) =>
 	new Set(xs.map((a) => a.id)).size === xs.length;
 const id = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
-export const km = z.strictObject({
-	id,
-	system: z.enum(["thai", "life", "bazi", "western", "cards", "glossary"]),
-	topic: z.enum(["work", "love", "money", "choice", "today", "all"]),
-	title: safe,
-	text: safe,
-	source: z.literal("DD-ORIGINAL"),
-	section: safe.refine((x) => x.length >= 8),
-	rights: z.literal("original"),
-	verified: z.boolean(),
-});
+export const km = z
+	.strictObject({
+		id,
+		system: z.enum(["thai", "life", "bazi", "western", "cards", "glossary"]),
+		topic: z.enum(["work", "love", "money", "choice", "today", "all"]),
+		value: z.int().min(0).max(12).optional(),
+		title: safe,
+		text: safe,
+		source: z.literal("DD-ORIGINAL"),
+		section: safe.refine((x) => x.length >= 8),
+		rights: z.literal("original"),
+		verified: z.boolean(),
+	})
+	.refine(
+		(x) =>
+			x.value === undefined ||
+			(x.system === "life"
+				? x.value >= 1
+				: x.system === "bazi"
+					? x.value < 10
+					: (x.system === "thai" || x.system === "western") && x.value < 12),
+	);
 export const custom = z
 	.array(z.strictObject({ id, name: safe, meaning: safe }))
 	.min(5)

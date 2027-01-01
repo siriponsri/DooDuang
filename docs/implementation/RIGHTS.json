@@ -92,7 +92,23 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "f245176a50b3f35453fc575929b62fc52c6cc9417bdf6fefcf14f4f688e1205a"
+      "sha256": "683e8da93c86606ffe809370c1d6392ff5193d9536d4df1115073641b9dca91a"
+    },
+    {
+      "file": "src/reflections.ts",
+      "sha256": "9ec9e7a7c3603c5ded2eacf03c73766c9ba4750c00e3cd92e412efaba57c99b3"
+    },
+    {
+      "file": "src/thaiNotes.ts",
+      "sha256": "eb4a7f65aa979248db8697ad0ed7b8bd0329f8b24b00430fa23b81d4e3810567"
+    },
+    {
+      "file": "src/thaiFocus.ts",
+      "sha256": "e266e5f6362a4fbcef4eff25baeb88b2b0720a1191f56f6d87ba489c89a28c27"
+    },
+    {
+      "file": "src/composer.ts",
+      "sha256": "b292a0e1bbfc7d954d4c2079abd20375248b3f85422d1030f29cfbb829ef42c0"
     },
     {
       "file": "src/engines.ts",

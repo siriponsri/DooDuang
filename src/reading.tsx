@@ -1,3 +1,6 @@
+import { retrieve } from "./reflections";
+import { thaiFocus } from "./thaiFocus";
+import { thaiNotes } from "./thaiNotes";
 import { useState } from "react";
 import {
 	thai,
@@ -337,11 +340,12 @@ function Spread({ data, deck }: { data: Receipt; deck: string }) {
 					{i < open && (
 						<p className="appear">
 							{x.reversed ? "กลับหัว " + x.reverse : x.meaning}
-							<br />
-							<small>
-								{deck === "tarot" || deck === "lenormand" ? x.name + " · " : ""}
-								{x.id}
-							</small>
+							{(deck === "tarot" || deck === "lenormand") && (
+								<>
+									<br />
+									<small>{x.name}</small>
+								</>
+							)}
 						</p>
 					)}
 				</div>
@@ -406,10 +410,14 @@ export function resultEnvelope(c: Chart, r: Receipt, q: RequestData) {
 export function Reading({
 	chart: c,
 	data: r,
+	concern = -1,
+	next,
 	q,
 	swatches,
 }: {
 	chart: Chart;
+	concern?: number;
+	next?: () => void;
 	data: Receipt;
 	q: RequestData;
 	swatches: string[];
@@ -419,30 +427,115 @@ export function Reading({
 		a = q.facts.thai,
 		b = q.facts.western;
 	const title = q.mode === "overview" ? "ภาพรวมของคุณ" : topics[q.topic];
-	const lens = {
-		work: "ก่อนเริ่มงาน ลองเลือกสิ่งเดียวที่อยากทำให้เสร็จ",
-		love: "ลองเล่าความรู้สึกโดยไม่เดาคำตอบของอีกฝ่าย",
-		money: "ลองทบทวนว่าอะไรจำเป็นและอะไรที่รอได้",
-		choice: "ลองเขียนข้อดีและข้อจำกัดของแต่ละทาง",
-		today: "ลองเลือกเรื่องเล็ก ๆ ที่อยากให้เวลากับมันวันนี้",
-	}[q.topic];
+	const reading = retrieve(q.topic, concern, q.facts);
+	const extra = thaiNotes(c.th ?? undefined, c.gr ?? undefined, q.topic);
+	const anchors = thaiFocus(c.th, c.gr, q.topic);
+	const first = r.cards[0];
+	const main = reading.notes[0];
+	const caption: Record<string, string> = {
+		thai: "ผังไทย",
+		life: "กราฟชีวิต",
+		western: "ผังตะวันตก",
+		bazi: "ปาจื้อ",
+	};
 	return (
 		<article className="appear">
 			<h1>{title}</h1>
 			<p>
-				{q.day} อ่านจาก{r.ai ? "กฎที่มี AI ช่วยเลือกมุมมอง" : "กฎและข้อความในคลัง"} ฉบับ{" "}
-				{v}
+				{new Date(q.day).toLocaleDateString("th-TH", {
+					dateStyle: "long",
+					timeZone: "Asia/Bangkok",
+				})}{" "}
+				· อ่านจาก{r.ai ? "กฎที่มี AI ช่วยเลือกมุมมอง" : "กฎและข้อความในคลัง"} ฉบับ {v}
 			</p>
-			<h2>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h2>
-			<p>
-				{
-					[
-						lens,
-						"วันนี้คุณอาจจดสิ่งที่อยากลองไว้หนึ่งข้อ แล้วค่อยกลับมาดูตอนเย็น",
-						"ถ้าไม่มีใครเร่งให้ตอบ คุณอยากใช้เวลาคิดเรื่องไหนเพิ่ม",
-					][r.choice]
-				}
-			</p>
+			<section className="interpret">
+				<h2>
+					{reading.label === "ภาพรวม"
+						? "ลองมองเรื่อง" + topics[q.topic]
+						: reading.label}
+				</h2>
+				{main && (
+					<p>
+						{caption[main.system]}ชวนให้{main.text}
+						{reading.notes[1] && (
+							<>
+								{" "}
+								ส่วน{caption[reading.notes[1].system]}ชวนให้
+								{reading.notes[1].text}
+							</>
+						)}
+					</p>
+				)}
+				{anchors[0] && (
+					<p>
+						<b>{anchors[0].fact}</b>
+						<br />
+						{anchors[0].text}
+					</p>
+				)}
+				{first && (
+					<p>
+						ไพ่{cardTitle(q.deck, first)}
+						{first.reversed ? "กลับหัว" : ""}ชวนให้ลองคิดอีกมุมหนึ่ง
+						<br />
+						{first.reversed ? first.reverse : first.meaning}
+					</p>
+				)}
+				<h3>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h3>
+				<p>{r.choice === 2 ? reading.question : reading.action}</p>
+				{r.choice === 0 && <p>{reading.question}</p>}
+				<details>
+					<summary>ทำไมจึงอ่านแบบนี้</summary>
+					{r.cards.length > 0 && (
+						<p>รหัสไพ่ที่เปิด {r.cards.map((x) => x.id).join(" · ")}</p>
+					)}
+					<p>ข้อความชวนคิดเป็นสำนวนของดูดวง แหล่งคำนวณอยู่ใต้ผังแต่ละศาสตร์</p>
+					{reading.notes.map((n) => (
+						<p key={n.id}>
+							<b>{caption[n.system]}</b> {n.text}
+							<br />
+							<small>
+								DD-ORIGINAL / {n.id} / KM {v}
+							</small>
+						</p>
+					))}
+					{anchors.map((n) => (
+						<p key={n.id}>
+							<b>{n.fact}</b>
+							<br />
+							{n.text}
+							<br />
+							<small>
+								{n.source} / {n.rule} ·{" "}
+								<a href={n.url} target="_blank" rel="noreferrer">
+									{n.anchor} ที่มาของชื่อช่อง
+								</a>{" "}
+								· DD-ORIGINAL / {n.id} / KM {v}
+							</small>
+						</p>
+					))}
+					{extra.map((n) => (
+						<p key={n.id}>
+							<b>{n.fact}</b>
+							<br />
+							{n.text}
+							<br />
+							<small>
+								{n.source} / {n.rule} · DD-ORIGINAL / {n.id} / KM {v}
+							</small>
+						</p>
+					))}
+					<small>
+						DD-ORIGINAL / {reading.id} / KM {v}
+						{first && " · " + first.id}
+					</small>
+				</details>
+			</section>
+			{next && (
+				<button type="button" onClick={next}>
+					เริ่มคำถามใหม่
+				</button>
+			)}
 			{c.weekday !== null && (
 				<p>
 					{c.zone}{" "}
@@ -576,6 +669,11 @@ export function Reading({
 			{q.deck && (
 				<section>
 					<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
+					{r.cards.length > 1 && (
+						<p>
+							เปิดไพ่เพื่ออ่านตามลำดับ ลองดูว่าใบถัดไปช่วยขยายหรือชวนให้ทบทวนใบแรกอย่างไร
+						</p>
+					)}
 					{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
 						<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>
 					)}

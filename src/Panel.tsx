@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { api, binding, type Today, type Receipt } from "./client";
 import { topics, guard, systems, deckNames, type System } from "./catalog";
 import { provinces, type Profile } from "./engines";
+import { situations, intent } from "./reflections";
 import { Reading, compute } from "./reading";
 import type { RequestData } from "./config";
 type Props = {
@@ -25,6 +26,7 @@ export default function Panel({
 	const over = mode === "overview";
 	const [system, select] = useState<System>(over ? "thai" : "cards"),
 		[topic, ask] = useState<RequestData["topic"]>("today"),
+		[picked, pick] = useState<number | null>(null),
 		[question, write] = useState(""),
 		[deck, pack] = useState<RequestData["deck"]>("tarot"),
 		[count, size] = useState<1 | 3 | 5>(1),
@@ -32,10 +34,12 @@ export default function Panel({
 		[consent, allow] = useState(false),
 		[busy, wait] = useState(false),
 		[err, error] = useState("");
+	const concern = picked ?? intent(topic, question);
 	const [result, show] = useState<{
 		data: Receipt;
 		chart: ReturnType<typeof compute>;
 		q: RequestData;
+		concern: number;
 	}>();
 	const id = useRef(""),
 		locked = useRef(false);
@@ -73,7 +77,7 @@ export default function Panel({
 				facts: chart.facts,
 			};
 			const data = await api<Receipt>("read", q);
-			show({ chart, data, q });
+			show({ chart, data, q, concern });
 			refresh();
 			scrollTo(0, 0);
 		} catch (e) {
@@ -89,15 +93,53 @@ export default function Panel({
 			locked.current = false;
 		}
 	}
+	function nextReading() {
+		if (
+			!result ||
+			today.used === 0 ||
+			today.day !== result.q.day ||
+			over ||
+			remaining <= 0
+		) {
+			back();
+			return;
+		}
+		show(undefined);
+		write("");
+		pick(null);
+		id.current = "";
+		allow(false);
+		scrollTo(0, 0);
+	}
 	if (result)
 		return (
 			<div className="inner">
 				<button type="button" onClick={back}>
 					กลับหน้าแรก
 				</button>
-				<Reading {...result} swatches={result.data.swatches} />
-				<button type="button" className="primary" onClick={back}>
-					{remaining ? "ถามเรื่องต่อไป" : "กลับหน้าแรก"}
+				<p aria-live="polite">
+					{today.day !== result.q.day
+						? "ขึ้นวันใหม่แล้ว กลับหน้าแรกเพื่อเลือกวิธีอ่าน"
+						: today.used === 0
+							? "กำลังตรวจสิทธิ์ที่เหลือ"
+							: "วันนี้เหลือ " + remaining + " ครั้ง · เริ่มวันใหม่เที่ยงคืนเวลาไทย"}
+				</p>
+				<Reading
+					{...result}
+					next={
+						remaining > 0 &&
+						!over &&
+						today.used > 0 &&
+						today.day === result.q.day
+							? nextReading
+							: undefined
+					}
+					swatches={result.data.swatches}
+				/>
+				<button type="button" className="primary" onClick={nextReading}>
+					{remaining && !over && today.used > 0 && today.day === result.q.day
+						? "ถามเรื่องต่อไป"
+						: "กลับหน้าแรก"}
 				</button>
 			</div>
 		);
@@ -128,6 +170,7 @@ export default function Panel({
 								aria-pressed={topic === k}
 								onClick={() => {
 									ask(k as typeof topic);
+									pick(null);
 									id.current = "";
 								}}
 							>
@@ -136,33 +179,97 @@ export default function Panel({
 						))}
 					</div>
 					<label>
-						จดคำถามไว้ดูเอง (เว้นได้)
+						จดคำถามของคุณ (เว้นได้)
 						<textarea
 							value={question}
 							placeholder="เช่น วันนี้ควรเริ่มจัดการเรื่องไหนก่อน"
 							maxLength={220}
-							onChange={(e) => write(e.target.value)}
+							onChange={(e) => {
+								write(e.target.value);
+								pick(null);
+							}}
 						/>
-						<small>คำอ่านอิงหัวข้อที่เลือก ข้อความอยู่ในเครื่องนี้</small>
+						<small>จับคำสำคัญในเครื่องเพื่อเลือกประเด็น ข้อความที่พิมพ์จะไม่ถูกส่งออกไป</small>
+					</label>
+					<label>
+						ประเด็นที่อยากอ่าน
+						<select
+							value={concern}
+							onChange={(e) => pick(Number(e.target.value))}
+						>
+							<option value={-1}>ภาพรวมเรื่อง{topics[topic]}</option>
+							{situations[topic].map(([name], i) => (
+								<option key={name} value={i}>
+									{name}
+								</option>
+							))}
+						</select>
+						<small>ถ้าไม่ตรงใจ เลือกประเด็นใหม่ได้ก่อนรับคำอ่าน</small>
 					</label>
 					{!over && (
-						<label>
-							วิธีอ่าน
-							<select
-								value={system}
-								onChange={(e) => {
-									const s = e.target.value as System;
-									select(s);
-									pack(s === "cards" ? "tarot" : "");
-								}}
-							>
-								{Object.entries(systems).map(([k, v]) => (
-									<option key={k} value={k}>
-										{v}
-									</option>
-								))}
-							</select>
-						</label>
+						<>
+							<details>
+								<summary>ยังไม่รู้ว่าจะอ่านแบบไหนดี</summary>
+								<p>เลือกจากข้อมูลที่มี เปลี่ยนใจได้ก่อนกดยืนยัน</p>
+								<div className="choices">
+									{(
+										[
+											["cards", "ไม่ใช้วันเกิด · เปิดไพ่"],
+											["life", "มีแค่วันเกิด · กราฟชีวิต"],
+											["thai", "รู้เวลาเกิด · ผังไทย"],
+										] as const
+									).map(([s, label]) => (
+										<button
+											key={s}
+											type="button"
+											aria-pressed={s === system}
+											onClick={() => {
+												select(s);
+												pack(s === "cards" ? "tarot" : "");
+												id.current = "";
+												if (s === "life")
+													update({
+														time: "",
+														certainty: "unknown",
+														dawn: false,
+													});
+												if (s === "thai") update({ certainty: "exact" });
+											}}
+										>
+											{label}
+										</button>
+									))}
+								</div>
+							</details>
+							<label>
+								วิธีอ่าน
+								<select
+									value={system}
+									onChange={(e) => {
+										const s = e.target.value as System;
+										select(s);
+										pack(s === "cards" ? "tarot" : "");
+									}}
+								>
+									{Object.entries(systems).map(([k, v]) => (
+										<option key={k} value={k}>
+											{v}
+										</option>
+									))}
+								</select>
+							</label>
+							<p>
+								{
+									{
+										cards: "เปิดไพ่ได้เลย ไม่ต้องกรอกวันหรือเวลาเกิด",
+										life: "ใช้วันเกิดเพื่อดูกราฟชีวิตและเลข 7 ตัว หากไม่รู้เวลาเกิด ให้เว้นไว้",
+										thai: "ใช้วันเกิดเพื่อดูตำแหน่งดาว เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนาและเรือน",
+										western: "ดูราศีและความสัมพันธ์ของดาว เพิ่มเวลาและเมืองเกิดเพื่อดูลัคนา",
+										bazi: "อ่านธาตุจากปฏิทินจีน ถ้าไม่รู้เวลาเกิด ระบบจะเว้นเสาเวลา",
+									}[system]
+								}
+							</p>
+						</>
 					)}
 					{system !== "cards" && (
 						<>

@@ -1,3 +1,4 @@
+import { Workshop, RuleCondition, Library } from "./WorkshopUI";
 import { credential } from "./credential";
 import { ownerStatement } from "./policy";
 import { useState, useCallback, useEffect } from "react";
@@ -14,6 +15,7 @@ import {
 } from "./config";
 import { systems, topics, sources } from "./catalog";
 type Studio = {
+	typhoonLab: boolean;
 	active: Config;
 	draft: Config;
 	csrf: string;
@@ -178,6 +180,37 @@ export default function Admin() {
 				)[action],
 			);
 		});
+	const addRule = (work = false) => {
+		search("");
+		pick(2);
+		publishScope("all");
+		change({
+			rules: [
+				...c.rules,
+				{
+					id: "km" + crypto.randomUUID(),
+					system: "thai",
+					topic: work ? "work" : "all",
+					title: work ? "งานที่อยากลอง" : "บทชวนคิด",
+					text: work ? "ลองเล่าถึงงานที่อยากทำให้คนที่ไว้ใจฟัง" : "ลองทบทวนสิ่งที่ทำได้วันนี้",
+					section: "",
+					source: "DD-ORIGINAL",
+					rights: "original",
+					verified: false,
+				},
+			],
+		});
+		requestAnimationFrame(() =>
+			document
+				.querySelector<HTMLElement>("[data-km-row]:last-of-type input")
+				?.focus(),
+		);
+	};
+	const incomplete = c.rules.find(
+		(x) => !x.title.trim() || !x.text.trim() || x.section.trim().length < 8,
+	);
+	const deckInvalid =
+		c.custom.length > 0 && !custom.safeParse(c.custom).success;
 	const steps = c[mode];
 	function replace(i: number, x: Partial<Step>) {
 		change({ [mode]: steps.map((a, j) => (j === i ? { ...a, ...x } : a)) });
@@ -225,6 +258,27 @@ export default function Admin() {
 					: s.tested
 						? "ร่างผ่านการทดสอบแล้ว"
 						: "บันทึกและทดสอบก่อนเผยแพร่"}
+			</p>
+			<div className="actions">
+				<button
+					type="button"
+					disabled={busy || c.rules.length >= 60}
+					onClick={() => addRule(true)}
+				>
+					เพิ่มคำอ่านเรื่องงานตามผัง
+				</button>
+				<button
+					type="button"
+					onClick={() =>
+						document.getElementById("release-actions")?.scrollIntoView()
+					}
+				>
+					ไปที่การเผยแพร่
+				</button>
+			</div>
+			<p>
+				เลือกเงื่อนไขและเขียนคำอ่านในคลังความรู้ ลองเปลี่ยนผังในแท็บทดลองโมเดล
+				แล้วบันทึกและทดสอบก่อนเผยแพร่
 			</p>
 			<div className="actions">
 				{labels.map((x, i) => (
@@ -385,7 +439,7 @@ export default function Admin() {
 									</div>
 									<div className="fields">
 										<label>
-											ทำเมื่อ
+											ทำขั้นตอนนี้เมื่อผลขั้นก่อนหน้าเป็น
 											<select
 												value={x.when}
 												onChange={(e) =>
@@ -561,8 +615,9 @@ export default function Admin() {
 					})}
 				{tab === 2 && (
 					<>
+						<Library />
 						<details>
-							<summary>แหล่งคำนวณที่ล็อกไว้</summary>
+							<summary>แหล่งคำนวณที่ใช้</summary>
 							{Object.values(sources).map((x) => (
 								<p key={x[0]}>
 									<a href={x[4]}>{x[1]}</a> {x[5]} ({x[6]})
@@ -576,7 +631,7 @@ export default function Admin() {
 						{c.rules.map(
 							(x, i) =>
 								Object.values(x).join(" ").includes(filter) && (
-									<section key={x.id}>
+									<section data-km-row="" key={x.id}>
 										<div className="fields">
 											<label>
 												ศาสตร์
@@ -585,6 +640,7 @@ export default function Admin() {
 													onChange={(e) =>
 														updateRule(i, {
 															system: e.target.value as typeof x.system,
+															value: undefined,
 															verified: false,
 														})
 													}
@@ -607,6 +663,10 @@ export default function Admin() {
 												</select>
 											</label>
 										</div>
+										<RuleCondition
+											rule={x}
+											set={(value) => updateRule(i, { value, verified: false })}
+										/>
 										{(["title", "text", "section"] as const).map((k) => (
 											<label key={k}>
 												{
@@ -618,6 +678,11 @@ export default function Admin() {
 												}
 												<input
 													value={x[k]}
+													placeholder={
+														k === "section"
+															? "ชื่อผู้เขียนและชื่อบท (อย่างน้อย 8 ตัวอักษร)"
+															: undefined
+													}
 													onChange={(e) =>
 														updateRule(i, {
 															[k]: e.target.value,
@@ -650,25 +715,8 @@ export default function Admin() {
 						)}
 						<button
 							type="button"
-							onClick={() => {
-								search("");
-								change({
-									rules: [
-										...c.rules,
-										{
-											id: "km" + crypto.randomUUID(),
-											system: "thai",
-											topic: "all",
-											title: "บทชวนคิด",
-											text: "ลองทบทวนสิ่งที่ทำได้วันนี้",
-											section: "ผู้เขียนและบทที่ 1",
-											source: "DD-ORIGINAL",
-											rights: "original",
-											verified: false,
-										},
-									],
-								});
-							}}
+							disabled={c.rules.length >= 60}
+							onClick={() => addRule()}
 						>
 							เพิ่มบทอ่านหรือคำศัพท์
 						</button>
@@ -680,28 +728,73 @@ export default function Admin() {
 								onChange={(e) => change({ credit: e.target.value })}
 							/>
 						</label>
-						<label>
-							JSON รายการไพ่ 5 ถึง 60 ใบ มี id, name, meaning
-							<textarea value={json} onChange={(e) => edit(e.target.value)} />
-						</label>
+						<p>
+							กรอกชื่อไพ่และคำอ่านของคุณอย่างน้อย 5 ใบ ใช้ชื่อที่แยกกันได้
+							และระบุเครดิตก่อนรับรองที่มา
+						</p>
+						{c.custom.map((card, i) => (
+							<div className="fields" key={card.id}>
+								{(["name", "meaning"] as const).map((k) => (
+									<label key={k}>
+										{k === "name" ? "ชื่อไพ่" : "คำอ่านไพ่"}ใบที่ {i + 1}
+										<input
+											value={card[k]}
+											maxLength={400}
+											onChange={(e) =>
+												change({
+													custom: c.custom.map((v, j) =>
+														i === j ? { ...v, [k]: e.target.value } : v,
+													),
+												})
+											}
+										/>
+									</label>
+								))}
+								<button
+									type="button"
+									onClick={() =>
+										change({ custom: c.custom.filter((x) => x.id !== card.id) })
+									}
+								>
+									นำใบที่ {i + 1} ออก
+								</button>
+							</div>
+						))}
 						<button
 							type="button"
-							onClick={() => {
-								try {
-									change({ custom: custom.parse(JSON.parse(json)) });
-									tell("ตรวจตัวอย่างด้านล่างก่อนบันทึก");
-								} catch {
-									tell("ตรวจรูปแบบและรหัสไพ่ซ้ำ");
-								}
-							}}
+							disabled={c.custom.length >= 60}
+							onClick={() =>
+								change({
+									custom: [
+										...c.custom,
+										{ id: "c" + crypto.randomUUID(), name: "", meaning: "" },
+									],
+								})
+							}
 						>
-							ตรวจสำรับและนำเข้าร่าง
+							เพิ่มไพ่ทีละใบ
 						</button>
-						{c.custom.map((x) => (
-							<p key={x.id}>
-								{x.name} {x.meaning}
-							</p>
-						))}
+						{deckInvalid && <p>กรอกข้อมูลให้ครบอย่างน้อย 5 ใบก่อนบันทึก</p>}
+						<details>
+							<summary>นำเข้าหลายใบด้วย JSON</summary>
+							<label>
+								JSON รายการไพ่ 5 ถึง 60 ใบ มี id, name, meaning
+								<textarea value={json} onChange={(e) => edit(e.target.value)} />
+							</label>
+							<button
+								type="button"
+								onClick={() => {
+									try {
+										change({ custom: custom.parse(JSON.parse(json)) });
+										tell("ตรวจตัวอย่างด้านล่างก่อนบันทึก");
+									} catch {
+										tell("ตรวจรูปแบบและรหัสไพ่ซ้ำ");
+									}
+								}}
+							>
+								ตรวจสำรับและนำเข้าร่าง
+							</button>
+						</details>
 						<button type="button" onClick={() => change({ custom: [] })}>
 							นำสำรับออก
 						</button>
@@ -749,6 +842,8 @@ export default function Admin() {
 				)}
 				{tab === 3 && (
 					<>
+						<Workshop enabled={s.typhoonLab} csrf={s.csrf} rules={c.rules} />
+						<h3>เปรียบเทียบวิธีเลือกมุมอ่าน</h3>
 						<p>
 							ใช้โจทย์งานชุดเดียวกัน เลือก 2 ถึง 4 โมเดล
 							จำนวนโทเคนและค่าใช้จ่ายที่ไม่ได้รับจากผู้ให้บริการถือว่าไม่ทราบ
@@ -851,11 +946,29 @@ export default function Admin() {
 						))}
 					</>
 				)}
-				<section>
+				<section id="release-actions">
+					<h2>ก่อนเผยแพร่</h2>
+					{incomplete && (
+						<p role="alert">
+							กรอกชื่อและบทอ่านของ “{incomplete.title}”
+							พร้อมผู้เขียนและตำแหน่งที่มาอย่างน้อย 8 ตัวอักษรในคลังความรู้
+						</p>
+					)}
+					{deckInvalid && <p>ตรวจสำรับในคลังความรู้ให้ครบอย่างน้อย 5 ใบ</p>}
+					<p>
+						{dirty
+							? "บันทึกสิ่งที่แก้ไขก่อน ระบบจึงจะทดสอบฉบับนี้ได้"
+							: s.tested
+								? "ทดสอบผ่านแล้ว ตรวจขอบเขตและยืนยันรหัสผ่านเพื่อเผยแพร่"
+								: c.rules.length || c.custom.length
+									? "ตรวจที่มาและรับรองร่างที่บันทึกไว้ด้านล่าง แล้วกดทดสอบร่าง"
+									: "ทดสอบร่างให้ผ่านก่อน จึงจะกดเผยแพร่ได้"}
+					</p>
 					<div className="actions">
 						<button
 							type="button"
 							className="primary"
+							disabled={!!incomplete || deckInvalid}
 							onClick={() => action("save")}
 						>
 							บันทึกร่าง
@@ -917,6 +1030,15 @@ export default function Admin() {
 								</pre>
 							))}
 					</details>
+					{target !== s.id && (
+						<p>
+							หากย้อนกลับ จะนำข้อมูลฉบับ {target} มาแทนฉบับ {s.id} เฉพาะส่วน
+							{scope === "all"
+								? "ทุกขั้นตอนและการตั้งค่า"
+								: names[scope as keyof typeof names]}{" "}
+							แล้วบันทึกเป็นฉบับใหม่
+						</p>
+					)}
 					<form
 						onSubmit={(e) => {
 							e.preventDefault();

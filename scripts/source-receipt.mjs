@@ -55,6 +55,7 @@ const original = [
 	"src/Almanac.tsx",
 	"src/almanacKnowledge.ts",
 	"src/historical.ts",
+	"src/synthesis.ts",
 	"src/phase-minutes.json",
 	"src/Dao.tsx",
 	"src/Firmament.tsx",

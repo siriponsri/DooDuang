@@ -1,5 +1,9 @@
 import PDFDocument from "pdfkit";
+import { sources } from "./catalog";
+import type { Reference } from "./savedText";
 export type Chapter = {
+	scan?: number;
+	paragraph?: number;
 	heading: string;
 	body: string[];
 	graph?: number[];
@@ -35,6 +39,7 @@ export async function downloadReport(
 	chapters: Chapter[],
 	subject: string,
 	reference?: ReturnType<typeof import("./interpretations").citation>,
+	citations: Reference[] = [],
 ) {
 	const face = async (file: string) => {
 		const res = await fetch("/fonts/THSarabunNew" + file + ".ttf", {
@@ -56,6 +61,9 @@ export async function downloadReport(
 		info: {
 			Title: "รายงานภาพรวม",
 			Author: "DooDuang",
+			...(citations.length
+				? { DooDuangEvidence: JSON.stringify(citations) }
+				: {}),
 			...(reference ? { Keywords: JSON.stringify(reference) } : {}),
 		},
 	});
@@ -237,7 +245,19 @@ export async function downloadReport(
 	page();
 	for (const [index, chapter] of chapters.entries()) {
 		if (chapter.pageTitle) title = chapter.pageTitle;
-		if (chapter.newPage || y + (chapter.graph ? 335 : 85) > 757) page();
+		const required = chapter.scan
+			? 67 +
+				chapter.body.reduce(
+					(height, p) =>
+						height +
+						7 +
+						22 * lines(p, (s) => font(16).widthOfString(s) <= wide - 2).length,
+					0,
+				)
+			: chapter.graph
+				? 335
+				: 85;
+		if (chapter.newPage || y + required > 757) page();
 		const ref = chapter.heading === "ตรวจสอบที่มา";
 		put(String(index + 1) + ". " + chapter.heading, left, y, 20, true, teal);
 		y += 33;
@@ -254,6 +274,19 @@ export async function downloadReport(
 				y += leading;
 			}
 			y += ref ? 4 : 7;
+		}
+		if (chapter.scan && chapter.paragraph) {
+			const label =
+				"เปิดต้นฉบับหน้า " +
+				(chapter.scan - 8) +
+				" ย่อหน้าที่ " +
+				chapter.paragraph +
+				" ของราศีนี้ในหน้านี้";
+			put(label, left, y, 15, true, teal);
+			const w = font(15, true).widthOfString(label);
+			doc.link(left, y, w, 22, sources.book[4] + "#page=" + chapter.scan);
+			rule(left, y + 20, left + w, teal);
+			y += 26;
 		}
 		y += 14;
 	}

@@ -204,6 +204,7 @@ export const rules: Record<Source, string[]> = {
 	original: ["editorial.v1", "reflection.situation.v1"],
 };
 export const editorial: Record<string, string[]> = {
+	synthesis: ["reflection.pair.v1"],
 	history: ["chak.modern-application.v2"],
 	thai: ["sign.reflection"],
 	western: ["sign.reflection", "whole-sign.mean-obliquity", "aspects.orb3"],
@@ -217,7 +218,7 @@ export const editorial: Record<string, string[]> = {
 	custom: ["deck.original-approved"],
 };
 // Bump this edition only when bundled editorial content changes.
-export const contentEdition = "K5.2";
+export const contentEdition = "K5.3";
 export function sourceEdition(system: string, revision: number) {
 	return system === "custom" ? "admin-" + revision : contentEdition;
 }

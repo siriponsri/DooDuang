@@ -237,3 +237,41 @@ test("overview with birth date only and five cards exports without a second rese
 	await (await pdf).saveAs(".local/overview-minimal.pdf");
 	expect(reads).toBe(1);
 });
+test("compares actual matching notes, opens a primary source and downloads a cited report", async ({
+	page,
+}) => {
+	test.skip(!!process.env.DD_QA_URL);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	await page.getByRole("button", { name: /^ภาพรวม/ }).click();
+	await page.getByText("เริ่มอ่านภาพรวม").click();
+	for (const [i, v] of ["20", "08", "2534"].entries())
+		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+	await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
+	await page
+		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
+		.selectOption("exact");
+	await page.locator("input[type=time]").fill("08:30");
+	await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+	const pair = page
+		.locator(".pair-reading")
+		.filter({ hasText: "ผังไทย กับ ผังตะวันตก" });
+	await pair.locator(":scope > summary").click();
+	await expect(pair).toContainText("ผังไทย กับ ผังตะวันตก");
+	await page
+		.locator(".overview-lead")
+		.screenshot({ path: ".local/level4/comparison.png" });
+	await page.getByText("อ่านคู่กับตำราจักรทีปนี").click();
+	const source = page.getByText("ตำแหน่งข้อความในเล่ม").first();
+	await source.click();
+	await expect(
+		page.getByRole("link", { name: /เปิดต้นฉบับหน้า/ }).first(),
+	).toHaveAttribute("href", /\.pdf#page=(2[6-9]|3[01])$/);
+	const section = page.locator("#situations");
+	await section.getByLabel("เรื่องที่สนใจ").selectOption("money.6");
+	await section.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("2");
+	await section.getByLabel("มุมที่อยากอ่าน").selectOption("2");
+	const pdf = page.waitForEvent("download");
+	await page.getByRole("button", { name: "ดาวน์โหลด PDF" }).click();
+	await (await pdf).saveAs(".local/level4/combined.pdf");
+});

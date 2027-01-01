@@ -13,6 +13,7 @@ import type { Page } from "./savedText";
 import { Story, Guide } from "./Story";
 import { advice } from "./interpretations/voice";
 import { retrieve } from "./reflections";
+import { synthesize } from "./synthesis";
 import { thaiFocus } from "./thaiFocus";
 import { thaiNotes } from "./thaiNotes";
 import { useState } from "react";
@@ -393,6 +394,10 @@ export function resultEnvelope(
 	if (c.moon) groups.push(["astronomy", ["phase"], c.moon]);
 	if (c.folios?.length)
 		groups.push(["history", ["book"], { passages: c.folios }]);
+	if (q.facts && c.exact) {
+		const comparisons = synthesize(retrieve(q.topic, -1, q.facts).notes, true);
+		if (comparisons.length) groups.push(["synthesis", [], { comparisons }]);
+	}
 	if (c.gr) groups.push(["life", lifeSources(c.gr), c.gr]);
 	if (c.cn) groups.push(["bazi", ["bazi"], c.cn]);
 	if (c.we) groups.push(["western", ["western"], c.we]);
@@ -519,6 +524,7 @@ export function Reading({
 	const choice = selection ?? localChoice;
 	const entry = selected(choice, theme);
 	const main = reading.notes[0];
+	const comparisons = synthesize(reading.notes, c.exact === true);
 	const caption: Record<string, string> = {
 		thai: "ผังไทย",
 		life: "กราฟชีวิต",
@@ -542,10 +548,10 @@ export function Reading({
 	const summary =
 		concern >= 0
 			? advice[q.topic][concern]
-			: main
-				? caption[main.system] + " แนะนำให้" + main.text.replace(/^ลอง/, "")
-				: cardMeaning;
-	const lead = "คำอ่านเรื่อง" + topics[q.topic];
+			: (comparisons[0]?.text ?? main?.text ?? cardMeaning);
+	const lead =
+		q.mode === "overview" ? "ข้อคิดจากผังโดยรวม" : "คำอ่านเรื่อง" + topics[q.topic];
+	const focus = q.mode === "overview" ? entry : null;
 	// Freeze only the visible editorial content, never a profile or a replayable request.
 	const ref = (
 		system_id: string,
@@ -555,11 +561,56 @@ export function Reading({
 		school_id = "creative",
 		content_version: string = contentEdition,
 	) => ({ system_id, rule_id, id, source_id, school_id, content_version });
+	const combined = comparisons.map((x) => ({
+		title:
+			x.notes.map((n) => caption[n.system]).join(" กับ ") +
+			(x.kind === "balance" ? " เน้นคนละด้าน" : " มีข้อคิดร่วมกัน"),
+		body: x.text,
+		notes: x.notes,
+		references: [
+			ref("synthesis", "reflection.pair.v1", x.id),
+			...x.notes.map((n) =>
+				ref(
+					n.system,
+					evidence("original", v, n.system).rule_id.split(",")[0],
+					n.id,
+				),
+			),
+		],
+	}));
+	const book = c.folios.map((x) => ({
+		title: x.name + "ในราศี" + signs[x.sign],
+		body:
+			"จักรทีปนี หน้า " +
+			x.page +
+			" " +
+			x.gloss +
+			" คำแนะนำจาก DooDuang " +
+			x.reflection,
+		references: [
+			ref(
+				"history",
+				"chak.planet-sign.v2",
+				x.id,
+				"TH-JAK-2469",
+				"chakrathipani",
+			),
+			ref("history", "chak.modern-application.v2", x.id),
+		],
+	}));
 	const page: Page = {
-		title: title + (concern >= 0 ? " เรื่อง" + reading.label : ""),
+		title:
+			title +
+			(focus
+				? " เรื่อง" + focus.subject
+				: concern >= 0
+					? " เรื่อง" + reading.label
+					: ""),
 		date: dated,
 		edition: "เนื้อหา " + contentEdition + " การตั้งค่าฉบับ " + v,
 		passages: [
+			...combined,
+			...book,
 			...(concern >= 0
 				? [
 						{
@@ -670,6 +721,7 @@ export function Reading({
 		try {
 			const { downloadReport } = await import("./reportPdf");
 			const sourceKeys: Source[] = ["original", "weekday"];
+			if (book.length) sourceKeys.push("book");
 			if (c.th) sourceKeys.push("thai");
 			if (c.gr) sourceKeys.push("life", "graph");
 			if (c.cn) sourceKeys.push("bazi");
@@ -710,7 +762,10 @@ export function Reading({
 				q.day,
 				dated,
 				[
-					{ heading: lead, body: [summary, compare, limits] },
+					{
+						heading: focus?.subject ?? lead,
+						body: [focus?.advice ?? summary, compare, limits],
+					},
 					{
 						heading: "แต่ละวิธีชวนให้มองเรื่องใด",
 						body: [],
@@ -801,6 +856,43 @@ export function Reading({
 							]
 						: []),
 					...personal,
+					...r.rules.map((rule, i) => ({
+						heading: "คำอ่านเสริม " + (i + 1),
+						pageTitle: "บทอ่านจากผู้ดูแล",
+						newPage: i === 0,
+						body: [rule.title, rule.text],
+					})),
+					...(combined.length || book.length
+						? [
+								...combined.map((x, i) => ({
+									newPage: i === 0,
+									pageTitle: "เทียบข้อคิดจากแต่ละวิธี",
+									heading: x.title,
+									body: [
+										x.body,
+										...x.notes.map((n) => caption[n.system] + "   " + n.text),
+									],
+								})),
+								...(book.length
+									? [
+											{
+												heading: "วิธีอ่านตำรา",
+												pageTitle: "คำอ่านจากจักรทีปนี",
+												newPage: true,
+												body: [
+													"ข้อความจากฉบับ พ.ศ. 2469 สรุปความเชื่อในยุคนั้น เราใช้ผังปัจจุบันค้นตำแหน่งที่ตรงกัน ยังยืนยันไม่ได้ว่าผู้แต่งใช้วิธีคำนวณเดียวกัน คำแนะนำเป็นงานเขียนของ DooDuang",
+												],
+											},
+										]
+									: []),
+								...c.folios.map((x, i) => ({
+									heading: book[i].title,
+									body: [x.gloss, "คำแนะนำจาก DooDuang   " + x.reflection],
+									scan: x.scan,
+									paragraph: x.paragraph,
+								})),
+							]
+						: []),
 					{
 						heading: "คำอ่านนี้มาจากไหน",
 						pageTitle: "ที่มาและวิธีอ่าน",
@@ -826,8 +918,9 @@ export function Reading({
 						],
 					},
 				],
-				topics[q.topic],
+				focus?.subject ?? "ภาพรวม",
 				entry ? citation(entry) : undefined,
+				page.passages.flatMap((p) => p.references),
 			);
 		} catch {
 			failPdf("สร้างไฟล์ไม่สำเร็จ ลองเปิดผ่านเบราว์เซอร์รุ่นล่าสุดแล้วกดอีกครั้ง");
@@ -850,8 +943,35 @@ export function Reading({
 			{q.mode === "overview" && (
 				<>
 					<div className="overview-lead">
-						<h2>{lead}</h2>
-						<p>{summary}</p>
+						<h2>{focus?.subject ?? lead}</h2>
+						<p>{focus?.advice ?? summary}</p>
+						{combined.map((x, i) => (
+							<details key={x.references[0].id} className="pair-reading">
+								<summary>{x.title}</summary>
+								{(i > 0 || focus || concern >= 0) && <p>{x.body}</p>}
+								{x.notes.map((n) => (
+									<p key={n.id}>
+										<b>{caption[n.system]}</b> {n.text}
+									</p>
+								))}
+								<p>ข้อสรุปนี้มาจากการเทียบคำแนะนำของ DooDuang ทั้งสองข้อ</p>
+								<details>
+									<summary>ที่มาของข้อสรุป</summary>
+									{x.references.map((r) => (
+										<p key={r.id}>
+											<small>{Object.values(r).join(" / ")}</small>
+										</p>
+									))}
+								</details>
+							</details>
+						))}
+						{!combined.length && reading.notes.length > 1 && (
+							<small>
+								{c.exact
+									? "แต่ละวิธีให้ข้อคิดคนละเรื่อง จึงแยกคำแนะนำไว้ตามวิธีอ่าน"
+									: "เมื่อเวลาเกิดไม่แน่ชัด จะแยกอ่านแต่ละวิธี"}
+							</small>
+						)}
 						<p>{compare}</p>
 						<small>{limits}</small>
 						<div className="actions">
@@ -931,7 +1051,7 @@ export function Reading({
 				)}
 				{concern >= 0 && main && (
 					<p>
-						{caption[main.system]} แนะนำให้{main.text.replace(/^ลอง/, "")}
+						ข้อคิดจาก{caption[main.system]} {main.text}
 					</p>
 				)}
 				{concern < 0 && first && !main && (

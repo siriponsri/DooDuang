@@ -1,5 +1,5 @@
 {
-  "contentEdition": "K5.2",
+  "contentEdition": "K5.3",
   "packages": [
     {
       "package": "@fontsource/ibm-plex-sans-thai",
@@ -259,6 +259,10 @@
       "sha256": "fcfa3d22ff0b6cfaa775ee4ff796b346ceef7a3d04458b7379ff9e98ac29044f"
     },
     {
+      "file": "src/synthesis.ts",
+      "sha256": "89943939f4a5c55a4543a3bfed893364998f1a5758b7b879a7e3b7522fb1d19e"
+    },
+    {
       "file": "src/phase-minutes.json",
       "sha256": "3ce536a921c89157ac1b0afe66a4453a94b02d54b7ad419def7c3440abda5d4a"
     },
@@ -272,7 +276,7 @@
     },
     {
       "file": "src/reportPdf.ts",
-      "sha256": "5d8005564f5546450919339e124420b0a82a53a801e69a4792f7c6c90663f2dc"
+      "sha256": "c47b4dd90f0e4ef3f3db66a57a4cb4d6aa2e6ff6debfc3993aed6afadf34cb46"
     },
     {
       "file": "src/Seal.tsx",
@@ -284,7 +288,7 @@
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "066da40c84557709b681730a1b36f4b8ab4c99d4253a3129a099eaeed939ed6a"
+      "sha256": "30891fa6eaeb9b5c3716f799a450f687c412636270edcc33b51e713ff091d82b"
     },
     {
       "file": "src/reflections.ts",
@@ -320,7 +324,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "0685b3afc0c2427499b51ab09dfe4d93869294cf672f0a6b5e845574f649edbc"
+      "sha256": "5d23c7a1a6a537466e54c721f4e2bca4b0cd5ed4e27fbcac8c3b14ff173b1413"
     },
     {
       "file": "public/method.html",
@@ -492,6 +496,9 @@
     }
   ],
   "editorial": {
+    "synthesis": [
+      "reflection.pair.v1"
+    ],
     "history": [
       "chak.modern-application.v2"
     ],
@@ -1882,7 +1889,7 @@
     "id": 5700,
     "minimum": 248,
     "maximum": 362,
-    "sha256": "8e969a694f781044c8d6d8a6d1cf648e50aff029c81b14845b538de550906386"
+    "sha256": "2071498af4466597394576d11094ec0af321c58f6888fbc7ef0527aa733652c0"
   },
   "reportFonts": [
     {

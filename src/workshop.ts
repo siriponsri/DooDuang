@@ -27,6 +27,7 @@ export function synthetic(
 ): Scenario {
 	return {
 		id: "demo",
+		question: "เรื่อง" + situations[topic][index][0] + " ควรพิจารณาอะไรก่อนตัดสินใจ",
 		topic: topics[topic] + " " + situations[topic][index][0],
 		notes: editorialNotes(topic, index),
 	};

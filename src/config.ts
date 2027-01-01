@@ -187,6 +187,7 @@ export function quota(c: Config, day: string) {
 export const input = z
 	.strictObject({
 		id: z.uuid(),
+		picks: z.array(z.int().min(0).max(4)).length(4).optional(),
 		mode: z.enum(["general", "overview"]),
 		topic: z.enum(["work", "love", "money", "choice", "today"]),
 		system: z.enum(["thai", "life", "bazi", "western", "cards"]),
@@ -211,8 +212,12 @@ export const input = z
 	})
 	.refine(
 		(v) =>
+			(!v.picks ||
+				(v.mode === "general" &&
+					v.system === "cards" &&
+					v.deck === "tarot" &&
+					v.count === 1)) &&
 			(v.system !== "cards" || !!v.deck) &&
-			(v.mode !== "overview" || !!v.deck) &&
 			(v.mode === "overview"
 				? Object.keys(v.facts).length >= 2
 				: Object.keys(v.facts).length === Number(v.system !== "cards") &&

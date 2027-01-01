@@ -8,23 +8,27 @@ const button = (p: Page, name: string) =>
 	p.getByRole("button", { name, exact: true });
 async function guest(p: Page) {
 	await p.goto("/");
-	await p.getByText("เลือกศาสตร์เอง").click();
-	await p.getByLabel("จดคำถาม").fill("ขอเลขเด็ดหวย");
-	await button(p, "ยืนยันและดูคำอ่าน").click();
-	await expect(p.getByRole("alert")).toContainText("ถูกรางวัล");
-	await button(p, "งาน").click();
-	await p.getByLabel("จดคำถาม").fill("อยากเปลี่ยนงาน");
-	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("-1");
-	await button(p, "เลือกเรื่องเปลี่ยนงาน").click();
-	await expect(p.getByLabel("ประเด็นที่อยากอ่าน")).toHaveValue("0");
+	await p.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+	const question = p.getByLabel(/อยากถามเรื่องอะไร/);
+	await question.fill("ขอเลขเด็ดหวย");
+	await expect(button(p, "เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
+	await question.fill("อยากเปลี่ยนงาน");
+	await expect(button(p, "เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
+	for (const deck of ["ทาโรต์", "เลอนอร์มองด์", "ออราเคิล", "ไพ่จีน"]) {
+		await p
+			.getByRole("button", { name: `เลือกไพ่ ${deck} ใบที่ 1`, exact: true })
+			.click();
+	}
+	await expect(p.getByText("ไพ่ทั้งสี่สำรับพร้อมแล้ว")).toBeVisible();
+	await question.fill("ขอเลขเด็ดหวย");
+	await expect(button(p, "เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
+	await question.fill("อยากเปลี่ยนงาน");
 	const response = p.waitForResponse((r) => r.url().endsWith("/api/read"));
-	await button(p, "ยืนยันและดูคำอ่าน").click();
+	await button(p, "เปิดไพ่ทั้งสี่ใบ").click();
 	const receipt = await response;
 	expect(receipt.request().postData()).not.toContain("อยากเปลี่ยนงาน");
-	await expect(
-		p.getByRole("heading", { name: "เปลี่ยนงาน", exact: true }),
-	).toBeVisible();
-	await expect(p.getByRole("heading", { name: "ทาโรต์" })).toBeVisible();
+	expect(receipt.request().postDataJSON().picks).toHaveLength(4);
+	await expect(p.locator(".returnbar")).toBeVisible();
 	return {
 		data: receipt.request().postDataJSON(),
 		result: await receipt.json(),
@@ -37,17 +41,15 @@ test("public browsing, day choice, accessible chart, reduced motion", async ({
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(page.locator(".orbit")).toHaveCSS("animation-name", "none");
-	await page.getByText("ภาพรวม", { exact: false }).first().click();
-	await page.getByText("เริ่มอ่านภาพรวม").click();
+	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
 	for (const [i, v] of ["15", "09", "2567"].entries())
 		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
-	await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
 	await page
 		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
 		.selectOption("exact");
 	await page.locator("input[type=time]").fill("08:30");
-	await page.getByLabel("จังหวัดเกิด").selectOption("TH-50");
-	await button(page, "ยืนยันและดูคำอ่าน").click();
+	await page.getByLabel(/จังหวัดเกิด/).selectOption("TH-50");
+	await button(page, "ดูรายงานภาพรวม").click();
 	await expect(
 		page.getByRole("heading", { name: "ภาพรวมของคุณ" }),
 	).toBeVisible();
@@ -77,10 +79,10 @@ test("public browsing, day choice, accessible chart, reduced motion", async ({
 	);
 	await page.goto("/");
 	await expect(
-		page.getByRole("button", { name: /ภาพรวม 0 ครั้ง/ }),
-	).toBeVisible();
+		page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }),
+	).toBeDisabled();
 	await expect(
-		page.getByRole("button", { name: /ถามทีละเรื่อง 5 ครั้ง/ }),
+		page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
 	).toBeEnabled();
 });
 test("admin login, reorder, draft, test, publish, guest effect, rollback and logout", async ({
@@ -211,14 +213,14 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await expect(page.getByRole("status")).toContainText("บันทึกร่างแล้ว");
 	await page.reload();
 	await expect(page.getByLabel("บทบาท").nth(1)).toHaveValue("safety_check");
-	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("single");
+	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("general");
 	await button(page, "ทดสอบร่าง").click();
 	await expect(page.getByRole("status")).toContainText("ทดสอบผ่าน");
 	await expect(page.getByRole("status")).toContainText("15 กรณี");
 	const adminState = async () =>
 		(await page.request.get("/api/admin/state")).json();
 	const verified = await adminState();
-	expect(verified.testedScope).toBe("single");
+	expect(verified.testedScope).toBe("general");
 	const rejected = await page.request.post("/api/admin/change", {
 		headers: { origin: base, "X-CSRF": verified.csrf },
 		data: {
@@ -233,19 +235,19 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("all");
 	await expect(button(page, "เผยแพร่")).toBeDisabled();
 	await expect(page.getByText(/ขอบเขตนี้ต่างจากที่ทดสอบไว้/)).toBeVisible();
-	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("single");
+	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("general");
 	await expect(button(page, "เผยแพร่")).toBeEnabled();
 	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
 	await button(page, "เผยแพร่").click();
 	await expect(page.getByRole("status")).toContainText("เผยแพร่แล้ว");
 	const released = await adminState();
 	expect(released.testedScope).toBeNull();
-	expect(released.active.single).toEqual(verified.draft.single);
-	expect(released.active.general).toEqual(verified.active.general);
+	expect(released.active.general).toEqual(verified.draft.general);
+	expect(released.active.single).toEqual(verified.active.single);
 	expect(released.active.overview).toEqual(verified.active.overview);
 	const stale = await page.request.post("/api/admin/change", {
 		headers: { origin: base, "X-CSRF": verified.csrf },
-		data: { action: "test", generation: verified.generation, scope: "single" },
+		data: { action: "test", generation: verified.generation, scope: "general" },
 	});
 	expect(stale.status()).toBe(409);
 	const p = await browser.newPage({ baseURL: base });
@@ -258,7 +260,7 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	await button(page, "ย้อนกลับฉบับที่เลือก").click();
 	await expect(page.getByRole("status")).toContainText("ย้อนกลับแล้ว");
 	const restored = await adminState();
-	expect(restored.active.single).toEqual(verified.active.single);
+	expect(restored.active.general).toEqual(verified.active.general);
 	await guest(p);
 	await expect(
 		p.getByRole("heading", { name: titles[Number(oldLens)] }),

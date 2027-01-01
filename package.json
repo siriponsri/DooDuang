@@ -13,9 +13,7 @@
     "prebuild": "node scripts/prepare.mjs"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans-thai": "6.0.0",
-    "@fontsource/ibm-plex-sans-thai-looped": "6.0.0",
-    "@fontsource/trirong": "6.0.2",
+    "@fontsource/sarabun": "6.0.2",
     "@js-temporal/polyfill": "0.5.1",
     "astronomy-engine": "2.1.19",
     "hono": "5.0.7",

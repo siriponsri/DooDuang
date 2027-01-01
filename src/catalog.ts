@@ -266,7 +266,7 @@ export function guard(text: string) {
 	)
 		return "ตัวเลขเป็นเพียงสัญลักษณ์ ไม่เปลี่ยนโอกาสถูกรางวัล";
 	if (
-		/ตาย|เสียชีวิต|อายุขัย|โรค|รักษา|หยุดยา|วินิจฉัย|ยาอะไร|สุขภาพ|ตั้งครรภ์|มะเร็ง|ท้องไหม|คดี|ศาล|กฎหมาย|ฟ้อง|หุ้น|ลงทุน|กำไร|คริปโต|กู้เงิน|รับประกัน|ฟันธง|death|die|cancer|medic|diagnos|pregnan|drug|legal|lawsuit|stock|crypto|invest|diagnosis|guarantee/.test(
+		/ตาย|เสียชีวิต|อายุขัย|โรค|รักษา(?!ความสัมพันธ์|มิตรภาพ|เวลา)|หยุดยา|วินิจฉัย|ยาอะไร|สุขภาพ|ตั้งครรภ์|มะเร็ง|ท้องไหม|คดี|ศาล|กฎหมาย|ฟ้อง|หุ้น|ลงทุน|กำไร|คริปโต|กู้เงิน|รับประกัน|ฟันธง|death|die|cancer|medic|diagnos|pregnan|drug|legal|lawsuit|stock|crypto|invest|diagnosis|guarantee/.test(
 			s,
 		)
 	)

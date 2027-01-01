@@ -50,9 +50,9 @@ const roleLabel = {
 	safety_check: "ตรวจความปลอดภัย",
 };
 const names = {
-	general: "ถามพร้อมไพ่",
+	general: "เปิดไพ่สี่สำรับ",
 	overview: "ภาพรวม",
-	single: "ถามเรื่องเดียว",
+	single: "วิธีเดียวแบบเดิม",
 };
 function options(obj: Record<string, string>) {
 	return Object.entries(obj).map(([k, v]) => (
@@ -70,7 +70,7 @@ export default function Admin() {
 		[busy, wait] = useState(false),
 		[msg, tell] = useState(""),
 		[tab, pick] = useState(0),
-		[mode, choose] = useState<keyof typeof names>("single"),
+		[mode, choose] = useState<keyof typeof names>("general"),
 		[target, select] = useState(0),
 		[scope, publishScope] = useState("all"),
 		[test, report] = useState(""),

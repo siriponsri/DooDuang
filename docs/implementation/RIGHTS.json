@@ -2,25 +2,11 @@
   "contentEdition": "K5.8",
   "packages": [
     {
-      "package": "@fontsource/ibm-plex-sans-thai",
-      "version": "6.0.0",
-      "license": "OFL-1.1",
-      "archive": "sha512-g/lw6yaJgwnmWG71BLsaxtbC4IDMpJfpK8gMo6Wn+ayRn8XfVypgCDujkpdTXlfxwmsX+CLCeUdqCwDrTRRKSA==",
-      "notice": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d"
-    },
-    {
-      "package": "@fontsource/ibm-plex-sans-thai-looped",
-      "version": "6.0.0",
-      "license": "OFL-1.1",
-      "archive": "sha512-vubhiJJXQICX4jhvJ9A/5u4tz3bkDxwE8YMkn0/lBi/b+Jdp8XUCpKa6P2FBVDd0ll5zPXdDZox2cvnKGAb3PQ==",
-      "notice": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d"
-    },
-    {
-      "package": "@fontsource/trirong",
+      "package": "@fontsource/sarabun",
       "version": "6.0.2",
       "license": "OFL-1.1",
-      "archive": "sha512-HiJSzuo3BrFi+GUljVOy+2KsUYKnfnMiqlmw7dhDI4+QW+nnbn63/bHi9DT1I6mLxaTsBCIsPSD85ke+GcgaQQ==",
-      "notice": "74584d937293a9cacdcd2eb05851b71aa1527901c18b87961d2f877c77a1b486"
+      "archive": "sha512-KaVxuo9yR/ughyH6fqSj2Kenh1D2u3gJJ5AUep1y6LmXp/09gLv1gcRiGhDmI2JfHL1WcwTqRwGnEUwpydk8oQ==",
+      "notice": "b26cae1321380296ba8311b632a397d5eac11b47197f9d0aa0b9310f1531ad60"
     },
     {
       "package": "@js-temporal/polyfill",
@@ -179,6 +165,18 @@
   ],
   "original": [
     {
+      "file": "src/search.ts",
+      "sha256": "cf0c03e284186f5353f0559678b0b5f75591f291512c412f0b5e588f4f1f0cb0"
+    },
+    {
+      "file": "src/CardTable.tsx",
+      "sha256": "342c6974324e52b9e95b5488babe59697a6599340ff0a67ce19c7468b1983e32"
+    },
+    {
+      "file": "src/spread.ts",
+      "sha256": "a0fdf226eeb7104fb91b80242604885ccd873a815fc3f289c36608fbf2ef6a0c"
+    },
+    {
       "file": "src/thaiVoice.ts",
       "sha256": "05ee7a0b740e0495be0c27d953ffe06960459fa9aa1014dfea60656c271e4e69"
     },
@@ -292,11 +290,11 @@
     },
     {
       "file": "src/Story.tsx",
-      "sha256": "057ea7843c1531d8c3124ac76b4903fe708b616aceeb9ca91053030b799a56df"
+      "sha256": "ae70fa5125ecb6471daedd925590bdab3dcd4263a90dc760c1e2dcf76be753a6"
     },
     {
       "file": "src/reading.tsx",
-      "sha256": "55b514db9d41d8495751359de7a06a44bf9736646bc37e9f4abec7d24e480d01"
+      "sha256": "0096fbcfcb3cfc6b1d9397d3aacd13d174fbcaa94e72fd9c0b8f37cfd97581c5"
     },
     {
       "file": "src/reflections.ts",
@@ -316,11 +314,11 @@
     },
     {
       "file": "src/composer.ts",
-      "sha256": "b8eee17eba200b4604cafe3a6cc55b063cbc21a09665eaaf0e8ea79aaa894a70"
+      "sha256": "8e5631657e5c5dd059a6b4baef185f0bebe23984a0f72820f111223d8d5d4bd9"
     },
     {
       "file": "src/workshop.ts",
-      "sha256": "c0c4dbe18fe6f03d96bb895d995159035681e0c17a5c88cd3e3a4f1ec572a676"
+      "sha256": "954026bbd23dbe572c53c00db06715e88a38afba4a2e9615061cfd51949eb71c"
     },
     {
       "file": "src/engines.ts",
@@ -332,7 +330,7 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "b1611a5574516baf3e25d24db55e6e32f89d20261f4965971cd5a01a57e9d5bd"
+      "sha256": "8671ef00204c894814e79c585bc804fcaf308a9daf3a2617d06e072ee07eab88"
     },
     {
       "file": "public/method.html",

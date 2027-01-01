@@ -20,9 +20,15 @@ test("optional local text edition survives reload and deletes without calling re
 	const button = (name: RegExp | string) =>
 		page.getByRole("button", { name, exact: typeof name === "string" });
 	await page.goto("/");
-	await button("งาน").click();
-	await button(/เปิดรายงาน/).click();
+
+	await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+	await page.locator("textarea").fill("ย้ายงานดีไหม");
+	await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
+	await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+	await page.locator(".deeper > summary").click();
 	await expect(page.getByText(/วันนี้เหลือ 4/)).toBeVisible();
+	if (!(await page.locator(".deeper").evaluate((e) => e.hasAttribute("open"))))
+		await page.locator(".deeper > summary").click();
 	const section = page.locator("#situations");
 	await section.getByLabel("เรื่องที่สนใจ").selectOption("work.0");
 	await section.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("3");
@@ -73,7 +79,7 @@ test("optional local text edition survives reload and deletes without calling re
 	await expect(page.locator(".notebook article")).toContainText(
 		"deep.work.0.7.3",
 	);
-	await expect(page.locator(".notebook article h4")).toHaveCount(5);
+	await expect(page.locator(".notebook article h4")).toHaveCount(7);
 	await inspectText(page, "saved");
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		320,
@@ -87,7 +93,7 @@ test("optional local text edition survives reload and deletes without calling re
 	await button(/^ลบ งาน/).click();
 	await button("ยืนยันลบ").click();
 	await page.reload();
-	await expect(button(/เปิดรายงาน/)).toBeVisible();
+	await expect(button(/เลือกไพ่ด้วยตัวเอง/)).toBeVisible();
 	await expect(page.locator(".notebook")).toHaveCount(0);
 	expect(await stored()).toEqual([]);
 	expect(reads).toBe(1);
@@ -95,7 +101,8 @@ test("optional local text edition survives reload and deletes without calling re
 
 for (const width of [320, 390, 1366, 1920])
 	test(
-		"two taps, no form, report controls and free replay " + width,
+		"two choices, no required profile, report controls and free replay " +
+			width,
 		async ({ page }) => {
 			if (process.env.DD_QA_URL && width !== 390) test.skip();
 			await page.setViewportSize({ width, height: width < 500 ? 844 : 920 });
@@ -107,18 +114,21 @@ for (const width of [320, 390, 1366, 1920])
 			await page.goto("/");
 			const btn = (name: RegExp | string) =>
 				page.getByRole("button", { name, exact: typeof name === "string" });
-			await expect(btn(/เปิดรายงาน/)).toBeEnabled();
+			await expect(btn(/เลือกไพ่ด้วยตัวเอง/)).toBeEnabled();
 			await expect(
 				page.locator("input:visible,select:visible,textarea:visible"),
 			).toHaveCount(0);
-			await btn("งาน").click();
+
 			await page.screenshot({ path: ".local/hero-" + width + ".png" });
-			await btn(/เปิดรายงาน/).click();
+			await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+			await page.locator("textarea").fill("ย้ายงานดีไหม");
+			await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
+			await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+			await page.locator(".deeper > summary").click();
 			await expect(page.getByText(/วันนี้เหลือ 4/)).toBeVisible();
-			await expect(page.locator(".chapter button")).toHaveCount(3);
-			await btn(/^ตอนนี้ /).click();
-			await expect(btn(/^ตอนนี้ /)).toHaveAttribute("aria-pressed", "true");
-			await btn(/^ทางเลือก /).click();
+			await expect(page.locator(".spread-faces a")).toHaveCount(4);
+			await page.locator(".spread-faces a").nth(2).click();
+			await expect(page.locator("#face2")).toBeInViewport();
 			const deep = page.locator("#situations");
 			await deep.getByLabel("เรื่องที่สนใจ").selectOption("work.0");
 			await expect(deep.getByLabel("ตอนนี้เป็นอย่างไร")).toHaveValue("-1");
@@ -147,12 +157,13 @@ for (const width of [320, 390, 1366, 1920])
 			await btn("อ่านตอนนี้").click();
 			await expect(page.getByText("อีกมุมที่น่าคิด")).toBeVisible();
 			await btn(/อ่านอีกครั้ง งาน/).click();
-			await expect(page.locator(".chapter button")).toHaveCount(3);
+			await expect(page.locator(".spread-faces a")).toHaveCount(4);
+			await page.locator(".deeper > summary").click();
 			await expect(deep.getByLabel("ตอนนี้เป็นอย่างไร")).toHaveValue("3");
 			expect(reads).toBe(1);
 			await btn("กลับหน้าแรก").first().click();
-			await btn(/^ภาพรวม/).click();
-			await expect(btn(/เริ่มอ่านภาพรวม/)).toBeEnabled();
+			await btn(/ดูภาพรวมจากวันเกิด/).click();
+			await expect(btn(/ดูรายงานภาพรวม/)).toBeEnabled();
 		},
 	);
 test("type, motion and menu keyboard navigation", async ({ page }) => {
@@ -174,9 +185,13 @@ test("type, motion and menu keyboard navigation", async ({ page }) => {
 			.map((f) => f.family)
 			.join(" ");
 	});
-	expect(types).toContain("Trirong");
-	expect(types).toContain("IBM Plex Sans Thai");
-	await page.getByRole("button", { name: "งาน", exact: true }).click();
+	expect(
+		await page
+			.locator(".hero h1")
+			.evaluate((el) => getComputedStyle(el).fontFamily),
+	).toContain("Sarabun");
+	expect(types).toContain("Sarabun");
+	await page.locator(".doorways button").first().focus();
 	await expect(page.locator(".actor .look")).toHaveCSS(
 		"animation-name",
 		"notice",
@@ -208,7 +223,7 @@ test("type, motion and menu keyboard navigation", async ({ page }) => {
 	await expect(page.locator("#help")).toBeInViewport();
 	expect(errors).toEqual([]);
 });
-test("overview with birth date only and five cards exports without a second reservation", async ({
+test("overview with birth date only and no cards exports without a second reservation", async ({
 	page,
 }) => {
 	test.skip(!!process.env.DD_QA_URL);
@@ -217,13 +232,13 @@ test("overview with birth date only and five cards exports without a second rese
 		if (req.url().endsWith("/api/read")) reads++;
 	});
 	await page.goto("/");
-	await page.getByRole("button", { name: /^ภาพรวม/ }).click();
-	await page.getByText("เริ่มอ่านภาพรวม").click();
+	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
+
 	for (const [i, v] of ["1", "2", "2533"].entries())
 		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
-	await page.getByText("เลือกสำรับและจำนวนไพ่เอง").click();
-	await page.getByLabel("จำนวนไพ่").selectOption("5");
-	await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+
+	await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
+	await page.locator(".deeper > summary").click();
 	await page
 		.locator("#situations")
 		.getByLabel("เรื่องที่สนใจ")
@@ -243,16 +258,16 @@ test("compares actual matching notes, opens a primary source and downloads a cit
 	test.skip(!!process.env.DD_QA_URL);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/");
-	await page.getByRole("button", { name: /^ภาพรวม/ }).click();
-	await page.getByText("เริ่มอ่านภาพรวม").click();
+	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
+
 	for (const [i, v] of ["20", "08", "2534"].entries())
 		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
-	await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
+
 	await page
 		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
 		.selectOption("exact");
 	await page.locator("input[type=time]").fill("08:30");
-	await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+	await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 	const pair = page
 		.locator(".pair-reading")
 		.filter({ hasText: "ผังไทย กับ ผังตะวันตก" });
@@ -268,6 +283,8 @@ test("compares actual matching notes, opens a primary source and downloads a cit
 	await expect(
 		page.getByRole("link", { name: /เปิดต้นฉบับหน้า/ }).first(),
 	).toHaveAttribute("href", /\.pdf#page=(2[6-9]|3[01])$/);
+	if (!(await page.locator(".deeper").evaluate((e) => e.hasAttribute("open"))))
+		await page.locator(".deeper > summary").click();
 	const section = page.locator("#situations");
 	await section.getByLabel("เรื่องที่สนใจ").selectOption("money.6");
 	await section.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("2");
@@ -283,16 +300,16 @@ test("compares different inputs before two readings of the same Sun on a tie", a
 	test.skip(!process.env.DD_TEST_STORE || !!process.env.DD_QA_URL);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/");
-	await page.getByRole("button", { name: /^ภาพรวม/ }).click();
-	await page.getByText("เริ่มอ่านภาพรวม").click();
+	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
+
 	for (const [i, v] of ["19", "11", "2487"].entries())
 		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
-	await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
+
 	await page
 		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
 		.selectOption("exact");
 	await page.locator("input[type=time]").fill("14:57");
-	await page.getByRole("button", { name: "ยืนยันและดูคำอ่าน" }).click();
+	await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 	const lead = page.locator(".overview-lead");
 	await expect(lead).toContainText("ควรถามให้ชัดว่ามีเงื่อนไขอะไรบ้าง");
 	const pair = page

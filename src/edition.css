@@ -1,7 +1,7 @@
 /* The desk and the book. A topic selects a volume, only the labelled action spends a reading. */
 :root {
 	font:
-		17px / 1.62 "IBM Plex Sans Thai Looped",
+		18px / 1.68 "Sarabun",
 		sans-serif;
 }
 .page {
@@ -32,7 +32,7 @@ summary,
 label,
 .date,
 figcaption {
-	font-family: "IBM Plex Sans Thai", sans-serif;
+	font-family: "Sarabun", sans-serif;
 }
 h1,
 h2,
@@ -78,7 +78,7 @@ small {
 	font-size: 1rem;
 }
 .page label small {
-	font-family: "IBM Plex Sans Thai Looped", sans-serif;
+	font-family: "Sarabun", sans-serif;
 	font-weight: 400;
 }
 .page .hero {
@@ -96,8 +96,8 @@ small {
 }
 .page .hero h1 {
 	font:
-		500 clamp(48px, 5.6vw, 88px) / 1.28 Trirong,
-		serif;
+		600 clamp(48px, 5.6vw, 88px) / 1.28 "Sarabun",
+		sans-serif;
 	letter-spacing: normal;
 	margin: 18px 0 12px;
 }
@@ -107,7 +107,7 @@ small {
 	padding: 0;
 	margin: 10px 0 0;
 	font:
-		500 1rem "IBM Plex Sans Thai",
+		600 1rem "Sarabun",
 		sans-serif;
 }
 .page .hero .modes,
@@ -279,7 +279,7 @@ small {
 	width: fit-content;
 	color: var(--ink);
 	font:
-		700 23px / 0.88 "IBM Plex Sans Thai",
+		700 23px / 0.88 "Sarabun",
 		sans-serif;
 	white-space: nowrap;
 }
@@ -302,7 +302,7 @@ small {
 	align-items: center;
 	color: var(--ink);
 	font:
-		500 1rem "IBM Plex Sans Thai",
+		600 1rem "Sarabun",
 		sans-serif;
 }
 .page .menukey {
@@ -370,8 +370,8 @@ small {
 }
 .directory nav :is(a, button) {
 	font:
-		500 clamp(30px, 4vw, 62px) / 1.4 Trirong,
-		serif;
+		600 clamp(30px, 4vw, 62px) / 1.4 "Sarabun",
+		sans-serif;
 	text-decoration: none;
 	color: inherit;
 }
@@ -404,7 +404,7 @@ html:has(.directory[open]) {
 .page .report h1,
 .page .inner h1,
 .page #help h2 {
-	font-family: Trirong, serif;
+	font-family: "Sarabun", sans-serif;
 	font-weight: 500;
 }
 .page .samplehead {
@@ -467,7 +467,7 @@ html:has(.directory[open]) {
 }
 .inner form:not(.admin form) legend {
 	font:
-		600 1.2rem "IBM Plex Sans Thai",
+		600 1.2rem "Sarabun",
 		sans-serif;
 }
 .inner .report section {
@@ -544,7 +544,7 @@ html:has(.directory[open]) {
 }
 .graph text {
 	font:
-		600 12px "IBM Plex Sans Thai",
+		600 12px "Sarabun",
 		sans-serif;
 }
 .graphbox {

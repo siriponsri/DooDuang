@@ -20,25 +20,28 @@ for (const width of [320, 390, 1366, 1920])
 				await page.locator(".theme").click();
 			}
 		}
-		await expect(page.getByText("เลือกศาสตร์เอง")).toBeEnabled();
+		await expect(
+			page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
+		).toBeEnabled();
 		await both("home");
-		await btn("เลือกศาสตร์เอง").click();
-		await btn("งาน").click();
-		await page.getByText("ยังไม่รู้ว่าจะอ่านแบบไหนดี").click();
-		await btn("มีแค่วันเกิด กราฟชีวิต").click();
-		await page.getByText("เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา").click();
+		await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
 
 		await expect(
 			page.getByRole("combobox", { name: "เวลาเกิด", exact: true }),
 		).toHaveValue("unknown");
 		await both("picker");
-		await btn("ไม่ใช้วันเกิด เปิดไพ่").click();
-		await page.getByLabel("จดคำถาม").fill("อยากเปลี่ยนงาน");
-		await btn("ยืนยันและดูคำอ่าน").click();
+		await btn("กลับไปเลือกใหม่").click();
+		await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+		await page.getByLabel(/อยากถามเรื่องอะไร/).fill("อยากเปลี่ยนงาน");
+		await expect(btn("เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
+		await btn("เลือกให้ฉัน").click();
+		const response = page.waitForResponse((r) => r.url().endsWith("/api/read"));
+		await btn("เปิดไพ่ทั้งสี่ใบ").click();
+		expect((await response).request().postData()).not.toContain("อยากเปลี่ยนงาน");
 		await expect(page.getByText(/วันนี้เหลือ 4 ครั้ง/)).toBeVisible();
 		await both("reading");
-		await btn("เริ่มคำถามใหม่").click();
-		await expect(page.getByLabel("จดคำถาม")).toHaveValue("");
+		await btn("ถามเรื่องต่อไป").click();
+		await expect(page.getByLabel(/อยากถามเรื่องอะไร/)).toHaveValue("");
 		const qa = JSON.parse(readFileSync(".local/qa.json", "utf8"));
 		await page.goto("/admin");
 		await page.getByLabel("อีเมล").fill(qa.email);

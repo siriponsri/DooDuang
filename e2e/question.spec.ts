@@ -1,0 +1,93 @@
+import { expect, test } from "@playwright/test";
+for (const width of [320, 390, 1366])
+	test("readable Thai and interactive chart " + width, async ({ page }) => {
+		test.skip(!!process.env.DD_QA_URL);
+		await page.setViewportSize({ width, height: width > 900 ? 800 : 844 });
+		await page.emulateMedia({
+			reducedMotion: width === 320 ? "reduce" : "no-preference",
+		});
+		await page.goto("/");
+		await page.evaluate(() => document.fonts.ready);
+		await page.screenshot({ path: ".local/home" + width + ".png" });
+		await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+		await page
+			.getByLabel(/อยากถามเรื่องอะไร/)
+			.fill("ไม่ได้อยากย้ายงาน แค่อยากเปลี่ยนทีม");
+		await expect(page.locator(".match")).toContainText("ขอเปลี่ยนทีม");
+		await page.getByText(/ไม่ตรงกับที่ถาม/).click();
+		await page.getByText("ใช้หัวข้อนี้อีกครั้ง").click();
+		await page.getByText("สับไพ่", { exact: true }).click();
+		await page.evaluate(() => document.fonts.ready);
+		expect(
+			await page.evaluate(() =>
+				document.fonts.check("18px Sarabun", "คำถามที่อยากรู้"),
+			),
+		).toBeTruthy();
+		await page
+			.locator(".ct-fan")
+			.evaluate((e) =>
+				Promise.all(
+					e
+						.getAnimations({ subtree: true })
+						.map((a) => a.finished.catch(() => {})),
+				),
+			);
+		await page
+			.locator(".card-table")
+			.screenshot({ path: ".local/picker" + width + ".png" });
+		for (let i = 0; i < 4; i++)
+			await page.locator(".ct-card").nth([0, 4, 2, 3][i]).click();
+		const request = page.waitForResponse((r) => r.url().endsWith("/api/read"));
+		await page.getByText("เปิดไพ่ทั้งสี่ใบ", { exact: true }).click();
+		const res = await request;
+		expect(res.request().postData()).not.toContain("ย้ายงาน");
+		const result = await res.json();
+		expect(result.cards).toHaveLength(4);
+		await expect(page.locator(".spread-faces a")).toHaveCount(4);
+		await expect(page.locator(".verdict")).toContainText("ทีมใหม่");
+		const replay = await page.request.post("/api/read", {
+			headers: { origin: new URL(page.url()).origin },
+			data: res.request().postDataJSON(),
+		});
+		expect((await replay.json()).cards).toEqual(result.cards);
+		expect((await (await page.request.get("/api/today")).json()).used).toBe(1);
+		await page.locator(".returnbar button").click();
+		await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
+		for (const [i, v] of ["12", "06", "2533"].entries())
+			await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+		await page
+			.getByRole("combobox", { name: "เวลาเกิด", exact: true })
+			.selectOption("exact");
+		await page.locator("input[type=time]").fill("10:30");
+		await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
+		await expect(page.locator(".cards-report")).toHaveCount(0);
+		const box = page.locator(".graphbox");
+		await expect(box).toBeVisible();
+		await expect(box).toContainText("ปีปัจจุบัน");
+		const chart = box.locator("svg");
+		const before = await box.locator("select").inputValue();
+		const dest = before === "6" ? 4 : 6;
+		const w = await chart.evaluate((el) => el.getBoundingClientRect().width);
+		await chart.click({ position: { x: (w * (38 + 32 * dest)) / 410, y: 44 } });
+		await expect(box.locator("select")).toHaveValue(String(dest));
+		await expect(box).toContainText("ปีที่เลือก");
+		await box.getByRole("button", { name: "ปีนี้" }).click();
+		await expect(box.locator("select")).toHaveValue(before);
+		const sel = await box.locator("select").boundingBox();
+		const right = await box
+			.getByRole("button", { name: "ปีถัดไป" })
+			.boundingBox();
+		expect(sel!.x + sel!.width).toBeLessThanOrEqual(right!.x + 1);
+		await box.screenshot({ path: ".local/graph" + width + ".png" });
+		await page.locator(".theme").click();
+		const wheel = page.locator(".wheelgrid").first();
+		await wheel.locator("button").nth(3).click();
+		await expect(wheel.locator("button").nth(3)).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		await wheel.screenshot({ path: ".local/wheel" + width + ".png" });
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBe(width);
+	});

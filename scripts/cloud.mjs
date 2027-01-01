@@ -49,7 +49,10 @@ const [subscriptions, scripts, dbs, kv, domain] = await Promise.all(
 		"workers/subdomain",
 	].map(get),
 );
-assert.equal(subscriptions.length, 0, "Check plan before continuing");
+assert(
+	subscriptions.every((x) => x.rate_plan?.id === "teams_free" && x.price === 0),
+	"Check plan before continuing",
+);
 assert(domain.subdomain && /^[a-z0-9-]+$/.test(domain.subdomain));
 const sha = execFileSync("git", ["rev-parse", "HEAD"], {
 	encoding: "utf8",
@@ -57,7 +60,7 @@ const sha = execFileSync("git", ["rev-parse", "HEAD"], {
 const worker = scripts.find((x) => x.id === name),
 	db = dbs.find((x) => x.name === name);
 console.log(
-	"Free default, no subscriptions. Account suffix",
+	"Free default, no paid subscriptions. Account suffix",
 	id.slice(-6),
 	"Workers",
 	scripts.length,
@@ -106,10 +109,8 @@ if (action === "init") {
 			config.d1_databases[0].database_id === db.uuid,
 	);
 	if (action === "pin") {
-		config.vars = {
-			RELEASE: sha,
-			FREE_MODEL: "workers_ai:@cf/ibm-granite/granite-4.0-h-micro",
-		};
+		assert(config.vars && typeof config.vars.RELEASE === "string");
+		config.vars.RELEASE = sha;
 		writeFileSync(file, JSON.stringify(config, null, 2));
 	} else if (action === "verify") {
 		assert(worker);

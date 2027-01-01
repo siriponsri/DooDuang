@@ -1,3 +1,4 @@
+import { spread, spreadDecks } from "./spread";
 import { workshop, isEditor, labRequest } from "./workshop";
 import {
 	candidate,
@@ -246,9 +247,13 @@ app.post("/api/read", async (c) => {
 		const { cfg, active } = snapshot;
 		const deck = q.deck === "custom" ? cfg.custom : decks[q.deck];
 		if (q.deck && !deck?.length) return err(c, "deck");
-		const cards = q.deck
-			? draw(deck, q.count, q.deck === "tarot").map((x) => [x.id, x.reversed])
-			: [];
+		const cards = q.picks
+			? await spread(q.picks, (label) =>
+					mac(c, "spread/v1/" + g + "/" + q.id + "/" + label),
+				)
+			: q.deck
+				? draw(deck, q.count, q.deck === "tarot").map((x) => [x.id, x.reversed])
+				: [];
 		const now = Date.now();
 		const won = await db
 			.prepare(reserveSQL)
@@ -272,7 +277,7 @@ app.post("/api/read", async (c) => {
 			const steps =
 				q.mode === "overview"
 					? cfg.overview
-					: q.deck && q.system !== "cards"
+					: q.picks || (q.deck && q.system !== "cards")
 						? cfg.general
 						: cfg.single;
 			const out = await run(c.env, cfg, steps, q).catch(() => ({
@@ -299,8 +304,9 @@ app.post("/api/read", async (c) => {
 			? snapshot.cfg
 			: await version(db, row.revision);
 	const cards = (JSON.parse(row.draw) as [string, boolean][]).map(
-		([card, reversed]) => {
-			const a = (q.deck === "custom" ? cfg.custom : decks[q.deck]).find(
+		([card, reversed], index) => {
+			const deck = q.picks ? spreadDecks[index] : q.deck;
+			const a = (deck === "custom" ? cfg.custom : decks[deck]).find(
 				(x) => x.id === card,
 			) as Card;
 			return { ...a, reversed };

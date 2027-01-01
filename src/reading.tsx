@@ -1,3 +1,5 @@
+import { cases } from "./interpretations";
+const four = ["tarot", "lenormand", "oracle", "chinese_cards"] as const;
 import {
 	lunarWindow,
 	graphReading,
@@ -154,7 +156,38 @@ function Wheel({ points }: { points: NonNullable<Chart["th"]>["points"] }) {
 		<div className="wheelgrid">
 			<div className="wheel">
 				<svg viewBox="0 0 360 360" aria-hidden="true">
+					<path
+						className="orbit-mark"
+						style={{ transform: "rotate(" + -30 * s + "deg)" }}
+						d="M134.4 10 A176 176 0 0 1 225.6 10 L206.7 80.5 A103 103 0 0 0 153.3 80.5Z"
+						fill="var(--focus)"
+						fillOpacity=".17"
+						stroke="var(--focus)"
+						strokeWidth="1.8"
+					/>
 					<circle cx="180" cy="180" r="178" />
+					<circle
+						cx="180"
+						cy="180"
+						r="171"
+						strokeDasharray="1 4.97"
+						strokeWidth="3"
+					/>
+					{points.map((p) => {
+						const list = points.filter((x) => x.sign === p.sign);
+						const offset = (list.indexOf(p) - (list.length - 1) / 2) * 0.08;
+						const angle = (-p.sign * Math.PI) / 6 + offset;
+						return (
+							<circle
+								key={p.name}
+								cx={180 + 94 * Math.sin(angle)}
+								cy={180 - 94 * Math.cos(angle)}
+								r={p.sign === s ? 4 : 2.7}
+								fill={p.sign === s ? "var(--focus)" : "var(--accent)"}
+								stroke="var(--wash)"
+							/>
+						);
+					})}
 					<circle cx="180" cy="180" r="103" />
 					{Array.from({ length: 12 }, (_, i) => (
 						<path
@@ -163,9 +196,15 @@ function Wheel({ points }: { points: NonNullable<Chart["th"]>["points"] }) {
 							transform={"rotate(" + (i * 30 - 15) + " 180 180)"}
 						/>
 					))}
-					<path d="M78 180L180 78 282 180 180 282ZM108 108H252V252H108Z" />
+					<circle cx="180" cy="180" r="82" />
+					<circle cx="180" cy="180" r="75" strokeDasharray="1 6.85" />
 				</svg>
-				<strong>{signs[s]}</strong>
+				<strong>
+					{signs[s]}
+					<small style={{ display: "block", fontSize: "0.72em" }}>
+						{points.filter((p) => p.sign === s).length} ดวง
+					</small>
+				</strong>
 				{signs.map((x, i) => (
 					<button
 						type="button"
@@ -182,18 +221,20 @@ function Wheel({ points }: { points: NonNullable<Chart["th"]>["points"] }) {
 					</button>
 				))}
 			</div>
-			<div>
+			<div className="wheel-info">
 				<h3>ราศี{signs[s]}</h3>
-				<p>แตะชื่อราศีในวงเพื่อดูดาว</p>
+				<p>แตะราศีเพื่อดูดาวในตำแหน่งนั้น</p>
 				<div aria-live="polite">
 					{points
 						.filter((x) => x.sign === s)
 						.map((x) => (
-							<p key={x.name}>
-								{x.name} {x.angle} {x.house ? "ภพ " + x.house : ""} {x.standard}
+							<p className="star-row" key={x.name}>
+								<b>{x.name}</b> {x.angle} {x.house ? "ภพ " + x.house : ""}{" "}
+								{x.standard}
 							</p>
 						))}
-					{!points.some((x) => x.sign === s) && "ไม่มีดาวในข้อมูลชุดนี้"}
+					{!points.some((x) => x.sign === s) &&
+						"ไม่มีดาวที่แสดงในราศีนี้ ลองเลือกราศีที่มีตัวเลขกำกับ"}
 				</div>
 			</div>
 		</div>
@@ -209,12 +250,29 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 		<>
 			<p>วันเกิดตามปฏิทินไทย {g.lunar}</p>
 			<figure className="graphbox">
+				<div className="life-now" aria-live="polite">
+					<div>
+						<small>{selected === g.age % 12 ? "ปีปัจจุบัน" : "ปีที่เลือก"}</small>
+						<h3>อายุย่าง {age} ปี</h3>
+					</div>
+					<strong>
+						{g.values[selected]}
+						<small> จาก 12</small>
+					</strong>
+				</div>
 				<figcaption>
 					<b>ค่าตามตำรา</b>
 					<span>อายุย่างเป็นปี</span>
 				</figcaption>
 				<svg
 					className="graph"
+					onPointerUp={(e) => {
+						const bounds = e.currentTarget.getBoundingClientRect();
+						const i = Math.round(
+							(((e.clientX - bounds.left) * 410) / bounds.width - 38) / 32,
+						);
+						if (i >= 0 && i < 12) set(i);
+					}}
 					viewBox="0 0 410 195"
 					role="img"
 					aria-label={"ค่าแต่ละปีในรอบนี้ " + g.values.join(", ")}
@@ -235,6 +293,23 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 							</text>
 						</g>
 					))}
+					<defs>
+						<linearGradient id="lifeWash" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0%" stopColor="var(--focus)" stopOpacity=".27" />
+							<stop offset="100%" stopColor="var(--focus)" stopOpacity="0" />
+						</linearGradient>
+					</defs>
+					<polygon
+						className="area"
+						fill="url(#lifeWash)"
+						points={
+							"38,160 " +
+							g.values
+								.map((v, i) => 38 + i * 32 + "," + (160 - v * 11))
+								.join(" ") +
+							" 390,160"
+						}
+					/>
 					<polyline
 						className="series"
 						pathLength="1"
@@ -259,32 +334,52 @@ function Graph({ g, topic }: { g: NonNullable<Chart["gr"]>; topic: Topic }) {
 						</g>
 					))}
 				</svg>
-				<label>
-					อายุย่าง
-					<select value={selected} onChange={(e) => set(+e.target.value)}>
-						{g.values.map((x, i) => (
-							<option key={String(i)} value={i}>
-								{g.age - (g.age % 12) + i + 1} ปี ค่า {x}
-							</option>
-						))}
-					</select>
-				</label>
+				<div className="year-controls">
+					<button
+						type="button"
+						aria-label="ปีก่อนหน้า"
+						disabled={selected === 0}
+						onClick={() => set(selected - 1)}
+					>
+						‹
+					</button>
+					<label>
+						อายุย่าง
+						<select value={selected} onChange={(e) => set(+e.target.value)}>
+							{g.values.map((x, i) => (
+								<option key={String(i)} value={i}>
+									{g.age - (g.age % 12) + i + 1} ปี ค่า {x}
+								</option>
+							))}
+						</select>
+					</label>
+					<button
+						type="button"
+						aria-label="ปีถัดไป"
+						disabled={selected === 11}
+						onClick={() => set(selected + 1)}
+					>
+						›
+					</button>
+					<button type="button" onClick={() => set(g.age % 12)}>
+						ปีนี้
+					</button>
+				</div>
+				<div className="life-reading" aria-live="polite">
+					<b>{note.fact}</b>
+					<p>
+						<small>ตัวอย่างชวนคิด</small>
+						<br />
+						{note.text}
+					</p>
+				</div>
+				<small>ค่านี้เป็นสัญลักษณ์ตามตำรา ใช้ทำนายอายุขัยไม่ได้</small>
 			</figure>
-			<p>
-				อายุย่าง {age} ปี ค่าตามตำรา {g.values[selected]} จาก 12 เป็นสัญลักษณ์ตามรอบปี
-				ใช้ทำนายอายุขัยไม่ได้
-			</p>
 			<details>
-				<summary>เทียบกับปีก่อน</summary>
-				<p aria-live="polite">{note.fact}</p>
-				<p>คำชวนคิดเรื่อง{topics[topic]}จากกองบรรณาธิการ</p>
-				<p>{note.text}</p>
-				<details>
-					<summary>รหัสอ้างอิงคำชวนคิด</summary>
-					<small>
-						DD-ORIGINAL / {note.id} / {contentEdition}
-					</small>
-				</details>
+				<summary>รหัสอ้างอิงคำชวนคิด</summary>
+				<small>
+					DD-ORIGINAL / {note.id} / {contentEdition}
+				</small>
 			</details>
 			<h3>เลข 7 ตัว</h3>
 			<p>
@@ -401,7 +496,15 @@ export function resultEnvelope(
 	if (c.gr) groups.push(["life", lifeSources(c.gr), c.gr]);
 	if (c.cn) groups.push(["bazi", ["bazi"], c.cn]);
 	if (c.we) groups.push(["western", ["western"], c.we]);
-	if (q.deck)
+	if (q.picks)
+		four.forEach((deck, i) => {
+			groups.push([
+				deck,
+				deck === "tarot" || deck === "lenormand" ? [deck] : [],
+				[r.cards[i]],
+			]);
+		});
+	else if (q.deck)
 		groups.push([
 			q.deck,
 			q.deck === "tarot" || q.deck === "lenormand" ? [q.deck] : [],
@@ -510,6 +613,15 @@ export function Reading({
 		b = q.facts.western;
 	const title = q.mode === "overview" ? "ภาพรวมของคุณ" : topics[q.topic];
 	const reading = retrieve(q.topic, concern, q.facts);
+	const subject = cases[q.topic][concern]?.[0];
+	const deckAt = (index: number) => (q.picks ? four[index] : q.deck);
+	const meaning = (card: Receipt["cards"][number]) =>
+		card.reversed && card.reverse ? card.reverse : card.meaning;
+	if (subject) {
+		reading.label = subject;
+		reading.id = q.topic + "." + concern;
+	}
+
 	const extra = thaiNotes(c.th ?? undefined, c.gr ?? undefined, q.topic);
 	const anchors = thaiFocus(c.th, c.gr, q.topic);
 	const wd = new Date(q.day).getUTCDay();
@@ -643,19 +755,19 @@ export function Reading({
 					"ใบที่ " +
 					(i + 1) +
 					" " +
-					cardTitle(q.deck, x) +
+					cardTitle(deckAt(i), x) +
 					(x.reversed ? " กลับหัว" : ""),
 				body: x.reversed && x.reverse ? x.reverse : x.meaning,
 				references: [
 					ref(
-						q.deck,
-						evidence("original", v, q.deck).rule_id,
+						deckAt(i),
+						evidence("original", v, deckAt(i)).rule_id,
 						x.id +
 							(x.reversed ? ".reverse" : ".upright") +
 							(q.deck === "custom" ? " " + r.credit : ""),
 						q.deck === "custom" ? "DD-ADMIN" : "DD-ORIGINAL",
 						"creative",
-						sourceEdition(q.deck, v),
+						sourceEdition(deckAt(i), v),
 					),
 				],
 			})),
@@ -768,7 +880,7 @@ export function Reading({
 				dated,
 				[
 					{
-						heading: focus?.subject ?? lead,
+						heading: focus?.subject ?? subject ?? lead,
 						body: [focus?.advice ?? summary, compare, limits],
 					},
 					{
@@ -803,7 +915,7 @@ export function Reading({
 					},
 					{
 						heading: c.gr ? "กราฟชีวิตรอบสิบสองปี" : "ขอบเขตของผัง",
-						pageTitle: "กราฟชีวิตและคำอ่านไพ่",
+						pageTitle: "กราฟชีวิตและจังหวะรายปี",
 						graph: c.gr?.values,
 						age: c.gr?.age,
 						newPage: true,
@@ -815,28 +927,29 @@ export function Reading({
 									c.gr.values[c.gr.age % 12] +
 									" จาก 12 ตัวเลขแสดงลำดับในรอบปี ไม่ใช่คะแนนความสำเร็จ"
 								: "ข้อมูลวันหรือเขตเวลาไม่พอสำหรับกราฟชีวิต",
+							...(c.gr
+								? [
+										graphReading(
+											c.gr.values,
+											c.gr.age % 12,
+											q.topic,
+											c.gr.age + 1,
+										).fact,
+										"ตัวอย่างชวนคิด   " +
+											graphReading(
+												c.gr.values,
+												c.gr.age % 12,
+												q.topic,
+												c.gr.age + 1,
+											).text,
+									]
+								: []),
 							...anchors
-								.slice(0, 2)
+								.slice(0, 1)
 								.map((n) => "ตัวอย่างจากตำแหน่งในผัง   " + n.text),
 						],
 					},
-					{
-						heading:
-							q.deck === "custom"
-								? "ไพ่สำรับของผู้ดูแล"
-								: q.deck
-									? deckNames[q.deck]
-									: "ไพ่",
-						body: r.cards.map(
-							(x, i) =>
-								"ใบที่ " +
-								(i + 1) +
-								"   " +
-								cardTitle(q.deck, x) +
-								(x.reversed ? " กลับหัว   " : "   ") +
-								(x.reversed && x.reverse ? x.reverse : x.meaning),
-						),
-					},
+
 					...(c.gr
 						? [
 								{
@@ -926,7 +1039,23 @@ export function Reading({
 				],
 				focus?.subject ?? "ภาพรวม",
 				entry ? citation(entry) : undefined,
-				page.passages.flatMap((p) => p.references),
+				[
+					...page.passages.flatMap((p) => p.references),
+					...(c.gr
+						? [
+								ref(
+									"life",
+									"graph.compare",
+									graphReading(
+										c.gr.values,
+										c.gr.age % 12,
+										q.topic,
+										c.gr.age + 1,
+									).id,
+								),
+							]
+						: []),
+				],
 			);
 		} catch {
 			failPdf("สร้างไฟล์ไม่สำเร็จ ลองเปิดผ่านเบราว์เซอร์รุ่นล่าสุดแล้วกดอีกครั้ง");
@@ -949,7 +1078,7 @@ export function Reading({
 			{q.mode === "overview" && (
 				<>
 					<div className="overview-lead">
-						<h2>{focus?.subject ?? lead}</h2>
+						<h2>{focus?.subject ?? subject ?? lead}</h2>
 						<p>{focus?.advice ?? summary}</p>
 						{combined.map((x, i) => (
 							<details key={x.references[0].id} className="pair-reading">
@@ -1001,54 +1130,112 @@ export function Reading({
 						{c.gr && <a href="#life">กราฟชีวิต</a>}
 						{c.cn && <a href="#china">ปาจื้อ</a>}
 						{c.we && <a href="#west">ตะวันตก</a>}
-						<a href="#deck">ไพ่</a>
-						<a href="#situations">เรื่องใกล้ตัว</a>
+						{q.deck && <a href="#deck">ไพ่</a>}
+						<a href="#explore">เรื่องใกล้ตัว</a>
 					</nav>
 				</>
 			)}
 			{q.deck && r.cards.length > 0 && (
 				<section className="cards-report" id="deck">
-					<h2>{q.deck === "custom" ? r.credit : deckNames[q.deck]}</h2>
+					<h2>
+						{q.picks
+							? (subject ?? "คำอ่านจากไพ่ทั้งสี่ใบ")
+							: q.deck === "custom"
+								? r.credit
+								: deckNames[q.deck]}
+					</h2>
+					{q.picks && (
+						<div className="spread-result">
+							{subject && <p className="verdict">{summary}</p>}
+							<p>อ่านทั้งสี่มุมด้วยกัน แล้วแตะไพ่เพื่อดูที่มา</p>
+							<div className="spread-faces">
+								{r.cards.map((card, i) => (
+									<a
+										key={card.id}
+										href={"#face" + i}
+										style={{ animationDelay: i * 90 + "ms" }}
+									>
+										<small>{deckNames[four[i]]}</small>
+										<b>{cardTitle(four[i], card)}</b>
+										{card.reversed && <small>กลับหัว</small>}
+									</a>
+								))}
+							</div>
+							{r.cards.map((card, i) => (
+								<div className="perspective" key={card.id} id={"face" + i}>
+									<h3>
+										{
+											["ประเด็นหลัก", "สิ่งที่ควรสังเกต", "แนวทางรับมือ", "ท่าทีที่เหมาะสม"][
+												i
+											]
+										}{" "}
+										<small>
+											{cardTitle(four[i], card)}
+											{card.reversed ? " กลับหัว" : ""}
+										</small>
+									</h3>
+									<p>{meaning(card)}</p>
+									<Evidence
+										ids={
+											i === 0
+												? ["tarot", "original"]
+												: i === 1
+													? ["lenormand", "original"]
+													: ["original"]
+										}
+										v={v}
+										system={four[i]}
+									/>
+								</div>
+							))}
+						</div>
+					)}
 					{q.deck === "custom" && (
 						<small>สำรับผู้ดูแล DD-ADMIN / {sourceEdition(q.deck, v)}</small>
 					)}
-					{r.cards.length > 1 && <p>เลือกไพ่แต่ละใบเพื่ออ่านได้เลย</p>}
-					{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
-						<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>
-					)}
-					<Story
-						key={r.id}
-						topic={q.topic}
-						scenes={r.cards.map((x) => ({
-							title: cardTitle(q.deck, x),
-							text: x.reversed && x.reverse ? x.reverse : x.meaning,
+					{!q.picks && (
+						<>
+							{r.cards.length > 1 && <p>เลือกไพ่แต่ละใบเพื่ออ่านได้เลย</p>}
+							{["chinese_cards", "oracle", "custom"].includes(q.deck) && (
+								<p>สำรับสร้างสรรค์ ใช้สัญลักษณ์ชวนคิด</p>
+							)}
+							<Story
+								key={r.id}
+								topic={q.topic}
+								scenes={r.cards.map((x, i) => ({
+									title: cardTitle(deckAt(i), x),
+									text: x.reversed && x.reverse ? x.reverse : x.meaning,
 
-							back: x.reversed,
-						}))}
-					/>
-					<Evidence
-						ids={
-							q.deck === "tarot" || q.deck === "lenormand"
-								? [q.deck]
-								: ["original"]
-						}
-						v={v}
-						system={q.deck}
-					/>
+									back: x.reversed,
+								}))}
+							/>
+							<Evidence
+								ids={
+									q.deck === "tarot" || q.deck === "lenormand"
+										? [q.deck]
+										: ["original"]
+								}
+								v={v}
+								system={q.deck}
+							/>
+						</>
+					)}
 				</section>
 			)}
-			<DeepReading
-				key={r.id}
-				domain={q.topic}
-				selection={choice}
-				change={onSelectReading ?? setLocal}
-				theme={theme}
-				overview={q.mode === "overview"}
-			/>
+			<details id="explore" className="deeper">
+				<summary>สำรวจเรื่องใกล้ตัวเพิ่มเติม</summary>
+				<DeepReading
+					key={r.id}
+					domain={q.topic}
+					selection={choice}
+					change={onSelectReading ?? setLocal}
+					theme={theme}
+					overview={q.mode === "overview"}
+				/>
+			</details>
 			<section className="interpret">
-				<h2>{reading.label === "ภาพรวม" ? lead : reading.label}</h2>
-				<h3>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h3>
-				<p>{summary}</p>
+				<h2>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h2>
+				{!q.picks && q.mode !== "overview" && <p>{summary}</p>}
 				{concern >= 0 && (
 					<details>
 						<summary>ที่มาของคำแนะนำตามเรื่อง</summary>
@@ -1069,12 +1256,13 @@ export function Reading({
 						{first.reversed ? " กลับหัว" : ""}
 					</small>
 				)}
-				{concern >= 0 && (
-					<details open={r.choice === 2 || undefined}>
-						<summary>คำถามประกอบเรื่องที่เลือก</summary>
-						<p>{reading.question}</p>
-					</details>
-				)}
+				{concern >= 0 &&
+					reading.label === retrieve(q.topic, concern, q.facts).label && (
+						<details open={r.choice === 2 || undefined}>
+							<summary>คำถามประกอบเรื่องที่เลือก</summary>
+							<p>{reading.question}</p>
+						</details>
+					)}
 				<details>
 					<summary>ทำไมจึงอ่านแบบนี้</summary>
 					<p>

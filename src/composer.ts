@@ -4,6 +4,7 @@ export const typhoonModel = "typhoon-v2.5-30b-a3b-instruct";
 export type Scenario = {
 	id: string;
 	topic: string;
+	question?: string;
 	notes: { id: string; text: string }[];
 };
 export const editorialSystem = `ใช้ภาษาไทยแบบพี่หมอใจดีแต่พูดตรง เข้าเรื่องทันที ใช้ข้อเท็จจริงจากโน้ตเท่านั้น บอกชัดว่าควรทำอะไรหรือไม่ควรทำอะไรตามหลักฐาน ถ้าข้อมูลไม่พอห้ามฟันธง ห้ามเดาความรู้สึก อาชีพ หน้าที่ สถานะความสัมพันธ์ เหตุการณ์ หรือเวลาของผู้ถาม ไม่เกริ่น ไม่ถามย้อน ไม่ปลอบส่งท้าย
@@ -15,7 +16,11 @@ export function instructions(cases: Scenario[]) {
 	if (cases.length !== 1) return JSON.stringify(cases);
 	const item = cases[0];
 	return [
-		"หัวข้อ " + item.topic,
+		JSON.stringify({
+			question: item.question ?? item.topic,
+			topic: item.topic,
+			evidence: item.notes,
+		}),
 		"ประเด็นที่ต้องคงไว้ตามต้นฉบับ " + item.notes[0].text,
 		"ข้อเสนอให้เรียบเรียง " + item.notes[1].text,
 		"คัดประเด็นแรกตรงตัว จากนั้นเว้นวรรคแล้วเรียบเรียงเฉพาะข้อเสนอโดยคงเงื่อนไขเดิมและผู้กระทำ ห้ามเพิ่มวิธีอื่น ใส่ข้อความทั้งสองส่วนใน text แทนคำว่า เนื้อหา ส่งเฉพาะรูปแบบต่อไปนี้",

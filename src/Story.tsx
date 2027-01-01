@@ -67,11 +67,13 @@ export function Story({
 		[done, mark] = useState(false),
 		start = useRef<number | null>(null);
 	const names =
-		scenes.length === 5
-			? ["สถานการณ์", "สิ่งที่ช่วย", "ข้อจำกัด", "ทางเลือก", "ก้าวถัดไป"]
-			: scenes.length === 3
-				? ["ที่ผ่านมา", "ตอนนี้", "ทางเลือก"]
-				: ["วันนี้"];
+		scenes.length === 4
+			? ["ทาโรต์", "เลอนอร์มองด์", "ออราเคิล", "ไพ่จีน"]
+			: scenes.length === 5
+				? ["สถานการณ์", "สิ่งที่ช่วย", "ข้อจำกัด", "ทางเลือก", "ก้าวถัดไป"]
+				: scenes.length === 3
+					? ["ที่ผ่านมา", "ตอนนี้", "ทางเลือก"]
+					: ["วันนี้"];
 	const current = scenes[active];
 	return (
 		<div

@@ -13,25 +13,17 @@ import { Notebook } from "./Notebook";
 import { Firmament } from "./Firmament";
 import { Seal } from "./Seal";
 import { Dao } from "./Dao";
-import {
-	InterruptedReading,
-	api,
-	binding,
-	type Receipt,
-	type Today,
-} from "./client";
+import { InterruptedReading, api, type Receipt, type Today } from "./client";
 import { colors, disclaimer, topics } from "./catalog";
 import type { RequestData } from "./config";
 import type { Profile } from "./engines";
-import "@fontsource/ibm-plex-sans-thai-looped/400.css";
-import "@fontsource/ibm-plex-sans-thai-looped/600.css";
-import "@fontsource/ibm-plex-sans-thai/500.css";
-import "@fontsource/ibm-plex-sans-thai/600.css";
-import "@fontsource/ibm-plex-sans-thai/700.css";
-import "@fontsource/trirong/500.css";
+import "@fontsource/sarabun/400.css";
+import "@fontsource/sarabun/600.css";
+import "@fontsource/sarabun/700.css";
 import "./style.css";
 import "./edition.css";
 import "./folio.css";
+import "./reader.css";
 import type { SavedReading, Unfinished } from "./Panel";
 const Admin = lazy(() => import("./Admin"));
 const Panel = lazy(() => import("./Panel"));
@@ -119,13 +111,7 @@ function Guest() {
 		[err, error] = useState(""),
 		[mode, choose] = useState<RequestData["mode"]>("general"),
 		[start, open] = useState(false);
-	const [p, setP] = useState<Profile>(() => {
-		try {
-			return JSON.parse(localStorage.getItem("profile") || "null") ?? initial;
-		} catch {
-			return initial;
-		}
-	});
+	const [p, setP] = useState<Profile>(initial);
 	const [reports, archive] = useState<SavedReading[]>([]);
 	const generation = useRef(0);
 	const openedAt = generation.current;
@@ -195,7 +181,7 @@ function Guest() {
 			window.removeEventListener("focus", sync);
 		};
 	}, [refresh]);
-	const [topic, chooseTopic] = useState<RequestData["topic"]>("today"),
+	const [topic] = useState<RequestData["topic"]>("today"),
 		[quick, setQuick] = useState<SavedReading>(),
 		[waiting, wait] = useState(false),
 		[failed, problem] = useState("");
@@ -236,31 +222,6 @@ function Guest() {
 		wait(true);
 		try {
 			await receive(pending);
-		} finally {
-			wait(false);
-		}
-	}
-	async function instant() {
-		if (!today || waiting || today.used >= today.general) return;
-		wait(true);
-		problem("");
-		const id = crypto.randomUUID();
-		try {
-			const q: RequestData = {
-				id,
-				binding: await binding({}, id),
-				day: today.day,
-				mode: "general",
-				system: "cards",
-				deck: "tarot",
-				count: 3,
-				topic,
-				consent: false,
-				facts: {},
-			};
-			await receive({ q });
-		} catch (e) {
-			problem(e instanceof Error ? e.message : "ลองอีกครั้ง");
 		} finally {
 			wait(false);
 		}
@@ -341,6 +302,7 @@ function Guest() {
 						interrupted,
 					}}
 					back={() => {
+						setP(initial);
 						open(false);
 						setQuick(undefined);
 						scrollTo(0, 0);
@@ -381,114 +343,64 @@ function Guest() {
 						<p className="date" role="status">
 							{date || (err ? "" : "กำลังตรวจสิทธิ์วันนี้")}
 						</p>
-						<h1 key={over ? "over" : topic}>
-							{over
-								? "ภาพรวมจากวันเกิด"
-								: topic === "today"
-									? "ดูดวงวันนี้"
-									: "ดูดวงเรื่อง" + topics[topic]}
+						<h1>
+							วันนี้อยากดู
+							<br />
+							แบบไหนดี
 						</h1>
-						<div className="console">
-							<fieldset className="modes" aria-label="เลือกวิธีอ่าน">
-								{(["general", "overview"] as const).map((m, i) => (
+						<div className="doorways">
+							{(["general", "overview"] as const).map((m, i) => {
+								const left = today
+									? i
+										? 1 - today.overviewUsed
+										: today.general - today.used
+									: 0;
+								return (
 									<button
-										type="button"
 										key={m}
-										aria-pressed={mode === m}
-										disabled={waiting}
-										onClick={() => choose(m)}
+										className="route"
+										disabled={!today || left <= 0}
+										type="button"
+										onClick={() => {
+											choose(m);
+											setP(initial);
+											problem("");
+											open(true);
+											scrollTo(0, 0);
+										}}
 									>
-										{i ? "ภาพรวม" : "ถามทีละเรื่อง"}{" "}
-										<small>
-											{i
-												? 1 - (today?.overviewUsed ?? 0)
-												: Math.max(
-														0,
-														(today?.general ?? 5) - (today?.used ?? 0),
-													)}{" "}
-											ครั้ง
-										</small>
+										<span>
+											<b>{i ? "ดูภาพรวมจากวันเกิด" : "เลือกไพ่ด้วยตัวเอง"}</b>
+											<small>
+												{i
+													? "รวมหลายศาสตร์ พร้อมรายงาน PDF"
+													: "สี่สำรับ หนึ่งคำถาม ไม่ต้องใช้วันเกิด"}
+											</small>
+										</span>
+										<span>
+											{today
+												? left > 0
+													? "เหลือ " + left + " ครั้ง"
+													: "พรุ่งนี้"
+												: "…"}
+											<svg aria-hidden="true" viewBox="0 0 32 24" width="30">
+												<path
+													d="M1 12H28M19 3L28 12L19 21"
+													stroke="currentColor"
+													strokeWidth="2"
+													fill="none"
+												/>
+											</svg>
+										</span>
 									</button>
-								))}
-							</fieldset>
-							{!over && remaining > 0 && (
-								<>
-									<fieldset className="subjects" aria-label="เลือกหัวข้อ">
-										{(
-											["today", "work", "love", "money", "choice"] as const
-										).map((k) => (
-											<button
-												type="button"
-												key={k}
-												aria-pressed={topic === k}
-												disabled={waiting}
-												onClick={() => {
-													chooseTopic(k);
-													problem("");
-												}}
-											>
-												{
-													{
-														today: "วันนี้",
-														work: "งาน",
-														love: "ความรัก",
-														money: "เงิน",
-														choice: "ทางเลือก",
-													}[k]
-												}
-											</button>
-										))}
-									</fieldset>
-									<p className="explain">เปิดไพ่ 3 ใบ ไม่ต้องใช้วันเกิด</p>
-								</>
-							)}
-							{over && (
-								<p className="explain">
-									กรอกแค่วันเกิด รับรายงานพร้อมผังและไพ่ เก็บเป็น PDF ได้
-								</p>
-							)}
-							{!remaining && <p>วันนี้ใช้สิทธิ์แบบนี้ครบแล้ว เริ่มใหม่เที่ยงคืนไทย</p>}
-							{failed && <p role="alert">{failed}</p>}
-							{!over && remaining > 0 && !err && (
-								<button
-									type="button"
-									className="primary quick"
-									onClick={instant}
-									disabled={!today || waiting}
-								>
-									{waiting
-										? "กำลังเปิดไพ่…"
-										: "เปิดรายงาน" +
-											(topic === "today" ? "วันนี้" : "เรื่อง" + topics[topic])}
+								);
+							})}
+							<small>ฟรีทั้งสองแบบ เริ่มนับใหม่เที่ยงคืนเวลาไทย</small>
+							{(err || failed) && <p role="alert">{err || failed}</p>}
+							{err && (
+								<button type="button" onClick={refresh}>
+									ลองอีกครั้ง
 								</button>
-							)}
-							{err ? (
-								<button type="button" onClick={() => refresh()}>
-									{err}
-								</button>
-							) : remaining ? (
-								<button
-									type="button"
-									className={over ? "primary" : "manual"}
-									disabled={!today || waiting}
-									onClick={() => {
-										open(true);
-										scrollTo(0, 0);
-									}}
-								>
-									{over ? "เริ่มอ่านภาพรวม" : "เลือกศาสตร์เอง"}{" "}
-								</button>
-							) : today &&
-								((over && today.used < today.general) ||
-									(!over && !today.overviewUsed)) ? (
-								<button
-									type="button"
-									onClick={() => choose(over ? "general" : "overview")}
-								>
-									{over ? "ไปถามทีละเรื่อง" : "เปิดโหมดภาพรวม"}
-								</button>
-							) : (
-								<a href="#help">อ่านคู่มือระหว่างรอ</a>
 							)}
 						</div>
 					</div>
@@ -529,7 +441,7 @@ function Guest() {
 					<details>
 						<summary>ควรเริ่มจากวิธีไหน</summary>
 						<p>
-							อยากลองโดยไม่บอกวันเกิด เลือกถามทีละเรื่องแล้วเปิดไพ่สามใบ ถ้ามีวันเกิด
+							อยากลองโดยไม่บอกวันเกิด เลือกไพ่ด้วยตัวเองได้เลย ถ้ามีวันเกิด
 							ลองดูกราฟชีวิตเพื่อทบทวนช่วงที่ผ่านมา
 						</p>
 					</details>

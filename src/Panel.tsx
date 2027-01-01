@@ -1,3 +1,5 @@
+import { CardTable } from "./CardTable";
+import { resolveQuestion } from "./search";
 import { useState, useRef } from "react";
 import {
 	InterruptedReading,
@@ -6,9 +8,9 @@ import {
 	type Today,
 	type Receipt,
 } from "./client";
-import { topics, guard, systems, deckNames, type System } from "./catalog";
+import { guard } from "./catalog";
 import { provinces, type Profile } from "./engines";
-import { situations, intent } from "./reflections";
+
 import { Reading, compute } from "./reading";
 import type { RequestData } from "./config";
 import type { Choice } from "./DeepReading";
@@ -46,18 +48,24 @@ export default function Panel({
 }: Props) {
 	const over = mode === "overview",
 		used = over ? today.overviewUsed : today.used;
-	const [system, select] = useState<System>(over ? "thai" : "cards"),
-		[topic, ask] = useState<RequestData["topic"]>("today"),
-		[picked, pick] = useState<number | null>(null),
-		[question, write] = useState(""),
-		[deck, pack] = useState<RequestData["deck"]>("tarot"),
-		[count, size] = useState<1 | 3 | 5>(1),
-		[save, remember] = useState(false),
+	const system = over ? "thai" : "cards";
+	const [question, write] = useState(""),
+		[choice, setChoice] = useState<string>(),
+		[picks, pickCards] = useState<number[]>([]),
 		[consent, allow] = useState(false),
 		[busy, wait] = useState(false),
 		[err, error] = useState("");
-	const concern = picked ?? -1;
-	const suggestion = intent(topic, question);
+	const matches = resolveQuestion(question);
+	const hit =
+		choice === "skip"
+			? undefined
+			: matches.length === 1
+				? matches[0]
+				: matches.find((x) => x.id === choice);
+	const topic = hit?.topic ?? "today",
+		concern = hit?.index ?? -1;
+	const deck = over ? "" : "tarot",
+		count = 1 as const;
 	const [result, show] = useState<
 		| undefined
 		| {
@@ -76,7 +84,7 @@ export default function Panel({
 				}
 			: undefined,
 	);
-	const id = useRef(""),
+	const id = useRef(crypto.randomUUID() as string),
 		locked = useRef(false);
 	function update(x: Partial<Profile>) {
 		setP({ ...p, ...x });
@@ -95,11 +103,12 @@ export default function Panel({
 			if (stop) throw Error(stop);
 			const chart = compute(p, today.day, system, over);
 			if (over && Object.keys(chart.facts).length < 2)
-				throw Error("ยังอ่านภาพรวมไม่ได้ ลองเลือกวิธีเดียวหรือระบุเวลาเพิ่ม");
-			if (save && system !== "cards")
-				localStorage.setItem("profile", JSON.stringify(p));
+				throw Error("ยังอ่านภาพรวมไม่ได้ ลองระบุเวลาเพิ่มหากทราบ");
+			if (!over && picks.length !== 4) throw Error("เลือกไพ่ให้ครบสี่ใบก่อนเปิด");
+			if (matches.length > 1 && !choice) throw Error("เลือกเรื่องที่ต้องการอ่านก่อน");
 			if (!id.current) id.current = crypto.randomUUID();
-			const q = {
+			const q: RequestData = {
+				...(!over ? { picks } : {}),
 				id: id.current,
 				binding: await binding(system === "cards" ? {} : p, id.current),
 				day: today.day,
@@ -155,8 +164,9 @@ export default function Panel({
 		}
 		show(undefined);
 		write("");
-		pick(null);
-		id.current = "";
+		setChoice(undefined);
+		pickCards([]);
+		id.current = crypto.randomUUID();
 		allow(false);
 		scrollTo(0, 0);
 	}
@@ -202,145 +212,80 @@ export default function Panel({
 			<button type="button" disabled={busy} onClick={back}>
 				กลับไปเลือกใหม่
 			</button>
-			<h1>{over ? "อ่านภาพรวม" : "ถามทีละเรื่อง"}</h1>
-			{over && (
-				<p className="formintro">
-					กรอกวัน เดือน ปีเกิด เพื่ออ่านรายงานและเก็บเป็น PDF ส่วนที่เหลือเว้นได้
-				</p>
-			)}
+			<h1>{over ? "ภาพรวมจากวันเกิด" : "เปิดไพ่สี่สำรับ"}</h1>
 			<form
+				className="ask-form"
 				onSubmit={(e) => {
 					e.preventDefault();
 					submit();
 				}}
-				onChange={() => {
-					id.current = "";
-					error("");
-				}}
+				onChange={() => error("")}
 			>
 				<fieldset disabled={busy}>
-					<legend>{over ? "เรื่องที่อยากเน้น" : "อยากทบทวนเรื่องไหน"}</legend>
-					<div className="choices">
-						{Object.entries(topics).map(([k, v]) => (
-							<button
-								type="button"
-								key={k}
-								aria-pressed={topic === k}
-								onClick={() => {
-									ask(k as typeof topic);
-									pick(null);
-									id.current = "";
-								}}
-							>
-								{v}
-							</button>
-						))}
-					</div>
-					{!over && (
-						<>
-							<label>
-								จดคำถามของคุณ (เว้นได้)
-								<textarea
-									value={question}
-									placeholder="เช่น วันนี้ควรเริ่มจัดการเรื่องไหนก่อน"
-									maxLength={220}
-									onChange={(e) => {
-										write(e.target.value);
-										pick(null);
-									}}
-								/>
-								<small>
-									จดไว้เตือนตัวเอง ข้อความอยู่ในเครื่องและไม่มีผลกับคำอ่านจนกว่าจะเลือกประเด็น
-								</small>
-							</label>
-							{suggestion >= 0 && picked === null && (
-								<button type="button" onClick={() => pick(suggestion)}>
-									เลือกเรื่อง{situations[topic][suggestion][0]}
+					<label>
+						อยากถามเรื่องอะไร <small>เว้นไว้ได้</small>
+						<textarea
+							value={question}
+							maxLength={220}
+							rows={2}
+							placeholder={
+								over
+									? "เช่น ควรขอเปลี่ยนทีมไหม"
+									: "เช่น ถ้าเป็นฝ่ายทักก่อนเสมอ ควรทำอย่างไร"
+							}
+							onChange={(e) => {
+								write(e.target.value);
+								setChoice(undefined);
+							}}
+						/>
+					</label>
+					<small>คำถามอยู่ในเครื่องนี้ ไม่ต้องใส่ชื่อหรือข้อมูลติดต่อ</small>
+					<div role="status" className="match">
+						{matches.length === 1 && (
+							<>
+								อ่านเรื่อง <b>{matches[0].name}</b>{" "}
+								<button
+									type="button"
+									aria-pressed={choice === "skip"}
+									onClick={() =>
+										setChoice(choice === "skip" ? undefined : "skip")
+									}
+								>
+									{choice === "skip"
+										? "ใช้หัวข้อนี้อีกครั้ง"
+										: "ไม่ตรงกับที่ถาม อ่านแบบไม่เจาะจง"}
 								</button>
-							)}
-							<label>
-								ประเด็นที่อยากอ่าน
-								<select
-									value={concern}
-									onChange={(e) => pick(Number(e.target.value))}
+							</>
+						)}
+						{matches.length > 1 && (
+							<>
+								<p>อยากให้ตอบเรื่องไหนก่อน</p>
+								{matches.map((x) => (
+									<button
+										type="button"
+										key={x.id}
+										aria-pressed={choice === x.id}
+										onClick={() => setChoice(x.id)}
+									>
+										{x.name}
+									</button>
+								))}
+								<button
+									type="button"
+									aria-pressed={choice === "skip"}
+									onClick={() => setChoice("skip")}
 								>
-									<option value={-1}>ภาพรวมเรื่อง{topics[topic]}</option>
-									{situations[topic].map(([name], i) => (
-										<option key={name} value={i}>
-											{name}
-										</option>
-									))}
-								</select>
-								<small>ถ้าไม่เลือก ระบบจะอ่านตามผลที่ได้เท่านั้น</small>
-							</label>
-						</>
-					)}
-					{!over && (
-						<>
-							<details>
-								<summary>ยังไม่รู้ว่าจะอ่านแบบไหนดี</summary>
-								<p>เลือกจากข้อมูลที่มี เปลี่ยนใจได้ก่อนกดยืนยัน</p>
-								<div className="choices">
-									{(
-										[
-											["cards", "ไม่ใช้วันเกิด เปิดไพ่"],
-											["life", "มีแค่วันเกิด กราฟชีวิต"],
-											["thai", "รู้เวลาเกิด ผังไทย"],
-										] as const
-									).map(([s, label]) => (
-										<button
-											key={s}
-											type="button"
-											aria-pressed={s === system}
-											onClick={() => {
-												select(s);
-												pack(s === "cards" ? "tarot" : "");
-												id.current = "";
-												if (s === "life")
-													update({
-														time: "",
-														certainty: "unknown",
-														dawn: false,
-													});
-												if (s === "thai") update({ certainty: "exact" });
-											}}
-										>
-											{label}
-										</button>
-									))}
-								</div>
-							</details>
-							<label>
-								วิธีอ่าน
-								<select
-									value={system}
-									onChange={(e) => {
-										const s = e.target.value as System;
-										select(s);
-										pack(s === "cards" ? "tarot" : "");
-									}}
-								>
-									{Object.entries(systems).map(([k, v]) => (
-										<option key={k} value={k}>
-											{v}
-										</option>
-									))}
-								</select>
-							</label>
-							<p>
-								{
-									{
-										cards: "เปิดไพ่ได้เลย ไม่ต้องกรอกวันหรือเวลาเกิด",
-										life: "ใช้วันเกิดเพื่อดูกราฟชีวิตและเลข 7 ตัว หากไม่รู้เวลาเกิด ให้เว้นไว้",
-										thai: "ใช้วันเกิดเพื่อดูตำแหน่งดาว เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนาและเรือน",
-										western: "ดูราศีและความสัมพันธ์ของดาว เพิ่มเวลาและเมืองเกิดเพื่อดูลัคนา",
-										bazi: "อ่านธาตุจากปฏิทินจีน ถ้าไม่รู้เวลาเกิด ระบบจะเว้นเสาเวลา",
-									}[system]
-								}
-							</p>
-						</>
-					)}
-					{system !== "cards" && (
+									อ่านภาพรวม
+								</button>
+							</>
+						)}
+						{question.trim() &&
+							!matches.length &&
+							(guard(question) || "ยังจับประเด็นไม่ได้ ลองใช้คำอื่นหรืออ่านภาพรวมได้เลย")}
+					</div>
+					{!over ? (
+						<CardTable picks={picks} onPick={pickCards} />
+					) : (
 						<>
 							<h2>วันเกิดของคุณ</h2>
 							<p>ถ้าจำเวลาไม่ได้ เว้นไว้ได้ เราจะอ่านเฉพาะส่วนที่ข้อมูลพอ</p>
@@ -387,8 +332,7 @@ export default function Panel({
 									</select>
 								</label>
 							</div>
-							<details>
-								<summary>เพิ่มเวลาและจังหวัดเกิดเพื่อดูลัคนา</summary>
+							<div>
 								<div className="fields">
 									<label>
 										เวลาเกิด
@@ -434,7 +378,7 @@ export default function Panel({
 										</label>
 									)}
 								</div>
-							</details>
+							</div>
 							<details>
 								<summary>เขตเวลาและวิธีนับวัน</summary>
 								<label>
@@ -473,53 +417,8 @@ export default function Panel({
 									</select>
 								</label>
 							</details>
-							<label>
-								<input
-									type="checkbox"
-									checked={save}
-									onChange={(e) => remember(e.target.checked)}
-								/>
-								จำวันเกิดในเครื่องนี้
-							</label>
 						</>
 					)}
-					<details>
-						<summary>เลือกสำรับและจำนวนไพ่เอง</summary>
-						<div className="fields">
-							<label>
-								สำรับไพ่
-								<select
-									value={deck}
-									onChange={(e) => pack(e.target.value as typeof deck)}
-								>
-									{!over && system !== "cards" && (
-										<option value="">ไม่เปิดไพ่</option>
-									)}
-									{Object.entries(deckNames).map(([k, v]) => (
-										<option key={k} value={k}>
-											{v}
-										</option>
-									))}
-									{today.custom && <option value="custom">สำรับของผู้ดูแล</option>}
-								</select>
-							</label>
-							{deck && (
-								<label>
-									จำนวนไพ่
-									<select
-										value={count}
-										onChange={(e) => size(+e.target.value as 1 | 3 | 5)}
-									>
-										{[1, 3, 5].map((n) => (
-											<option value={n} key={n}>
-												{n} ใบ
-											</option>
-										))}
-									</select>
-								</label>
-							)}
-						</div>
-					</details>
 					{today.ai && (
 						<label>
 							<input
@@ -542,13 +441,21 @@ export default function Panel({
 					<button
 						type="submit"
 						className="primary"
-						disabled={!remaining || busy}
+						disabled={
+							!remaining ||
+							busy ||
+							(!over && picks.length !== 4) ||
+							!!guard(question) ||
+							(matches.length > 1 && !choice)
+						}
 					>
 						{busy
 							? "กำลังจัดคำอ่าน"
-							: err && id.current
+							: err
 								? "ลองรับผลเดิม"
-								: "ยืนยันและดูคำอ่าน"}
+								: over
+									? "ดูรายงานภาพรวม"
+									: "เปิดไพ่ทั้งสี่ใบ"}
 					</button>
 				</fieldset>
 			</form>

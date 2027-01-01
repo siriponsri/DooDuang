@@ -191,6 +191,7 @@ export function Workshop({
 					</label>
 				</div>
 				<h3>จากคลังความรู้</h3>
+				<p>คำถามสมมติ เรื่อง{summary.label} ควรพิจารณาอะไรก่อนตัดสินใจ</p>
 				{summary.notes.map((n) => (
 					<p key={n.id}>
 						{n.text} <small>{n.id}</small>
@@ -219,7 +220,8 @@ export function Workshop({
 					))}
 				<h3>เรียบเรียงด้วย Typhoon 2.5</h3>
 				<details>
-					<summary>ดูเฉพาะข้อความที่จะส่งให้โมเดล</summary>
+					<summary>ดูคำถามและข้อมูลที่จะส่งให้โมเดล</summary>
+					<p>เรื่อง{summary.label} ควรพิจารณาอะไรก่อนตัดสินใจ</p>
 					{editorialNotes(topic, index).map((n) => (
 						<p key={n.id}>
 							{n.text} <small>{n.id}</small>

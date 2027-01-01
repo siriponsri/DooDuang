@@ -1,4 +1,5 @@
-import { retrieve, situations, type Topic } from "./reflections";
+import { editorialNotes } from "./editorial";
+import { situations, type Topic } from "./reflections";
 import { topics, guard } from "./catalog";
 import {
 	editorialSystem,
@@ -22,19 +23,12 @@ export const labRequest = z
 export function synthetic(
 	topic: Topic,
 	index: number,
-	variant: number,
+	_variant: number,
 ): Scenario {
-	const r = retrieve(topic, index, {
-		thai: variant,
-		life: 1 + ((variant + 3) % 12),
-	});
 	return {
 		id: "demo",
-		topic: topics[topic] + " " + r.label,
-		notes: [
-			...r.notes.map(({ id, text }) => ({ id, text })),
-			{ id: r.id, text: r.action },
-		],
+		topic: topics[topic] + " " + situations[topic][index][0],
+		notes: editorialNotes(topic, index),
 	};
 }
 export const ready = (env: Env) =>

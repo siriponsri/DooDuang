@@ -2,6 +2,18 @@
 
 Candidate after 493aba1 · 1 January 2027
 
+## K3.0 release scope
+
+The public product uses original reviewed Thai articles and deterministic calculations. The research provider is excluded from the deployed feature set. Neither a production entitlement nor a human score is claimed. The administrator can change the pipeline and publish original rules. Do not turn on the Typhoon key or flag in a public environment. An editorial testing key does not grant that permission.
+
+The source file src/editorial.ts provides a specific conclusion and next step for 18 situations and five general topics. A general question about work no longer assumes a job change. Each article is identified by topic and index or general. src/thaiFocus.ts supplies 40 additional readings indexed by topic and the star actually returned for the named Taksa position. The method reference covers the chart position. All these Thai interpretations are original DD-ORIGINAL work. No manuscript is claimed as a source of this wording. The Thai-focused lenses are omitted without a computed match. Charts, card text and supporting explanations stay separate from the two notes supplied to the editorial experiment.
+
+The previous 270 distinct prompts included filler cards. They have been retired. The current runner checks 300 local routing and refusal fixtures, including 30 refusals, and separately evaluates each of the 23 distinct editorial briefs once. The experimental model receives the point and the next step for the same topic only. Local routing fixtures do not represent 300 model responses or independent users. The 23 briefs are development examples, with no held-out estimate.
+
+An interim run that also allowed questions as input had 17 structural passes out of 30 returned items and one failed request. The final corpus c984404463b4fae90dace44c12dbac016d274a04b7b99d5847229c18ce010c55 removed those questions. Five free research requests to typhoon-v2.5-30b-a3b-instruct returned 23 items using 7,486 reported tokens. Median batch time 39,210 ms. Receipt digest 0c9fb6df10273cb6bc9fb138dae2a735f7ef88fce0216f42995e84df15cf8247. The filter accepted 22 and rejected choice0 for a question ending. No opening used the repeated phrase observed in the former pilot.
+
+Main compared all 23 drafts with the input. work0 dropped the team-transfer alternative, love0 omitted the limit on interpreting a slow reply, and choice1 made the end of the trial sound like a day off. Several drafts closely repeated the inputs. The model is useful for testing phrasing but fails automatic publication. Ship the original inputs, not the returned prose. Keep rejected items and the answer key separate from review.csv. Human ratings and the larger historical manuscript programme are still open research work. Earlier sections below describe prior editions.
+
 ## What is served
 
 The local reader matches a topic, an editable situation and engine values. The typed question stays on the device. Neither the typed text nor the detected situation goes to /api/read. A guest can pick a different situation before confirming. The local article and optional Granite angle selection remain available without Typhoon. No customer request invokes Typhoon. No per-guest model prose is published.
@@ -10,7 +22,7 @@ The knowledge tab searches 46 chart reflections and 18 situations. Thai values a
 
 ## Evidence and permissions
 
-* src/catalog.ts and KM-SOURCES.md identify the engine, school and calculation anchors. src/reflections.ts, src/thaiNotes.ts and src/thaiFocus.ts are original editorial prompts (DD-ORIGINAL, edition K2.2). The situation key plus index, system plus value, wheel plus role and number or pair plus topic selects an item. These are not historical predictive formulas. Hashes are included in RIGHTS.json. The reviewed source label covers the calculated fact or conventional label only.
+* src/catalog.ts and KM-SOURCES.md identify the engine, school and calculation anchors. src/reflections.ts, src/thaiNotes.ts and src/thaiFocus.ts are original editorial prompts (DD-ORIGINAL, edition K3.0). The situation key plus index, system plus value, wheel plus role and number or pair plus topic selects an item. These are not historical predictive formulas. Hashes are included in RIGHTS.json. The reviewed source label covers the calculated fact or conventional label only.
 * TH-WHEEL uses the numeral to planet correspondence and role labels on [Goosiam, eight directions](https://www.goosiam.com/th/thai-astrology/taksa-wheel). TH-ENGINE determines the role with its own 06:00 boundary. TH-89 uses the column names in [Goosiam, bases eight and nine](https://www.goosiam.com/th/articles/seven-digit-9-base-guide). TH-9 calculates the numbers. The pairing for each question and its wording are editorial. No diagram, reading or explanatory prose copied.
 * [NLT 1909](https://digital.nlt.go.th/dlib/items/show/1909) and [1906](https://digital.nlt.go.th/dlib/items/show/1906) identify manuscripts only. [Xi Ci I](https://ctext.org/book-of-changes/xi-ci-shang) and [Gutenberg 43548](https://www.gutenberg.org/ebooks/43548) are research leads. None of these four items supplied released interpretations. Further edition, rights and practitioner review are open. The 5,700-item research target is incomplete.
 

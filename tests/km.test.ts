@@ -46,6 +46,8 @@ it("requires exact evidence order, shape and safe draft text", () => {
 		null,
 		...[
 			"คุณควร",
+			"เจ้าชะตาควร",
+			"ผู้ถามควร",
 			"ลอง",
 			"ทำใจให้สบาย",
 			"ดาวเสาร์อยู่เรือน",
@@ -193,4 +195,45 @@ it("keeps content edition independent of workflow changes and scopes custom card
 		);
 	}
 	expect(sourceEdition("custom", 3)).not.toBe(sourceEdition("custom", 9));
+});
+import { editorial, editorialNotes, readings } from "../src/editorial";
+it("binds all situation pairs to the selected topic, never a filler card", () => {
+	const articles = new Set<string>();
+	for (const topic of Object.keys(situations) as Topic[]) {
+		expect(readings[topic]).toHaveLength(situations[topic].length + 1);
+		for (let index = -1; index < situations[topic].length; index++) {
+			const row = editorial(topic, index);
+			articles.add(row.text);
+			expect(row.id).toBe(retrieve(topic, index, {}).id);
+			expect(guard(row.text)).toBeFalsy();
+			expect(row.text).not.toMatch(/[—–·•]|คุณ(?!ค่า|ภาพ|สมบัติ)/);
+			if (index >= 0)
+				for (let v = 0; v < 12; v++) {
+					const notes = editorialNotes(topic, index);
+					expect(notes.every((n) => n.id.startsWith(row.id + "."))).toBe(true);
+					expect(notes).toEqual(synthetic(topic, index, v).notes);
+					expect(notes.map((n) => n.text).join(" ")).toBe(row.text);
+				}
+		}
+	}
+	expect(articles.size).toBe(23);
+	expect(editorial("money", 0).text).not.toContain("ต้นแบบ");
+	expect(editorial("work", -1).text).not.toContain("เปลี่ยนงาน");
+});
+it("uses forty distinct original Thai lenses only when the matching star exists", () => {
+	const labels = ["อุตสาหะ", "บริวาร", "มูละ", "เดช", "ศรี", "มนตรี"];
+	const seen = new Set<string>();
+	for (let n = 1; n <= 8; n++) {
+		const th = { taksa: labels.map((x) => x + " " + n) } as ReturnType<
+			typeof thai
+		>;
+		for (const topic of Object.keys(situations) as Topic[]) {
+			const note = thaiFocus(th, null, topic)[0];
+			expect(note.id).toMatch(new RegExp("\\." + n + "\\." + topic + "$"));
+			expect(note.rule).toBe("taksa.0600");
+			seen.add(note.text);
+		}
+	}
+	expect(seen.size).toBe(40);
+	expect(thaiFocus(null, null, "work")).toEqual([]);
 });

@@ -51,6 +51,7 @@ const original = [
 	"src/Story.tsx",
 	"src/reading.tsx",
 	"src/reflections.ts",
+	"src/editorial.ts",
 	"src/thaiNotes.ts",
 	"src/thaiFocus.ts",
 	"src/composer.ts",
@@ -68,6 +69,15 @@ const { decks } = await import("../src/cards.ts");
 const { sources, rules, editorial, contentEdition } = await import(
 	"../src/catalog.ts"
 );
+const { readings } = await import("../src/editorial.ts");
+const articles = Object.entries(readings).flatMap(([topic, rows]) =>
+	rows.map((row, i) => ({
+		id: topic + "." + (i === rows.length - 1 ? "general" : i),
+		source: "DD-ORIGINAL",
+		sha256: createHash("sha256").update(JSON.stringify(row)).digest("hex"),
+	})),
+);
+if (articles.length !== 23) throw Error("Missing editorial text");
 const inventory = Object.entries(decks).flatMap(([deck, cards]) =>
 	cards.map((card, i) => ({
 		id: card.id,
@@ -96,6 +106,7 @@ console.log(
 			methods,
 			editorial,
 			inventory,
+			articles,
 			reportFonts: [
 				"THSarabunNew.ttf",
 				"THSarabunNew-Bold.ttf",

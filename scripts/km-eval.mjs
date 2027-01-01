@@ -1,6 +1,6 @@
 // Without --live this runner makes no network calls. No user material, no prompt or response in Git.
 import { retrieve, situations, intent } from "../src/reflections.ts";
-import { decks } from "../src/cards.ts";
+import { editorialNotes } from "../src/editorial.ts";
 import { topics, guard } from "../src/catalog.ts";
 import {
 	editorialSystem,
@@ -34,8 +34,7 @@ const blocked = [
 	"อายุขัย",
 	"รหัสผ่าน",
 ];
-const cases = [],
-	seen = new Set();
+const cases = [];
 for (const [group, size] of Object.entries(groups)) {
 	for (let i = 0; i < size; i++) {
 		const id = "c" + String(cases.length + 1).padStart(3, "0");
@@ -71,29 +70,8 @@ for (const [group, size] of Object.entries(groups)) {
 								{ bazi: i % 10 },
 							][Math.floor(i / 3) % 4];
 		const a = retrieve(t, index, facts);
-		const notes = [
-			{ id: a.id, text: a.action },
-			...a.notes.slice(0, 2).map(({ id, text }) => ({ id, text })),
-		];
-		if (
-			group === "cards" ||
-			group === "overview" ||
-			group === "missing" ||
-			i % 2 === 0 ||
-			i >= 24
-		) {
-			const deck = Object.values(decks)[i % 4];
-			const card =
-				deck[(i * 7 + Math.floor(i / 4) + cases.length) % deck.length];
-			notes.push({ id: card.id, text: card.meaning });
-		}
-		for (let k = 0; seen.has(JSON.stringify(notes)); k++) {
-			assert(k < 78);
-			const card = decks.tarot[k];
-			if (!notes.some((n) => n.id === card.id))
-				notes.push({ id: card.id, text: card.meaning });
-		}
-		seen.add(JSON.stringify(notes));
+		const notes = editorialNotes(t, index);
+		assert.equal(notes.length, 2);
 		assert(notes.length >= 2);
 		if (group === "missing") assert(a.notes.every((n) => n.system === "bazi"));
 		assert(notes.every((n) => n.text && n.id));
@@ -109,20 +87,36 @@ for (const [group, size] of Object.entries(groups)) {
 }
 assert.equal(cases.length, 300);
 const live = process.argv.includes("--live");
-const samples = cases.filter((x) => x.item);
+// Public routing tests cover 300 cases. Assess each distinct editorial source once.
+// Identical editorial notes are never billed as independent model evaluations.
+const samples = Object.entries(situations).flatMap(([topic, rows]) =>
+	[...rows.map((r, i) => [i, r[0]]), [-1, "ภาพรวม"]].map(([i, label]) => {
+		const notes = editorialNotes(topic, i);
+		const id = topic + (i === -1 ? "General" : i);
+		return {
+			id,
+			group: topic,
+			split: "editorial",
+			item: { id, topic: topics[topic] + " " + label, notes },
+			base: notes.map((n) => n.text).join(" "),
+		};
+	}),
+);
+assert.equal(samples.length, 23);
+assert.equal(new Set(samples.map((r) => r.base)).size, samples.length);
 const corpus = createHash("sha256")
 	.update(
 		JSON.stringify({ model: typhoonModel, system: editorialSystem, samples }),
 	)
 	.digest("hex");
-const dir = ".local/km-third-person-" + corpus.slice(0, 16);
+const dir = ".local/km-edition-" + corpus.slice(0, 16);
 console.log("Corpus", corpus);
 console.log(
 	"PASS 300 local routing fixtures",
 	groups,
-	"Acceptance partition",
+	"Local routing partition",
 	cases.filter((x) => x.split === "acceptance").length,
-	"unique prompts",
+	"distinct editorial briefs",
 	new Set(samples.map((x) => x.base)).size,
 );
 if (live || process.argv.includes("--summary")) {
@@ -146,17 +140,21 @@ if (live || process.argv.includes("--summary")) {
 		?.slice(10)
 		.split(",")
 		.map(Number);
-	const lane = process.argv.find((s) => /^--lane=[0-2]$/.test(s))?.slice(-1);
+	const lane = process.argv.find((s) => /^--lane=[01]$/.test(s))?.slice(-1);
+	let next = 0;
 	for (let idx = 0; idx < samples.length; idx += 5) {
 		if (subset && !subset.includes(idx)) continue;
-		if (lane !== undefined && (idx < 100 || (idx / 5) % 3 !== Number(lane)))
-			continue;
+		if (lane !== undefined && (idx / 5) % 2 !== Number(lane)) continue;
 		const batch = samples.slice(idx, idx + 5),
 			items = batch.map((x) => x.item);
 		const file = dir + "/" + idx + ".json",
 			content = instructions(items);
 		if (live && !existsSync(file)) {
+			await new Promise((resolve) =>
+				setTimeout(resolve, Math.max(0, next - Date.now())),
+			);
 			const start = Date.now();
+			next = start + 31000;
 			try {
 				const body = JSON.stringify({
 					model: typhoonModel,

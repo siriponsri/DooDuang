@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { editorial, editorialNotes } from "./editorial";
 import { retrieve, angles, situations, type Topic } from "./reflections";
 import { systems, topics } from "./catalog";
 import { signs } from "./engines";
@@ -192,7 +193,7 @@ export function Workshop({
 					</p>
 				))}
 				<p>
-					{summary.action} <small>{summary.id}</small>
+					{editorial(topic, index).text} <small>{summary.id}</small>
 				</p>
 				<p>กฎของคุณที่ตรงเงื่อนไข {selected.length} รายการ</p>
 				{selected.map((r) => (
@@ -213,9 +214,17 @@ export function Workshop({
 						</p>
 					))}
 				<h3>ร่างโดย Typhoon 2.5</h3>
+				<details>
+					<summary>ดูเฉพาะข้อความที่จะส่งให้โมเดล</summary>
+					{editorialNotes(topic, index).map((n) => (
+						<p key={n.id}>
+							{n.text} <small>{n.id}</small>
+						</p>
+					))}
+				</details>
 				<p>
-					ใช้ดูสำนวนจากตัวอย่างเท่านั้น หากต้องการตรวจร่างของคุณ
-					ให้บันทึกและกดทดสอบร่างที่ท้ายหน้า
+					โมเดลร่างจากประเด็นและวิธีตรวจสอบที่เลือกเท่านั้น ผังสมมติมีไว้ตรวจเงื่อนไขกฎ
+					หากต้องการตรวจร่างของคุณ ให้บันทึกและกดทดสอบร่างที่ท้ายหน้า
 				</p>
 				<p>
 					{enabled

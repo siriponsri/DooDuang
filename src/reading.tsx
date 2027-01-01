@@ -1,5 +1,6 @@
 import { Dao } from "./Dao";
 import { Story, Guide } from "./Story";
+import { editorial } from "./editorial";
 import { retrieve } from "./reflections";
 import { thaiFocus } from "./thaiFocus";
 import { thaiNotes } from "./thaiNotes";
@@ -408,22 +409,8 @@ export function Reading({
 		era: "short",
 		timeZone: "Asia/Bangkok",
 	}).format(new Date(q.day));
-	const direct = {
-		today:
-			"การจัดลำดับงานวันนี้ให้ดูว่าใครต้องรอเจ้าชะตาอยู่ หากมีงานที่ต้องส่งต่อ ให้ส่งชิ้นนั้นก่อนรับเรื่องใหม่",
-		work: "ก่อนเปลี่ยนงาน เจ้าชะตาควรแยกให้ชัดว่าเบื่อเนื้องานหรือติดที่วิธีทำงาน เขียนงานที่อยากทำต่อสามอย่าง แล้วเทียบกับหน้าที่ของตำแหน่งใหม่",
-		love: "เรื่องที่ควรคุยก่อนคือความคาดหวัง เจ้าชะตาควรระบุว่าต้องการให้อีกฝ่ายช่วยเรื่องใดและเมื่อไร แล้วฟังคำตอบของอีกฝ่ายโดยตรง",
-		money:
-			"จุดที่ควรตรวจคือรายจ่ายซ้ำ เจ้าชะตาควรเทียบรายการหักเงินเดือนล่าสุดกับบริการที่ใช้จริง แล้วแยกรายการที่ไม่รู้จักไว้ตรวจสอบ",
-		choice:
-			"เกณฑ์แรกคือผลที่แก้กลับได้ยาก เจ้าชะตาควรเขียนผลเสียของแต่ละทางเลือก แล้วตรวจข้อที่ยังไม่มีข้อมูลก่อนตัดสินใจ",
-	}[q.topic];
-	const summary =
-		concern < 0
-			? direct
-			: reading.action
-					.replace(/^ลอง/, "")
-					.replace(/คุณ(?!ค่า|ภาพ|สมบัติ)/g, "เจ้าชะตา");
+	const article = editorial(q.topic, concern);
+	const summary = article.text;
 	const lead = {
 		today: "เรื่องที่ต้องจัดการก่อน",
 		work: "ประเด็นตัดสินใจเรื่องงาน",
@@ -715,8 +702,14 @@ export function Reading({
 					</p>
 				)}
 				<h3>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h3>
-				<p>{r.choice === 2 ? reading.question : summary}</p>
-				{r.choice === 0 && <p>{reading.question}</p>}
+				<p>
+					{r.choice === 2
+						? reading.question
+						: q.mode === "overview"
+							? (anchors[1]?.text ?? reading.question)
+							: summary}
+				</p>
+				{r.choice === 0 && q.mode !== "overview" && <p>{reading.question}</p>}
 				<details>
 					<summary>ทำไมจึงอ่านแบบนี้</summary>
 					{r.cards.length > 0 && (

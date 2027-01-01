@@ -6,6 +6,8 @@
 
 รายงานภาพรวมสร้าง PDF ในเบราว์เซอร์โดยใช้ TH Sarabun New มีกราฟชีวิตและตารางตามข้อมูลที่คำนวณได้ อ่านซ้ำในแท็บเดิมหรือดาวน์โหลดไฟล์โดยไม่ใช้สิทธิ์เพิ่ม โปรดเก็บไฟล์เป็นส่วนตัวเพราะมีข้อมูลที่อนุมานจากวันเกิด
 
+คำอ่านรุ่น K3.0 ใช้เนื้อหาที่เรียบเรียงไว้ล่วงหน้า ประกอบกับผังและไพ่ที่คำนวณหรือเปิดได้จริง บททักษาแยกตามหัวข้อและดาวในแต่ละตำแหน่ง ดูเหตุผลได้ที่ “ทำไมจึงอ่านแบบนี้” ใช้ Typhoon เฉพาะการทดลองสำนวนกับข้อมูลสมมตินอกระบบใช้งานจริง
+
 ## Live service
 
 [ดูดวง](https://dooduang-prod.srihangpiboon-siri.workers.dev/) · [Admin](https://dooduang-prod.srihangpiboon-siri.workers.dev/admin) · [Release health](https://dooduang-prod.srihangpiboon-siri.workers.dev/api/health)

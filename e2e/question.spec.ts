@@ -1,13 +1,20 @@
 import { expect, test } from "@playwright/test";
+import { askTopics } from "../src/catalog";
+import { predict } from "../src/predictions";
 import { inspectText } from "./contrast";
 
-for (const width of [320, 390, 1366])
+for (const [width, topic] of [
+	[320, "love"],
+	[390, "money"],
+	[1366, "work"],
+] as const)
 	test("three card reading and keyboard " + width, async ({ page }) => {
 		await page.setViewportSize({ width, height: 844 });
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
 		await page.getByRole("button", { name: /เปิดไพ่สามใบ/ }).click();
 		await expect(page.locator('.in-topics input[type="radio"]')).toHaveCount(5);
+		await page.locator(".in-topics label", { hasText: askTopics[topic] }).click();
 		await expect(page.locator(".ct-card")).toHaveCount(78);
 		await page.getByRole("button", { name: "กางทุกใบ" }).click();
 		await expect(page.locator(".ct-open .ct-card")).toHaveCount(78);
@@ -25,14 +32,18 @@ for (const width of [320, 390, 1366])
 		expect(body.picks).toHaveLength(3);
 		expect(new Set(body.picks).size).toBe(3);
 		expect(body.consent).toBe(false);
+		expect(body.topic).toBe(topic);
 		const result = await res.json();
 		expect(result.cards).toHaveLength(3);
 		const parts = page.locator(".tr-line > li");
 		await expect(parts).toHaveCount(3);
-		for (const part of await parts.all()) {
+		for (const [i, part] of (await parts.all()).entries()) {
+			const { id, reversed } = result.cards[i];
+			const expected = predict(id, !!reversed, topic, i, body.day);
+			await expect(part.locator(".tr-text")).toHaveText(expected.text);
+			await expect(part.locator("dd")).toHaveText([expected.watch, expected.act]);
 			await expect(part.locator(".tr-when b")).not.toBeEmpty();
 			await expect(part.locator("h2")).not.toBeEmpty();
-			await expect(part.locator(".tr-text")).not.toBeEmpty();
 			await expect(part).toContainText("ระวัง");
 			await expect(part).toContainText("ควรทำ");
 		}

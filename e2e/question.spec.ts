@@ -97,10 +97,8 @@ for (const width of [320, 390, 1366])
 			animations: "disabled",
 		});
 		for (const [i, v] of ["12", "06", "2533"].entries())
-			await page.locator("input[inputmode=numeric]").nth(i).fill(v);
-		await page
-			.getByRole("combobox", { name: "เวลาเกิด", exact: true })
-			.selectOption("exact");
+			if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
+		await page.getByRole("radio", { name: "ทราบเวลา", exact: true }).check();
 		await page.locator("input[type=time]").fill("10:30");
 		await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 		await expect(page.locator(".cards-report")).toHaveCount(0);

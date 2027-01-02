@@ -43,7 +43,7 @@ for (const width of [390, 1366]) {
 			if (overview) {
 				await button(/ดูภาพรวมจากวันเกิด/).click();
 				for (const [i, v] of ["1", "2", "2533"].entries())
-					await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+					if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
 				await button("ดูรายงานภาพรวม").click();
 			} else {
 				const { day } = await sync(page);

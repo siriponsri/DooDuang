@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { Seal } from "./Seal";
+import { useState, useRef, lazy, Suspense } from "react";
+import "./home.css";
 import { Dao } from "./Dao";
 import { topics } from "./catalog";
 import { focus, type Topic } from "./reflections";
@@ -54,6 +54,7 @@ function Emblem({ index }: { index: number }) {
 		</svg>
 	);
 }
+const PreviewGraph = lazy(() => import("./PreviewGraph"));
 export function Story({
 	scenes,
 	topic,
@@ -189,13 +190,9 @@ export function SampleBook({ topic }: { topic: Topic }) {
 	return (
 		<section className="sample">
 			<div className="samplehead">
-				<div className="printplate">
-					<Seal kind={topic} />
-				</div>
 				<div className="copy">
-					<small>เปิดตัวอย่างได้ฟรี</small>
-					<h2>{sample[0]}</h2>
-					<p>ดูวิธีอ่านก่อน โดยไม่เสียสิทธิ์</p>
+					<h2>ตัวอย่าง เกิด 15 พฤษภาคม 2533</h2>
+					<p>ดูตัวอย่างได้โดยไม่ใช้สิทธิ์</p>
 				</div>
 				<button
 					type="button"
@@ -204,6 +201,19 @@ export function SampleBook({ topic }: { topic: Topic }) {
 				>
 					{opened ? "เก็บตัวอย่าง" : "ดูรายงานตัวอย่าง"}
 				</button>
+			</div>
+			<div className="sample-preview">
+				<Suspense fallback={<p>กำลังโหลดกราฟตัวอย่าง</p>}>
+					<PreviewGraph />
+				</Suspense>
+				<div className="sample-cards">
+					<h3>ตัวอย่างไพ่</h3>
+					<div>
+						{[0, 1, 2, 3].map((i) => (
+							<Emblem key={i} index={i} />
+						))}
+					</div>
+				</div>
 			</div>
 			{opened && (
 				<Story

@@ -11,7 +11,7 @@ for (const width of [320, 390, 1366, 1920])
 			page.getByRole("button", { name, exact: true });
 		async function both(name: string) {
 			for (let i = 0; i < 2; i++) {
-				const active = page.locator("button[aria-pressed=true]").first();
+				const active = page.locator("button[aria-pressed=true]:visible").first();
 				if (await active.count()) {
 					await active.hover();
 					await active.focus();
@@ -27,8 +27,8 @@ for (const width of [320, 390, 1366, 1920])
 		await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
 
 		await expect(
-			page.getByRole("combobox", { name: "เวลาเกิด", exact: true }),
-		).toHaveValue("unknown");
+			page.getByRole("radio", { name: "ไม่ทราบเวลา", exact: true }),
+		).toBeChecked();
 		await both("picker");
 		await btn("กลับไปเลือกใหม่").click();
 		await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();

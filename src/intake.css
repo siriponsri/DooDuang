@@ -1,0 +1,10 @@
+.page .reading-column .datefields { display: grid; grid-template-columns: minmax(60px, 0.7fr) minmax(125px, 1.5fr) minmax(80px, 1fr); gap: 8px; }
+.page .reading-column .datefields label { min-width: 0; }
+.page .reading-column .datefields :is(input, select) { width: 100%; min-width: 0; border-radius: 4px; padding-inline: 8px; }
+.page .era-choice, .page .time-choice { display: flex; flex-wrap: wrap; gap: 0; padding: 0; border: 0; margin: 8px 0; }
+.page .era-choice legend, .page .time-choice legend { margin-bottom: 4px; }
+.page .era-choice label, .page .time-choice label { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px; border: 1px solid var(--line); margin: 0; font-size: 16px; }
+.page .reading-column .era-choice input, .page .reading-column .time-choice input { width: 18px; height: 18px; min-height: 0; flex: 0 0 18px; margin: 0; padding: 0; }
+.page .time-choice label { white-space: nowrap; padding-inline: 6px; }
+.page .date-status { min-height: 1.5em; margin: 4px 0; }
+@media (max-width: 900px) { .overview-form > fieldset { display: flex; flex-direction: column; } .overview-form .reading-column { display: contents; } .overview-form .reading-column > :not(.checkout) { order: -1; width: 100%; } .overview-form .checkout { width: 100%; } }

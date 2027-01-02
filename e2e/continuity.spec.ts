@@ -12,7 +12,7 @@ for (const width of [390, 1366]) for (const overview of [false, true]) {
 		await expect(cards).toBeVisible();
 		await page.getByRole("button", { name: overview ? /ดูภาพรวมจากวันเกิด/ : /เลือกไพ่ด้วยตัวเอง/ }).click();
 		if (overview) {
-			for (const [i, value] of ["1", "2", "2533"].entries()) await page.locator("input[inputmode=numeric]").nth(i).fill(value);
+			for (const [i, value] of ["1", "2", "2533"].entries()) if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(value.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(value);
 			await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 		} else {
 			await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();

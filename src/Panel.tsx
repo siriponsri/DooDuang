@@ -1,3 +1,5 @@
+import { dateInfo, parsePaste, months } from "./birthDate";
+import "./intake.css";
 import { Dao } from "./Dao";
 import { CardTable } from "./CardTable";
 import { resolveQuestion } from "./search";
@@ -213,6 +215,7 @@ export default function Panel({
 			</div>
 		);
 	const [year = "", month = "", day = ""] = p.date.split("-");
+	const date = dateInfo(day, month, year, p.era);
 	return (
 		<div className="inner intake">
 			<button type="button" disabled={busy} onClick={back}>
@@ -220,7 +223,7 @@ export default function Panel({
 			</button>
 
 			<form
-				className="ask-form"
+				className={over ? "ask-form overview-form" : "ask-form"}
 				onSubmit={(e) => {
 					e.preventDefault();
 					submit();
@@ -314,69 +317,140 @@ export default function Panel({
 								<h2>วันเกิดของคุณ</h2>
 								<p>ใช้แค่วันเดือนปีก็ได้ ถ้ารู้เวลาเกิดจะอ่านได้ละเอียดขึ้น</p>
 								<div className="datefields">
-									{["วัน", "เดือน", "ปี"].map((name, i) => (
-										<label key={name}>
-											{name}
-											<input
-												required
-												inputMode="numeric"
-												placeholder={
-													["15", "05", p.era === "BE" ? "2533" : "1990"][i]
-												}
-												maxLength={i === 2 ? 4 : 2}
-												value={[day, month, year][i]}
-												onChange={(e) => {
-													const a = [year, month, day];
-													a[2 - i] = e.target.value.replace(/\D/g, "");
-													update({ date: a.join("-") });
-												}}
-												onBlur={() => {
-													if (day && month)
-														update({
-															date: [
-																year,
-																month.padStart(2, "0"),
-																day.padStart(2, "0"),
-															].join("-"),
-														});
-												}}
-											/>
-										</label>
-									))}
 									<label>
-										ศักราช
+										วัน
+										<input
+											required
+											inputMode="numeric"
+											placeholder="15"
+											value={day}
+											aria-describedby="date-status"
+											onBlur={(e) => {
+												const v = e.currentTarget.value.replace(/\D/g, "");
+												if (v) update({ date: [year, month, v.padStart(2, "0")].join("-") });
+											}}
+											onChange={(e) => {
+												const v = e.target.value.replace(/\D/g, "").slice(0, 2);
+												update({ date: [year, month, v].join("-") });
+												if (v.length === 2 || /^[4-9]$/.test(v))
+													document.getElementById("birth-month")?.focus();
+											}}
+											onPaste={(e) => {
+												const pasted = parsePaste(
+													e.clipboardData.getData("text"),
+												);
+												if (pasted) {
+													e.preventDefault();
+													update({ date: pasted });
+												}
+											}}
+										/>
+									</label>
+									<label>
+										เดือน
 										<select
-											value={p.era}
+											id="birth-month"
+											aria-label="เดือน"
+											required
+											value={month}
 											onChange={(e) =>
-												update({ era: e.target.value as Profile["era"] })
+												update({
+													date: [
+														year,
+														e.target.value,
+																				day ? day.padStart(2, "0") : "",
+													].join("-"),
+												})
 											}
 										>
-											<option value="BE">พ.ศ.</option>
-											<option value="CE">ค.ศ.</option>
+											<option value="">เลือกเดือน</option>
+											{months.map((name, i) => (
+												<option
+													key={name}
+													value={String(i + 1).padStart(2, "0")}
+												>
+													{name}
+												</option>
+											))}
 										</select>
 									</label>
+									<label>
+										ปี
+										<input
+											required
+											inputMode="numeric"
+											placeholder={p.era === "BE" ? "2533" : "1990"}
+											maxLength={4}
+											value={year}
+											aria-describedby="date-status"
+											onChange={(e) =>
+												update({
+													date: [
+														e.target.value.replace(/\D/g, ""),
+														month,
+														day,
+													].join("-"),
+												})
+											}
+										/>
+									</label>
 								</div>
+								<fieldset className="era-choice">
+									<legend>ศักราช</legend>
+									{(
+										[
+											["BE", "พ.ศ."],
+											["CE", "ค.ศ."],
+										] as const
+									).map(([value, label]) => (
+										<label key={value}>
+											<input
+												type="radio"
+												name="era"
+												value={value}
+												checked={p.era === value}
+												onChange={() => update({ era: value })}
+											/>
+											{label}
+										</label>
+									))}
+								</fieldset>
+								<p id="date-status" className="date-status" aria-live="polite">
+									{date.message}{" "}
+									{date.suggestCE && (
+										<button type="button" onClick={() => update({ era: "CE" })}>
+											เปลี่ยนเป็น ค.ศ.
+										</button>
+									)}
+								</p>
 								<div>
 									<div className="fields">
-										<label>
-											เวลาเกิด
-											<select
-												value={p.certainty}
-												onChange={(e) =>
-													update({
-														certainty: e.target.value as Profile["certainty"],
-														time: "",
-													})
-												}
-											>
-												<option value="unknown">ไม่ทราบเวลา</option>
-												<option value="exact">ทราบเวลา</option>
-												<option value="approx">รู้คร่าว ๆ</option>
-											</select>
-										</label>
+										<fieldset className="time-choice">
+											<legend>เวลาเกิด</legend>
+											{(
+												[
+													["unknown", "ไม่ทราบเวลา"],
+													["exact", "ทราบเวลา"],
+													["approx", "รู้คร่าว ๆ"],
+												] as const
+											).map(([value, label]) => (
+												<label key={value}>
+													<input
+														type="radio"
+														name="certainty"
+														value={value}
+														checked={p.certainty === value}
+														onChange={() =>
+															update({ certainty: value, time: "" })
+														}
+													/>
+													{label}
+												</label>
+											))}
+										</fieldset>
 										{p.certainty !== "unknown" && (
 											<label>
-												เวลาในพื้นที่เกิด
+												เวลาในพื้นที่เกิด (24 ชั่วโมง)
 												<input
 													required
 													type="time"

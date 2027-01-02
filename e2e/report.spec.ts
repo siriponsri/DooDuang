@@ -235,7 +235,7 @@ test("overview with birth date only and no cards exports without a second reserv
 	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
 
 	for (const [i, v] of ["1", "2", "2533"].entries())
-		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+		if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
 
 	await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 	await page.locator(".deeper > summary").click();
@@ -261,11 +261,9 @@ test("compares actual matching notes, opens a primary source and downloads a cit
 	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
 
 	for (const [i, v] of ["20", "08", "2534"].entries())
-		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+		if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
 
-	await page
-		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
-		.selectOption("exact");
+	await page.getByRole("radio", { name: "ทราบเวลา", exact: true }).check();
 	await page.locator("input[type=time]").fill("08:30");
 	await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 	const pair = page
@@ -303,11 +301,9 @@ test("compares different inputs before two readings of the same Sun on a tie", a
 	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
 
 	for (const [i, v] of ["19", "11", "2487"].entries())
-		await page.locator("input[inputmode=numeric]").nth(i).fill(v);
+		if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
 
-	await page
-		.getByRole("combobox", { name: "เวลาเกิด", exact: true })
-		.selectOption("exact");
+	await page.getByRole("radio", { name: "ทราบเวลา", exact: true }).check();
 	await page.locator("input[type=time]").fill("14:57");
 	await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
 	const lead = page.locator(".overview-lead");

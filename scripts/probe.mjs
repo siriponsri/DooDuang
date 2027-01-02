@@ -29,9 +29,9 @@ try {
 		await p.getByText("เริ่มอ่านภาพรวม", { exact: false }).click();
 		await p.waitForTimeout(700);
 		await shot("form");
-		if ((await p.locator("input[inputmode=numeric]").count()) === 3) {
+		if ((await p.locator("input[inputmode=numeric]").count()) === 2) {
 			for (const [i, s] of ["15", "05", "2533"].entries())
-				await p.locator("input[inputmode=numeric]").nth(i).fill(s);
+				if (i === 1) await p.getByLabel("เดือน", { exact: true }).selectOption(s.padStart(2, "0")); else await p.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(s);
 			await p.getByText("ยืนยันและดูคำอ่าน").click();
 			await p.waitForTimeout(1500);
 			await shot("result");

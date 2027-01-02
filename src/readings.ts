@@ -26,7 +26,8 @@ const tokens: Record<string, string> = { "{d}": "{วันที่}", "{m}": "
 // A vowel or tone mark right after the match means a longer word, as in ตายัง or ศาลา.
 const banned =
 	/(?:ตาย|เสียชีวิต|ป่วย|โรค|ผ่าตัด|อุบัติเหตุ|คดี|ฟ้อง|ศาล|หุ้น|คริปโต|ลงทุน|หวย|ลอตเตอรี่|ตั้งครรภ์|ตั้งท้อง|นอกใจ|มีชู้|กิ๊ก)(?![ัา-ฺ็-๎])/;
-const harmless = /โชคดี|มหาศาล|ตายตัว|ตายใจ|หุ้นส่วน/g;
+// หุ้นส่วน is a partner, but หุ้นส่วนใหญ่ is most stocks.
+const harmless = /โชคดี|มหาศาล|ตายตัว|ตายใจ|หุ้นส่วน(?!ใหญ่|มาก|น้อย)/g;
 
 /** Why a line cannot be published, in words the owner can act on. Empty when it is fine. */
 export function readingError(key: string, text: string) {
@@ -42,7 +43,7 @@ export function readingError(key: string, text: string) {
 		return token
 			? `ใช้วงเล็บปีกกาได้เฉพาะ ${tokens[token]}`
 			: "ช่องนี้ใส่วันที่หรือวงเล็บปีกกาไม่ได้";
-	if (/[<>[\]*_`#|\\\n]|\/\/|[a-z0-9]\.[a-z]{2}|\.ไทย/i.test(rest))
+	if (/[<>[\]*_`#|\\\n\r\u2028\u2029]|\/\/|[a-z0-9]\.[a-z]{2}|\.ไทย/i.test(rest))
 		return "ใส่ได้เฉพาะข้อความธรรมดาบรรทัดเดียว ไม่มีลิงก์หรือเครื่องหมายจัดรูปแบบ";
 	const word = text.replace(harmless, "").match(banned)?.[0];
 	return word ? `มีคำว่า “${word}” ซึ่งเป็นเรื่องที่เว็บนี้ไม่ทำนาย` : "";

@@ -184,6 +184,7 @@ it("publishes the owner's edited predictions to new readings only", async () => 
 	// The large limit is the owner's only, and every other field at its longest still fits.
 	const huge = { text: "ก".repeat(700000) };
 	expect((await call("admin/change", "", huge)).status).toBe(401);
+	expect((await call("admin/change", cookie, huge, "wrong")).status).toBe(403);
 	expect(await (await change(huge)).json()).toEqual({ error: "size" });
 	const long = "ก".repeat(400),
 		ids = Array.from({ length: 60 }, (_, i) => "a".repeat(30) + i);

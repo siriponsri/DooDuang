@@ -1,0 +1,205 @@
+/* Four-pillar bazi chart, printed-almanac style. All rules stay under .bazi. */
+.bazi {
+	color: var(--ink);
+	margin: 20px 0;
+}
+.bazi [lang="zh"] {
+	font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+}
+.bazi-pillars {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	border-top: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+}
+.bazi-pillar {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	padding: 10px 4px 14px;
+	margin: 0;
+	border-top: none;
+	background-clip: padding-box;
+	text-align: center;
+	animation: bazi-rise 0.34s ease-out backwards;
+	animation-delay: calc(var(--bi, 0) * 0.09s);
+}
+.bazi-pillar + .bazi-pillar {
+	border-left: 1px solid var(--line);
+}
+.bazi-day {
+	background: var(--wash);
+}
+.bazi-role {
+	align-self: stretch;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--sub);
+	padding-bottom: 7px;
+	margin-bottom: 5px;
+	border-bottom: 1px solid var(--line);
+}
+.bazi-char {
+	font-size: 34px;
+	line-height: 1.15;
+}
+.bazi-note {
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--sub);
+	word-break: normal;
+}
+.bazi-tag {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--accent);
+	margin-top: 1px;
+}
+.bazi-outline {
+	margin-top: 14px;
+	padding: 10px 6px;
+	border: 1px dashed var(--line);
+	border-radius: 3px;
+	font-size: 13px;
+	color: var(--sub);
+	line-height: 1.45;
+}
+.bazi-count {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+	gap: 6px 14px;
+	margin-top: 16px;
+}
+.bazi-el {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 14px;
+	min-width: 0;
+}
+.bazi-icon {
+	width: 15px;
+	height: 15px;
+	flex: none;
+	stroke: var(--ink);
+	fill: none;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.bazi-elname {
+	flex: none;
+	white-space: nowrap;
+}
+.bazi-squares {
+	display: inline-flex;
+	gap: 2px;
+}
+.bazi-sq {
+	width: 8px;
+	height: 8px;
+	border: 1px solid var(--line);
+	background: transparent;
+}
+.bazi-on {
+	background: var(--ink);
+	border-color: var(--ink);
+}
+.bazi-num {
+	font-size: 13px;
+	color: var(--sub);
+	font-variant-numeric: tabular-nums;
+}
+.bazi-cap {
+	font-size: 13px;
+	margin: 7px 0 0;
+}
+.bazi-luck {
+	margin-top: 24px;
+}
+.bazi-h {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--ink);
+	margin: 0 0 4px;
+}
+.bazi-luck ol {
+	list-style: none;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+	margin: 0;
+	padding: 0;
+}
+.bazi-luck li {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 9px 4px;
+	border-top: 1px solid var(--line);
+	text-align: center;
+}
+.bazi-be {
+	font-size: 13px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.bazi-luckgz {
+	font-size: 22px;
+	line-height: 1.2;
+}
+.bazi-more {
+	margin-top: 26px;
+}
+.bazi-more summary {
+	font-size: 15px;
+}
+.bazi-lh {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--ink);
+	margin: 16px 0 0;
+}
+.bazi .bazi-ledger table {
+	width: 100%;
+	margin: 6px 0 18px;
+	border-collapse: collapse;
+}
+.bazi .bazi-ledger td,
+.bazi .bazi-ledger th {
+	text-align: left;
+	padding: 6px 8px 6px 0;
+	border-bottom: 1px solid var(--line);
+	font-size: 14px;
+}
+.bazi .bazi-ledger th {
+	color: var(--sub);
+	font-weight: 600;
+	font-size: 13px;
+}
+.bazi .bazi-ledger td {
+	color: var(--ink);
+}
+@keyframes bazi-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@media (max-width: 350px) {
+	.bazi-pillars {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.bazi-pillar:nth-child(odd) {
+		border-left: none;
+	}
+	.bazi-pillar:nth-child(n + 3) {
+		border-top: 1px solid var(--line);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.bazi-pillar {
+		animation: none;
+	}
+}

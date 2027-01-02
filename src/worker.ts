@@ -1,4 +1,4 @@
-import { spread, spreadDecks } from "./spread";
+import { spread } from "./spread";
 import { workshop, isEditor, labRequest } from "./workshop";
 import {
 	candidate,
@@ -249,7 +249,7 @@ app.post("/api/read", async (c) => {
 		if (q.deck && !deck?.length) return err(c, "deck");
 		const cards = q.picks
 			? await spread(q.picks, (label) =>
-					mac(c, "spread/v1/" + g + "/" + q.id + "/" + label),
+					mac(c, "spread/v2/" + g + "/" + q.id + "/" + label),
 				)
 			: q.deck
 				? draw(deck, q.count, q.deck === "tarot").map((x) => [x.id, x.reversed])
@@ -304,8 +304,8 @@ app.post("/api/read", async (c) => {
 			? snapshot.cfg
 			: await version(db, row.revision);
 	const cards = (JSON.parse(row.draw) as [string, boolean][]).map(
-		([card, reversed], index) => {
-			const deck = q.picks ? spreadDecks[index] : q.deck;
+		([card, reversed]) => {
+			const deck = q.deck;
 			const a = (deck === "custom" ? cfg.custom : decks[deck]).find(
 				(x) => x.id === card,
 			) as Card;

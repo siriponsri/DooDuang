@@ -1,10 +1,10 @@
-import { sizes } from "../src/deckSizes";
+import { deckSize } from "../src/deckSizes";
 import { expect, test } from "vitest";
 import { input } from "../src/config";
 import { resolveQuestion, subjects } from "../src/search";
 import { guard } from "../src/catalog";
 import { decks } from "../src/cards";
-import { spread, spreadDecks } from "../src/spread";
+import { spread } from "../src/spread";
 import {
 	negatives,
 	unclear,
@@ -24,27 +24,33 @@ test("questions route locally, withholding unsupported or sensitive cases", () =
 	expect(guard("จะรักษาความสัมพันธ์ยังไง")).toBeFalsy();
 	expect(guard("รักษาอาการยังไง")).toBeTruthy();
 });
-test("each pick chooses from a stable hand, with different positions and independent decks", async () => {
-	const seed = async () => "000100020003000400050001";
+test("positions identify distinct cards with stable orientations", async () => {
+	const seed = async (label: string) => {
+		const hash = await crypto.subtle.digest(
+			"SHA-256",
+			new TextEncoder().encode(label),
+		);
+		return Array.from(new Uint8Array(hash), (b) =>
+			b.toString(16).padStart(2, "0"),
+		).join("");
+	};
 	const hands = await Promise.all(
-		Array.from({ length: 78 }, (_, i) =>
-			spread(
-				sizes.map((n) => i % n),
-				seed,
-			),
-		),
+		Array.from({ length: deckSize }, (_, i) => spread([i], seed)),
 	);
-	for (const [i, name] of spreadDecks.entries()) {
-		const ids = hands.map((draw) => draw[i][0]);
-		expect(sizes[i]).toBe(decks[name].length);
-		expect(new Set(ids.slice(0, sizes[i])).size).toBe(sizes[i]);
-		for (const id of ids)
-			expect(decks[name].some((c) => c.id === id)).toBe(true);
+	expect(new Set(hands.map((draw) => draw[0][0])).size).toBe(deckSize);
+	expect(decks.tarot).toHaveLength(deckSize);
+	expect(new Set(hands.map((draw) => draw[0][1]))).toEqual(
+		new Set([true, false]),
+	);
+	for (const picks of [
+		[77, 35, 11],
+		[11, 77, 35],
+		[0, 1, 2],
+	]) {
+		expect(await spread(picks, seed)).toEqual(picks.map((n) => hands[n][0]));
 	}
-	const picks = [77, 35, 11, 11];
-	expect(await spread(picks, seed)).toEqual(picks.map((n, i) => hands[n][i]));
 });
-test("mixed picks cannot be attached to a different workflow or carry the question", () => {
+test("picks require three distinct tarot positions and the card workflow", () => {
 	const q = {
 		id: crypto.randomUUID(),
 		day: "2027-01-01",
@@ -56,13 +62,15 @@ test("mixed picks cannot be attached to a different workflow or carry the questi
 		facts: {},
 		consent: false,
 		binding: "a".repeat(64),
-		picks: [77, 35, 11, 11],
+		picks: [77, 35, 11],
 	};
 	expect(input.safeParse(q).success).toBe(true);
 	for (const patch of [
-		{ picks: [0, 1, 2] },
-		...sizes.map((_, i) => ({ picks: sizes.map((n, j) => (i === j ? n : 0)) })),
-		{ picks: [-1, 0, 0, 0] },
+		{ picks: [0, 1, 1] },
+		{ picks: [0, 1, 78] },
+		{ picks: [-1, 0, 1] },
+		{ picks: [0, 1] },
+		{ picks: [0, 1, 2, 3] },
 		{ count: 3 },
 		{ question: "private" },
 		{ deck: "custom" },

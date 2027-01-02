@@ -1,4 +1,4 @@
-import { sizes } from "./deckSizes";
+import { deckSize, spreadSize } from "./deckSizes";
 import { z } from "zod";
 import { guard } from "./catalog";
 export const providers = {
@@ -189,9 +189,9 @@ export const input = z
 	.strictObject({
 		id: z.uuid(),
 		picks: z
-			.array(z.int().min(0))
-			.length(sizes.length)
-			.refine((a) => a.every((p, i) => p < sizes[i]))
+			.array(z.int().min(0).max(deckSize - 1))
+			.length(spreadSize)
+			.refine((a) => new Set(a).size === a.length)
 			.optional(),
 		mode: z.enum(["general", "overview"]),
 		topic: z.enum(["work", "love", "money", "choice", "today"]),

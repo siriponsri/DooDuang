@@ -1,0 +1,65 @@
+import { test, expect } from "@playwright/test";
+for (const width of [390, 1366]) for (const overview of [false, true]) {
+	test(`continuity ${width} ${overview ? "birth" : "cards"}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 820 });
+		let calls = 0;
+		page.on("request", (r) => { if (r.url().endsWith("/api/read")) calls++; });
+		await page.goto("/");
+		const cards = page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ });
+		await cards.click();
+		await expect(page).toHaveURL(/view=cards/);
+		await page.goBack();
+		await expect(cards).toBeVisible();
+		await page.getByRole("button", { name: overview ? /ดูภาพรวมจากวันเกิด/ : /เลือกไพ่ด้วยตัวเอง/ }).click();
+		if (overview) {
+			for (const [i, value] of ["1", "2", "2533"].entries()) await page.locator("input[inputmode=numeric]").nth(i).fill(value);
+			await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
+		} else {
+			await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
+			await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+		}
+		await expect(page).toHaveURL(/view=result/);
+		const title = await page.locator("main h1").first().textContent();
+		await page.reload();
+		await expect(page.locator("main h1").first()).toHaveText(title!);
+		expect(calls).toBe(1);
+		await page.goBack();
+		await expect(cards).toBeVisible();
+		await page.goForward();
+		await expect(page.locator("main h1").first()).toHaveText(title!);
+		const anchor = page.locator('main a[href^="#"]').first();
+		if (await anchor.count()) { await anchor.click(); await expect(page).toHaveURL(/view=result/); }
+		await page.getByRole("button", { name: "กลับหน้าแรก" }).first().click();
+		await expect(cards).toBeVisible();
+		await page.getByRole("button", { name: "ใช้พื้นมืด" }).click();
+		await page.reload();
+		await expect(page.getByRole("button", { name: "ใช้พื้นสว่าง" })).toBeVisible();
+		await page.getByText("สิทธิ์และข้อมูลส่วนตัว", { exact: true }).click();
+		await page.getByRole("button", { name: "ลบข้อมูลเกิดในเครื่อง" }).click();
+		await page.reload();
+		expect(await page.evaluate(() => sessionStorage.getItem("dooduang.readings"))).toBeNull();
+	});
+}
+
+test("a response after Back stays on the shelf", async ({ page }) => {
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => { release = resolve; });
+	let signal!: () => void;
+	const held = new Promise<void>((resolve) => { signal = resolve; });
+	await page.route("**/api/read", async (route) => {
+		const response = await route.fetch();
+		signal();
+		await gate;
+		await route.fulfill({ response });
+	});
+	await page.goto("/");
+	await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+	await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
+	await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+	await held;
+	await page.goBack();
+	await expect(page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ })).toBeVisible();
+	release();
+	await expect(page.getByRole("button", { name: /อ่านอีกครั้ง/ })).toBeVisible();
+	await expect(page).toHaveURL(/\/$/);
+});

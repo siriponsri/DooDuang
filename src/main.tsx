@@ -25,6 +25,7 @@ import "./edition.css";
 import "./folio.css";
 import "./reader.css";
 import type { SavedReading, Unfinished } from "./Panel";
+import { clearSession, readSession, writeSession, type Session } from "./session";
 const Admin = lazy(() => import("./Admin"));
 const Panel = lazy(() => import("./Panel"));
 const initial: Profile = {
@@ -38,7 +39,8 @@ const initial: Profile = {
 	yun: "",
 };
 export function App() {
-	const [dark, toggle] = useState(false);
+	const [dark, toggle] = useState(() => { try { return localStorage.getItem("theme") === "dark"; } catch { return false; } });
+	useEffect(() => { try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* unavailable */ } }, [dark]);
 	const menu = useRef<HTMLDialogElement>(null);
 	const admin = location.pathname.startsWith("/admin");
 	return (
@@ -113,7 +115,34 @@ function Guest() {
 		[start, open] = useState(false);
 	const [p, setP] = useState<Profile>(initial);
 	const [reports, archive] = useState<SavedReading[]>([]);
+	const saved = useRef<Session>({ day: "", reports: [] });
+	const screen = useRef("home");
+	const navigation = useRef(0);
+	const requestAt = useRef(0);
+	const [view, setView] = useState("loading");
 	const generation = useRef(0);
+	const save = useCallback(() => { writeSession(saved.current); }, []);
+	const navigate = useCallback((name: string, id?: string, replace = false) => {
+		const url = name === "home" ? "/" : "/?view=" + name;
+		if (replace) history.replaceState(id ? { id } : {}, "", url);
+		else history.pushState(id ? { id } : {}, "", url);
+		navigation.current++;
+		screen.current = name;
+		setView(name);
+	}, []);
+	const applyView = useCallback((t: Today) => {
+		const name = new URLSearchParams(location.search).get("view") || "home";
+		const id = history.state?.id || saved.current.opened;
+		const entry = saved.current.reports.find((x) => x.q.id === id);
+		if (name === "result" && entry) {
+			saved.current.opened = entry.q.id; save(); setQuick(entry); choose(entry.q.mode); open(true);
+		} else if ((name === "cards" && t.used < t.general) || (name === "birth" && t.overviewUsed < 1)) {
+			setQuick(undefined); choose(name === "cards" ? "general" : "overview"); open(true);
+		} else { setQuick(undefined); open(false); if (name !== "home") history.replaceState({}, "", "/"); }
+		const actual = name === "result" && entry || name === "cards" && t.used < t.general || name === "birth" && t.overviewUsed < 1 ? name : "home";
+		if (screen.current !== actual) navigation.current++;
+		screen.current = actual; setView(actual);
+	}, [save]);
 	const openedAt = generation.current;
 	const lastDay = useRef("");
 	function current(day: string) {
@@ -121,14 +150,15 @@ function Guest() {
 	}
 	function keep(entry: SavedReading) {
 		if (!current(entry.q.day)) return false;
-		archive((items) =>
-			[
+		const items = saved.current.reports;
+		saved.current.reports = [
 				entry,
 				...items.filter(
 					(x) => x.q.day === entry.q.day && x.q.id !== entry.q.id,
 				),
-			].slice(0, 6),
-		);
+			].slice(0, 6);
+		archive(saved.current.reports);
+		save();
 		return true;
 	}
 	const refreshSequence = useRef(0);
@@ -142,7 +172,13 @@ function Guest() {
 		api<Today>("today")
 			.then((x) => {
 				if (sequence !== refreshSequence.current) return;
+				const first = !lastDay.current;
+				if (first) {
+					saved.current = readSession(x.day) ?? { day: x.day, reports: [] };
+					archive(saved.current.reports); setPending(saved.current.pending);
+				}
 				if (lastDay.current && lastDay.current !== x.day) {
+					clearSession(); saved.current = { day: x.day, reports: [] }; archive([]); setPending(undefined); navigate("home", undefined, true);
 					generation.current++;
 					setQuick(undefined);
 					open(false);
@@ -151,6 +187,7 @@ function Guest() {
 				lastDay.current = x.day;
 				setPending((old) => (old?.q.day === x.day ? old : undefined));
 				set(x);
+				if (first) applyView(x);
 				archive((items) => items.filter((item) => item.q.day === x.day));
 				error("");
 			})
@@ -161,7 +198,7 @@ function Guest() {
 			.finally(() => {
 				establishingGuest.current = false;
 			});
-	}, []);
+	}, [applyView, navigate]);
 	useEffect(() => {
 		refresh();
 		const sync = () => {
@@ -181,12 +218,33 @@ function Guest() {
 			window.removeEventListener("focus", sync);
 		};
 	}, [refresh]);
+	useEffect(() => {
+		if (!today) return;
+		const pop = () => applyView(today);
+		window.addEventListener("popstate", pop);
+		return () => window.removeEventListener("popstate", pop);
+	}, [today, applyView]);
+	useEffect(() => {
+		if (view === "loading") return;
+		document.title = (view === "home" ? "ดูดวง" : view === "cards" ? "เปิดไพ่สี่สำรับ" : view === "birth" ? "ภาพรวมจากวันเกิด" : "ผลคำอ่าน") + " | ปฏิทินฟ้าและไพ่";
+		const focusHeading = () => {
+			const heading = document.querySelector<HTMLElement>("main h1");
+			if (!heading) return false;
+			heading.tabIndex = -1; heading.style.outline = "none"; heading.focus({ preventScroll: true });
+			return true;
+		};
+		if (focusHeading()) return;
+		const observer = new MutationObserver(() => { if (focusHeading()) observer.disconnect(); });
+		observer.observe(document.querySelector("main")!, { childList: true, subtree: true });
+		return () => observer.disconnect();
+	}, [view]);
 	const [topic] = useState<RequestData["topic"]>("today"),
 		[quick, setQuick] = useState<SavedReading>(),
 		[waiting, wait] = useState(false),
 		[failed, problem] = useState("");
 	function interrupted(item: Unfinished, message: string) {
 		if (!current(item.q.day)) return;
+		saved.current.pending = item; save();
 		setPending(item);
 		problem(message);
 		open(false);
@@ -200,6 +258,8 @@ function Guest() {
 			if (!current(item.q.day)) return;
 			const report = { ...item, data };
 			keep(report);
+			saved.current.pending = undefined; saved.current.opened = report.q.id; save();
+			navigate("result", report.q.id, true);
 			setQuick(report);
 			choose(item.q.mode);
 			open(true);
@@ -211,6 +271,7 @@ function Guest() {
 			if (!current(item.q.day)) return;
 			if (e instanceof InterruptedReading) interrupted(item, e.message);
 			else {
+				saved.current.pending = undefined; save();
 				setPending(undefined);
 				problem(e instanceof Error ? e.message : "อ่านไม่ได้ในขณะนี้");
 				refresh();
@@ -241,7 +302,7 @@ function Guest() {
 		: "";
 	return (
 		<>
-			{pending && today?.day === pending.q.day ? (
+			{view === "loading" && !err ? <p>กำลังตรวจสิทธิ์วันนี้</p> : pending && today?.day === pending.q.day ? (
 				<div className="inner recovery">
 					<h1>
 						{pending.q.mode === "overview"
@@ -272,6 +333,7 @@ function Guest() {
 						<button
 							type="button"
 							onClick={() => {
+								saved.current.pending = undefined; save();
 								setPending(undefined);
 								problem("");
 								refresh();
@@ -284,7 +346,7 @@ function Guest() {
 					<small>
 						ลองใหม่ได้ในแท็บนี้ก่อนเที่ยงคืนเวลาไทย
 						<br />
-						ถ้ายกเลิก ปิดแท็บ หรือโหลดหน้าใหม่ จะรับผลเดิมไม่ได้และไม่ได้สิทธิ์คืน
+						โหลดหน้าใหม่แล้วรับผลเดิมได้ หากยกเลิกหรือปิดแท็บจะรับผลเดิมไม่ได้และไม่ได้สิทธิ์คืน
 					</small>
 				</div>
 			) : start && today ? (
@@ -301,7 +363,16 @@ function Guest() {
 						keep,
 						interrupted,
 					}}
+					begin={(item) => { if (current(item.q.day)) { requestAt.current = navigation.current; saved.current.pending = item; save(); } }}
+					finish={(entry) => {
+						if (!current(today.day)) return;
+						saved.current.pending = undefined;
+						if (entry && requestAt.current === navigation.current && (screen.current === "cards" || screen.current === "birth")) { saved.current.opened = entry.q.id; navigate("result", entry.q.id, true); }
+						save();
+					}}
+					form={() => navigate(mode === "overview" ? "birth" : "cards", undefined, true)}
 					back={() => {
+						navigate("home", undefined, true);
 						setP(initial);
 						open(false);
 						setQuick(undefined);
@@ -362,6 +433,7 @@ function Guest() {
 										disabled={!today || left <= 0}
 										type="button"
 										onClick={() => {
+											navigate(m === "overview" ? "birth" : "cards");
 											choose(m);
 											setP(initial);
 											problem("");
@@ -404,16 +476,17 @@ function Guest() {
 					</div>
 				</div>
 			)}
-			{!start && !pending && reports.length > 0 && (
+			{view !== "loading" && !start && !pending && reports.length > 0 && (
 				<section className="shelf">
 					<h2>อ่านซ้ำฟรีในแท็บนี้</h2>
-					<p>ปิดหรือโหลดหน้าใหม่แล้วรายการจะหายไป</p>
+					<p>รายการอยู่จนปิดแท็บหรือขึ้นวันใหม่</p>
 					<div className="actions">
 						{reports.map((entry, i) => (
 							<button
 								key={entry.q.id}
 								type="button"
 								onClick={() => {
+									saved.current.opened = entry.q.id; save(); navigate("result", entry.q.id);
 									setQuick(entry);
 									choose(entry.q.mode);
 									open(true);
@@ -425,14 +498,14 @@ function Guest() {
 								{reports.length - i}
 							</button>
 						))}
-						<button type="button" onClick={() => archive([])}>
+						<button type="button" onClick={() => { generation.current++; clearSession(); saved.current = { day: today?.day ?? "", reports: [] }; archive([]); setPending(undefined); }}>
 							ล้างรายการ
 						</button>
 					</div>
 				</section>
 			)}
-			{!start && !pending && <Notebook />}
-			{!start && !pending && <SampleBook topic={topic} />}
+			{view !== "loading" && !start && !pending && <Notebook />}
+			{view !== "loading" && !start && !pending && <SampleBook topic={topic} />}
 			<section id="help" tabIndex={-1}>
 				<h2>เพิ่งดูดวงครั้งแรก</h2>
 				<div>
@@ -467,14 +540,15 @@ function Guest() {
 						<p>
 							ใช้ได้ทั้งสองแบบ เริ่มวันใหม่เวลา 00.00 น. ในไทย
 							เราใช้คุกกี้จำสิทธิ์และเก็บสถานะคำขอกับรหัสไพ่ราวสองวัน
-							วันเกิดและคำถามอยู่บนเครื่องนี้ ระบบรับเฉพาะหัวข้อและรหัสผลคำนวณ
+							วันเกิดและคำถามอยู่บนเครื่องนี้ ระบบรับเฉพาะหัวข้อและรหัสผลคำนวณ ผลอ่านวันนี้เก็บในแท็บนี้จนกว่าจะปิดแท็บ
 						</p>
 						<p>{today?.notice}</p>
 						<button
 							type="button"
 							onClick={() => {
 								generation.current++;
-								localStorage.removeItem("profile");
+								clearSession(); saved.current = { day: today?.day ?? "", reports: [] }; navigate("home", undefined, true);
+								try { localStorage.removeItem("profile"); } catch { /* unavailable */ }
 								setP(initial);
 								archive([]);
 								setPending(undefined);

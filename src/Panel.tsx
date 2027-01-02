@@ -25,6 +25,9 @@ export type SavedReading = {
 export type Unfinished = Omit<SavedReading, "data">;
 type Props = {
 	interrupted: (reading: Unfinished, message: string) => void;
+	begin: (reading: Unfinished) => void;
+	finish: (entry?: SavedReading) => void;
+	form: () => void;
 	quick?: SavedReading;
 	keep: (entry: SavedReading) => boolean;
 	p: Profile;
@@ -38,6 +41,9 @@ type Props = {
 export default function Panel({
 	today,
 	interrupted,
+	begin,
+	finish,
+	form,
 	quick,
 	keep,
 	mode,
@@ -121,6 +127,7 @@ export default function Panel({
 				consent,
 				facts: chart.facts,
 			};
+			begin({ chart, q, concern });
 			let data: Receipt;
 			try {
 				data = await api<Receipt>("read", q);
@@ -129,9 +136,11 @@ export default function Panel({
 					interrupted({ chart, q, concern }, e.message);
 					return;
 				}
+				finish();
 				throw e;
 			}
 			if (!keep({ chart, data, q, concern })) return;
+			finish({ chart, data, q, concern });
 			show({ chart, data, q, concern });
 			refresh();
 			scrollTo(0, 0);
@@ -163,6 +172,7 @@ export default function Panel({
 			back();
 			return;
 		}
+		form();
 		show(undefined);
 		write("");
 		setChoice(undefined);
@@ -193,11 +203,6 @@ export default function Panel({
 						show(updated);
 						keep(updated);
 					}}
-					next={
-						remaining > 0 && !over && used > 0 && today.day === result.q.day
-							? nextReading
-							: undefined
-					}
 					swatches={result.data.swatches}
 				/>
 				<button type="button" className="primary" onClick={nextReading}>

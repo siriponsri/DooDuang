@@ -19,6 +19,8 @@ export const topics = {
 	today: "วันนี้",
 };
 // What a guest can ask the three cards about.
+/** Suggested daily number of readings. Nothing is blocked after it. */
+export const advice = { topic: 3, overview: 1 };
 export const askTopics = {
 	today: "ภาพรวม",
 	work: "งาน",

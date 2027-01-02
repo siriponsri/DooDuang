@@ -17,30 +17,16 @@ it.each(workflows)(
 	(scope) => {
 		const draft = structuredClone(defaults);
 		for (const lane of workflows) draft[lane][0].variant = 2;
-		const merged = candidate(defaults, draft, scope, false, late)!;
+		const merged = candidate(defaults, draft, scope, false)!;
 		for (const lane of workflows)
 			expect(merged[lane][0].variant).toBe(lane === scope ? 2 : 0);
 		expect(defaults[scope][0].variant).toBe(0);
-		expect(candidate(defaults, draft, "all", false, late)).toEqual(draft);
+		expect(candidate(defaults, draft, "all", false)).toEqual(draft);
 		draft.notice = "ฉบับแก้ไข";
-		expect(candidate(defaults, draft, scope, false, late)).toBeNull();
-		expect(candidate(defaults, draft, scope, true, late)).toEqual(merged);
+		expect(candidate(defaults, draft, scope, false)).toBeNull();
+		expect(candidate(defaults, draft, scope, true)).toEqual(merged);
 	},
 );
-it("schedules the actual new limits at Thai midnight without mutating the draft", () => {
-	const draft = structuredClone(defaults);
-	draft.limits.general = 2;
-	const cfg = candidate(defaults, draft, "all", false, late)!;
-	expect(cfg.limits).toMatchObject({
-		effective: "2027-01-02",
-		previous: 5,
-		general: 2,
-	});
-	expect(draft.limits.effective).toBe(defaults.limits.effective);
-	expect(candidate(defaults, draft, "all", false, next)?.limits.effective).toBe(
-		"2027-01-03",
-	);
-});
 it("rejects prior stamps, a new release, and crossings of midnight Bangkok", () => {
 	const digest = "b".repeat(64);
 	const stamp = testPrefix("single", "rc", late) + digest;

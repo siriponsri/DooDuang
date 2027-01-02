@@ -11,7 +11,7 @@ import {
 	type Today,
 	type Receipt,
 } from "./client";
-import { askTopics } from "./catalog";
+import { advice, askTopics } from "./catalog";
 import { bazi, life, normalize, type Profile } from "./engines";
 import { spreadSize } from "./deckSizes";
 import type { RequestData } from "./config";
@@ -32,7 +32,7 @@ type Props = {
 	setP: (p: Profile) => void;
 	today: Today;
 	mode: RequestData["mode"];
-	remaining: number;
+	reports: SavedReading[];
 	back: () => void;
 	refresh: () => void;
 };
@@ -57,14 +57,13 @@ export default function Panel({
 	quick,
 	keep,
 	mode,
-	remaining,
+	reports,
 	p,
 	setP,
 	back,
 	refresh,
 }: Props) {
-	const over = mode === "overview",
-		used = over ? today.overviewUsed : today.used;
+	const over = mode === "overview";
 	const [topic, ask] = useState<RequestData["topic"]>("today"),
 		[picks, pickCards] = useState<number[]>([]),
 		[busy, wait] = useState(false),
@@ -133,10 +132,8 @@ export default function Panel({
 		if (
 			quick ||
 			!result ||
-			used === 0 ||
 			today.day !== result.q.day ||
-			over ||
-			remaining <= 0
+			over
 		) {
 			back();
 			return;
@@ -155,13 +152,7 @@ export default function Panel({
 						กลับหน้าแรก
 					</button>
 					<p aria-live="polite">
-						{today.day !== result.q.day
-							? "ขึ้นวันใหม่แล้ว เปิดดูใหม่ได้ที่หน้าแรก"
-							: used === 0
-								? "กำลังตรวจสิทธิ์ที่เหลือ"
-								: remaining
-									? "วันนี้เปิดได้อีก " + remaining + " ครั้ง"
-									: "วันนี้ใช้ครบแล้ว พรุ่งนี้มาดูใหม่ได้"}
+						{today.day !== result.q.day && "ขึ้นวันใหม่แล้ว เปิดดูใหม่ได้ที่หน้าแรก"}
 					</p>
 				</div>
 				{result.chart ? (
@@ -170,7 +161,7 @@ export default function Panel({
 					<CardResult q={result.q} r={result.data} />
 				)}
 				<button type="button" className="primary in-next" onClick={nextReading}>
-					{remaining && !over && !quick && used > 0 && today.day === result.q.day
+					{!over && !quick && today.day === result.q.day
 						? "เปิดไพ่เรื่องต่อไป"
 						: "กลับหน้าแรก"}
 				</button>
@@ -178,6 +169,9 @@ export default function Panel({
 		);
 	const [year = "", month = "", day = ""] = p.date.split("-");
 	const date = dateInfo(day, month, year, p.era);
+	const seen = reports.filter((x) => x.q.mode === mode && x.q.topic === topic).length,
+		whole = topic === "today",
+		enough = whole ? advice.overview : advice.topic;
 	return (
 		<div className="in-page">
 			<div className="in-bar">
@@ -335,7 +329,7 @@ export default function Panel({
 						<button
 							type="submit"
 							className="primary"
-							disabled={!remaining || busy || (!over && picks.length !== spreadSize)}
+							disabled={busy || (!over && picks.length !== spreadSize)}
 						>
 							{busy
 								? "กำลังเปิดคำทำนาย"
@@ -346,9 +340,23 @@ export default function Panel({
 										: "เปิดไพ่ทั้งสามใบ"}
 						</button>
 						<p>
-							{over
-								? "ดูได้วันละครั้ง วันเกิดไม่ออกจากเครื่องนี้"
-								: "วันนี้เปิดได้อีก " + remaining + " ครั้ง"}
+							{over ? (
+								<>
+									ไม่ควรดูเกินวันละ {advice.overview} ครั้ง วันเกิดเดิมได้ผลเดิม
+									<br />
+									วันเกิดไม่ออกจากเครื่องนี้
+								</>
+							) : seen >= enough ? (
+								<>
+									วันนี้ดู{whole ? "ภาพรวม" : "เรื่องนี้"}ไปแล้ว {seen} ครั้ง
+									<br />
+									ดูซ้ำบ่อยคำตอบจะยิ่งสับสน
+								</>
+							) : (
+								<>
+									ไม่ควรดู{whole ? "ภาพรวม" : "เรื่องเดิม"}เกินวันละ {enough} ครั้ง
+								</>
+							)}
 						</p>
 					</div>
 				</fieldset>

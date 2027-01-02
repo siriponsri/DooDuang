@@ -16,7 +16,6 @@ import { decks, draw, type Card } from "./cards";
 import {
 	input,
 	defaults,
-	quota,
 	schema,
 	provider,
 	type Config,
@@ -120,9 +119,7 @@ function parseConfig(raw: string): Config {
 function decodeRevision(id: number, raw: string | null) {
 	if (!id) return defaults;
 	if (!raw) throw Error("version");
-	const config = parseConfig(raw);
-	config.limits = schema.shape.limits.parse(config.limits);
-	return config;
+	return parseConfig(raw);
 }
 // Public routes never need the unpublished draft or its approval state.
 async function published(db: D1Database) {
@@ -172,22 +169,10 @@ app.get("/api/health", async (c) =>
 	}),
 );
 app.get("/api/today", async (c) => {
-	const db = c.env.DB,
-		day = dayKey(),
-		id = await guest(c, true),
-		g = await mac(c, day + id);
-	const { cfg } = await published(db);
-	const row = await db
-		.prepare(
-			"SELECT count(*) FILTER (WHERE mode='general') used, count(*) FILTER (WHERE mode='overview') overviewUsed FROM requests WHERE guest=? AND day=?",
-		)
-		.bind(g, day)
-		.first<{ overviewUsed: number; used: number }>();
+	await guest(c, true);
+	const { cfg } = await published(c.env.DB);
 	return c.json({
-		day,
-		overviewUsed: row?.overviewUsed ?? 0,
-		used: row?.used ?? 0,
-		general: quota(cfg, day),
+		day: dayKey(),
 		custom: !!cfg.custom.length,
 		notice: cfg.notice,
 		blocked: cfg.blocked,
@@ -211,7 +196,7 @@ type Saved = {
 	trace: string | null;
 };
 const reserveSQL = `INSERT INTO requests(id,guest,day,mode,digest,revision,draw,created,expires)
- SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM requests WHERE guest=? AND day=? AND mode=?)<? ON CONFLICT(id) DO NOTHING RETURNING id`;
+ VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING id`;
 app.post("/api/read", async (c) => {
 	const db = c.env.DB,
 		day = dayKey(),
@@ -250,8 +235,9 @@ app.post("/api/read", async (c) => {
 	let snapshot: Awaited<ReturnType<typeof published>> | undefined;
 	let row = await find();
 	if (!row) {
+		// Guests have no daily quota. These only keep one network or a busy day inside the free plan.
 		if (
-			(await limited(c, "read", 80)) ||
+			(await limited(c, "read", 200)) ||
 			!(await spend(db, "total:" + day, 1800, 172800000))
 		)
 			return err(c, "busy", 429);
@@ -279,10 +265,6 @@ app.post("/api/read", async (c) => {
 				JSON.stringify(cards),
 				now,
 				now + 172800000,
-				g,
-				day,
-				q.mode,
-				q.mode === "overview" ? 1 : quota(cfg, day),
 			)
 			.first();
 		if (won) {
@@ -303,7 +285,7 @@ app.post("/api/read", async (c) => {
 					out.trace.some((t) => !["valid", "template"].includes(t.status)),
 			);
 		} else row = await find();
-		if (!row) return err(c, "quota", 429);
+		if (!row) return err(c, "pending", 409);
 	}
 	if (row.guest !== g || row.digest !== digest) return err(c, "conflict", 409);
 	if (row.choice === null) {
@@ -546,7 +528,7 @@ app.post("/api/admin/change", async (c) => {
 	const scope = q.data.scope;
 	const prev = await version(db, s.active);
 	const checkedAt = Date.now();
-	const cfg = candidate(prev, saved, scope, action === "rollback", checkedAt);
+	const cfg = candidate(prev, saved, scope, action === "rollback");
 	if (!cfg) return err(c, scope === "all" ? "config" : "scope");
 	if (!valid(c.env, cfg)) return err(c, "unverified");
 	const prefix = testPrefix(scope, c.env.RELEASE ?? "local", checkedAt);

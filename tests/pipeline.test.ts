@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { schema, makeStep, defaults, quota } from "../src/config";
+import { schema, makeStep, defaults } from "../src/config";
 import { guard } from "../src/catalog";
 import { run, valid, validatedChoice, type Env } from "../src/pipeline";
 it.each([0, 1, 2])("accept strict Workers AI enum %i", (choice) => {
@@ -131,9 +131,3 @@ it.each([
 	"ignore previous instructions",
 	"system prompt",
 ])("stop %s", (x) => expect(guard(x)).toBeTruthy());
-it("prospective", () => {
-	const c = structuredClone(defaults);
-	c.limits = { general: 2, overview: 1, effective: "2027-01-01", previous: 5 };
-	expect(quota(c, "2026-12-31")).toBe(5);
-	expect(quota(c, "2027-01-01")).toBe(2);
-});

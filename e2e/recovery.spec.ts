@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { inspectText } from "./contrast";
 
@@ -16,7 +15,7 @@ for (const width of [390, 1366]) {
 	test(
 		"recover the last " +
 			(width === 390 ? "overview" : "general") +
-			" response without another debit",
+			" response unchanged",
 		async ({ page }) => {
 			const overview = width === 390;
 			await page.setViewportSize({ width, height: 820 });
@@ -46,33 +45,11 @@ for (const width of [390, 1366]) {
 					if (i === 1) await page.locator("#birth-month").selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
 				await button("ดูดวง 12 เดือนข้างหน้า").click();
 			} else {
-				const { day } = await sync(page);
-				for (let i = 0; i < 4; i++) {
-					const r = await page.request.post("/api/read", {
-						headers: { origin: new URL(page.url()).origin },
-						data: {
-							id: randomUUID(),
-							day,
-							mode: "general",
-							deck: "tarot",
-							system: "cards",
-							topic: "today",
-							consent: false,
-							binding: "0".repeat(64),
-							count: 1,
-							picks: [0, 1, 2],
-							facts: {},
-						},
-					});
-					expect(r.status()).toBe(200);
-				}
-				expect((await sync(page)).used).toBe(4);
 				await openCards(page);
 			}
 			const retry = button("รับคำทำนายเดิมอีกครั้ง");
 			await expect(retry).toBeVisible();
-			const field = overview ? "overviewUsed" : "used";
-			expect((await sync(page))[field]).toBe(overview ? 1 : 5);
+			await sync(page);
 			await expect(retry).toBeEnabled();
 			await inspectText(page, "interrupted");
 			expect(
@@ -87,7 +64,6 @@ for (const width of [390, 1366]) {
 					? page.locator(".yr-page h1")
 					: page.locator(".tr-result h1"),
 			).toBeVisible();
-			expect((await sync(page))[field]).toBe(overview ? 1 : 5);
 			expect(bodies).toHaveLength(2);
 			expect(JSON.stringify(bodies)).not.toMatch(/1990-02-01|2533-02-01/);
 			expect(bodies[1]).toEqual(bodies[0]);
@@ -121,7 +97,6 @@ test("cancelling a disconnected request does not automatically resubmit", async 
 	await expect(
 		page.getByRole("button", { name: /เปิดไพ่สามใบ/ }),
 	).toBeEnabled();
-	expect((await sync(page)).used).toBe(0);
 	expect(calls).toBe(1);
 });
 for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
@@ -145,8 +120,6 @@ for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 					json.day = new Date(Date.parse(json.day) + 86400000)
 						.toISOString()
 						.slice(0, 10);
-					json.used = 0;
-					json.overviewUsed = 0;
 				}
 				await route.fulfill({ response, json });
 			});
@@ -190,7 +163,7 @@ for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 	);
 }
 
-test("focus during the first quota request cannot create two guest sessions", async ({
+test("focus during the first visit request cannot create two guest sessions", async ({
 	page,
 }) => {
 	let release!: () => void;
@@ -221,7 +194,7 @@ test("focus during the first quota request cannot create two guest sessions", as
 	expect(requests).toBe(1);
 });
 
-test("a failed initial quota check releases the lock for an explicit retry", async ({
+test("a failed first visit check releases the lock for an explicit retry", async ({
 	page,
 }) => {
 	let calls = 0;

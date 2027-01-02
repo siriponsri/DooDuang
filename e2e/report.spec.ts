@@ -32,13 +32,10 @@ for (const width of [320, 390, 1366, 1920])
 		await page.locator(".theme").click();
 		await inspectText(page, "year result light");
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-		const used = (await (await page.request.get("/api/today")).json()).overviewUsed;
-		expect(used).toBe(1);
 		await page.getByRole("button", { name: "กลับหน้าแรก" }).first().click();
 		await page.locator(".hm-again button").first().click();
 		await expect(page.locator(".yr-page h1")).toBeVisible();
 		expect(reads).toBe(1);
-		expect((await (await page.request.get("/api/today")).json()).overviewUsed).toBe(used);
 	});
 
 test("type, security headers, reduced motion and keyboard navigation", async ({ page }) => {

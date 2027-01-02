@@ -19,6 +19,12 @@ The owner explicitly selected one overview plus five general questions, usable i
 
 The custom deck has two distinct sources in its envelope. Bundled notes keep their K3.0 edition. DD-ADMIN identifies the credited card content at the administrator configuration revision that supplied it.
 
+## Owner decision, 2 January 2027: no guest quota
+
+The owner replaced the daily allowance with advice: at most three readings a day on one subject and one overview. Nothing is blocked after that. The form counts the readings kept in the tab, so the server still does not store the subject.
+
+Two request limits stay because the free D1 plan is shared across the account: 1,800 readings a day for the site, and 200 a day for one network. The second was 80 and could stop a household or an office. The `limits` field stays in the configuration schema so that saved revisions parse and an earlier Worker can still be restored.
+
 ## Owner decision, 2 January 2027: two features, definite predictions
 
 The owner asked for definite predictions with a time and an event, and for one or two features done as well as possible. The guest site now offers a three-card tarot reading and a life graph reading from the birth date. Other traditions stay in the knowledge library and the engines, out of the guest pages.

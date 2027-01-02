@@ -1,12 +1,12 @@
 # ดูดวง DooDuang
 
-อ่านเพื่อความบันเทิงและทบทวนตัวเอง มีสองอย่าง **เปิดไพ่สามใบ** วันละ 5 ครั้ง กับ **ดวง 12 เดือน** จากวันเกิด วันละ 1 ครั้ง สิทธิ์แยกกัน รีเซ็ตเที่ยงคืนไทย ไม่ต้องสมัครสมาชิก เปิดไพ่ได้โดยไม่กรอกวันเกิด กด “คำทำนายนี้มาจากไหน” ใต้ผลเพื่อดูแหล่งอ้างอิง
+อ่านเพื่อความบันเทิงและทบทวนตัวเอง มีสองอย่าง **เปิดไพ่สามใบ** กับ **ดวง 12 เดือน** จากวันเกิด ดูได้ไม่จำกัดครั้ง หน้าเว็บแนะนำว่าไม่ควรดูเรื่องเดิมเกินวันละ 3 ครั้ง หรือภาพรวมเกินวันละ 1 ครั้ง ไม่ต้องสมัครสมาชิก เปิดไพ่ได้โดยไม่กรอกวันเกิด กด “คำทำนายนี้มาจากไหน” ใต้ผลเพื่อดูแหล่งอ้างอิง
 
 วันเกิดอยู่ในเบราว์เซอร์ เซิร์ฟเวอร์ได้รับเพียงเลขผลคำนวณกับรหัสที่ย้อนเป็นวันเกิดตรง ๆ ไม่ได้ ลบข้อมูลเกิดในเครื่องได้ที่ท้ายหน้าแรก คำทำนายไม่มีหลักฐานว่าใช้ทำนายสลาก สุขภาพ หรือการลงทุนได้
 
 ความหมายหลักของไพ่ยึดตาม The Pictorial Key to the Tarot ของ A. E. Waite ดวงรายเดือนคำนวณจากเลข 7 ตัว ส่วนเหตุการณ์และวันที่ในคำทำนายเป็นวิธีของเว็บนี้เอง รายละเอียดอยู่ใน [หน้าที่มา](public/method.html)
 
-คำอ่านและสำรับที่แก้ในหน้าแอดมินยังเก็บและเผยแพร่ได้ แต่ไม่มีผลกับสองฟีเจอร์นี้ ซึ่งใช้ชุดคำทำนายใน `src/predictions` ประกาศและจำนวนสิทธิ์ต่อวันยังปรับจากแอดมินได้
+คำอ่านและสำรับที่แก้ในหน้าแอดมินยังเก็บและเผยแพร่ได้ แต่ไม่มีผลกับสองฟีเจอร์นี้ ซึ่งใช้ชุดคำทำนายใน `src/predictions` ประกาศยังปรับจากแอดมินได้
 
 ## Live service
 
@@ -40,7 +40,7 @@ npm sbom --sbom-format=cyclonedx
 
 ## How it works
 
-React/Vite computes charts in the browser. A same-origin Hono Worker checks daily eligibility, draws cards, pins revisions and runs typed steps. D1 stores minimal operational data and admin configuration. No KV dependency. Templates work without AI. Optional Workers AI can select one editorial angle. Facts, chart coordinates and citations never come from model prose.
+React/Vite computes charts in the browser. A same-origin Hono Worker checks the Thai date and request limits, draws cards, pins revisions and runs typed steps. D1 stores minimal operational data and admin configuration. No KV dependency. Templates work without AI. Optional Workers AI can select one editorial angle. Facts, chart coordinates and citations never come from model prose.
 
 See [operations and security](docs/implementation/OPERATIONS.md), [release checks](docs/implementation/RELEASE.md), [KM register](docs/implementation/KM-SOURCES.md), [item receipts](docs/implementation/RIGHTS.json) and [architecture](docs/implementation/DECISIONS.md). The public build includes /notices.txt. Original almanac, chart and card vectors are drawn in the source. No scanned card art, owner references or screenshot assets are served.
 

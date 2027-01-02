@@ -247,6 +247,24 @@ it("publishes the owner's edited predictions to new readings only", async () => 
 	});
 	sql.close();
 });
+it("lets one guest open either reading as often as they like", async () => {
+	const { issue, sql, query, call, metrics } = setup();
+	const token = await issue();
+	const year = {
+		...query,
+		mode: "overview",
+		system: "life",
+		deck: "",
+		facts: { life: 3, thai: 4 },
+	};
+	for (let i = 0; i < 8; i++)
+		for (const q of [query, year])
+			expect(
+				(await call("read", token, { ...q, id: randomUUID() })).status,
+			).toBe(200);
+	expect(metrics()).toMatchObject([{ total: 16 }]);
+	sql.close();
+});
 it("counts only wrong passwords toward the sign-in limit", async () => {
 	vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ["Date"] });
 	const { sql, call } = setup();
@@ -300,7 +318,6 @@ it("resumes a reserved draw after a failed write and counts that fallback exactl
 	);
 	expect(await (await call("read", token, query)).json()).toEqual(restored);
 	expect(metrics()).toEqual([{ total: 1, fallback: 1, helpful: 0, other: 0 }]);
-	expect(await (await call("today", token)).json()).toMatchObject({ used: 1 });
 	sql.close();
 });
 it("rolls back feedback on counter failure and credits only the original guest once", async () => {
@@ -320,7 +337,7 @@ it("rolls back feedback on counter failure and credits only the original guest o
 	expect(metrics()).toEqual([{ total: 1, fallback: 0, helpful: 1, other: 0 }]);
 	sql.close();
 });
-it("changes the effective quota day at Bangkok midnight without changing the guest cookie", async () => {
+it("changes the reading day at Bangkok midnight without changing the guest cookie", async () => {
 	const time = vi
 		.spyOn(Date, "now")
 		.mockReturnValue(Date.parse("2027-01-01T16:59:59.999Z"));
@@ -331,8 +348,6 @@ it("changes the effective quota day at Bangkok midnight without changing the gue
 	expect((await call("read", token, query)).status).toBe(409);
 	expect(await (await call("today", token)).json()).toMatchObject({
 		day: "2027-01-02",
-		used: 0,
-		overviewUsed: 0,
 	});
 	expect(
 		(

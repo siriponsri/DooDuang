@@ -61,25 +61,19 @@ const overview = () => ({
 	id: randomUUID(),
 });
 const both = await Promise.all([read(overview()), read(overview())]);
-assert.deepEqual(both.map((x) => x.status).sort(), [200, 429]);
+assert.deepEqual(both.map((x) => x.status), [200, 200]);
 const fresh = cookie(await call("today"));
 assert.equal((await call("read", overview(), fresh)).status, 200);
 assert.equal(
 	(await call("read", { ...q, id: randomUUID() }, fresh)).status,
 	200,
 );
-const balance = await (await call("today", null, fresh)).json();
-assert.equal(balance.overviewUsed, 1);
-assert.equal(balance.used, 1);
-for (let i = 0; i < 3; i++)
-	assert.equal((await read({ id: randomUUID() })).status, 200);
-const last = await Promise.all(
-	Array.from({ length: 4 }, () => read({ id: randomUUID() })),
+const more = await Promise.all(
+	Array.from({ length: 6 }, () => read({ id: randomUUID() })),
 );
-assert.deepEqual(last.map((r) => r.status).sort(), [200, 429, 429, 429]);
-assert.equal((await (await call("today", null, guest)).json()).used, 5);
+assert(more.every((r) => r.status === 200));
 console.log(
-	"PASS duplicate, replay, shape, day, independent 1 + 5 in both orders, final-slot race and admin denial",
+	"PASS duplicate, replay, shape, day, repeat readings without a guest quota and admin denial",
 );
 const rate = (owner, value = 1) => call("feedback", { id: q.id, value }, owner);
 assert.equal((await rate(fresh)).status, 409);
@@ -96,10 +90,10 @@ assert(s.csrf);
 const stats = s.metrics.find((m) => m.day === day);
 assert.deepEqual(
 	[stats.total, stats.fallback, stats.helpful, stats.other],
-	[8, 0, 1, 0],
+	[11, 0, 1, 0],
 );
 console.log(
-	"PASS eight completed reservations, one credited vote, no duplicate or cross-guest feedback",
+	"PASS eleven completed reservations, one credited vote, no duplicate or cross-guest feedback",
 );
 
 assert.equal((await call("admin/logout", {}, admin)).status, 403);

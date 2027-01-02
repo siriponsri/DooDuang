@@ -136,6 +136,7 @@ export const schema = z.strictObject({
 		.record(z.string(), z.string().trim())
 		.refine((x) => Object.entries(x).every(([key, text]) => !readingError(key, text))),
 	credit: safe,
+	// No longer applied. Saved revisions and an earlier Worker still need the field.
 	limits: z.strictObject({
 		general: z.int().min(1).max(5),
 		overview: z.literal(1),
@@ -187,9 +188,6 @@ export const defaults: Config = {
 		"#9864b2",
 	],
 };
-export function quota(c: Config, day: string) {
-	return day >= c.limits.effective ? c.limits.general : c.limits.previous;
-}
 export const input = z
 	.strictObject({
 		id: z.uuid(),

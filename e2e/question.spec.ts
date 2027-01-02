@@ -51,7 +51,26 @@ for (const [width, topic] of [
 		await expect(page.locator(".tr-source a")).toBeVisible();
 		const replay = await page.request.post("/api/read", { headers: { origin: new URL(page.url()).origin }, data: body });
 		expect(await replay.json()).toEqual(result);
-		expect((await (await page.request.get("/api/today")).json()).used).toBe(1);
 		await inspectText(page, "card result");
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	});
+
+test("repeat readings stay open and the page suggests when to stop", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	await page.getByRole("button", { name: /เปิดไพ่สามใบ/ }).click();
+	const advice = page.locator(".in-go p");
+	await page.locator(".in-topics label", { hasText: askTopics.work }).click();
+	await expect(advice).toHaveText("ไม่ควรดูเรื่องเดิมเกินวันละ 3 ครั้ง");
+	await page.locator(".in-topics label", { hasText: askTopics.today }).click();
+	await expect(advice).toHaveText("ไม่ควรดูภาพรวมเกินวันละ 1 ครั้ง");
+	for (const seen of [1, 2]) {
+		await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
+		await page.getByRole("button", { name: "เปิดไพ่ทั้งสามใบ" }).click();
+		await page.getByRole("button", { name: "เปิดไพ่เรื่องต่อไป" }).click();
+		await expect(advice).toContainText("วันนี้ดูภาพรวมไปแล้ว " + seen + " ครั้ง");
+	}
+	await inspectText(page, "advice");
+	await page.screenshot({ path: ".local/level4/advice-320.png", fullPage: true });
+});

@@ -1,4 +1,4 @@
-import { type Config, type RequestData, quota, schema } from "./config";
+import { type Config, type RequestData, schema } from "./config";
 import { run, type Env } from "./pipeline";
 import { dayKey } from "./policy";
 
@@ -13,7 +13,6 @@ export function candidate(
 	saved: Config,
 	scope: Scope,
 	rollback: boolean,
-	now: number,
 ) {
 	if (scope !== "all" && !rollback) {
 		for (const key of Object.keys(active) as (keyof Config)[]) {
@@ -25,20 +24,7 @@ export function candidate(
 	const parsed = schema.safeParse(
 		scope === "all" ? saved : { ...active, [scope]: saved[scope] },
 	);
-	if (!parsed.success) return null;
-	const cfg = parsed.data;
-	if (
-		cfg.limits.general !== active.limits.general ||
-		cfg.limits.effective !== active.limits.effective ||
-		cfg.limits.previous !== active.limits.previous
-	) {
-		cfg.limits = {
-			...cfg.limits,
-			effective: dayKey(now + 86400000),
-			previous: quota(active, dayKey(now)),
-		};
-	}
-	return cfg;
+	return parsed.success ? parsed.data : null;
 }
 
 export function testedScope(

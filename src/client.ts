@@ -2,9 +2,6 @@ import type { Config } from "./config";
 import type { Card } from "./cards";
 export type Today = {
 	day: string;
-	overviewUsed: number;
-	used: number;
-	general: number;
 	custom: boolean;
 	notice: string;
 	blocked: string[];
@@ -28,9 +25,7 @@ const errors: Record<string, string> = {
 	rights: "ยืนยันสิทธิ์เนื้อหาของร่างนี้ด้วยรหัสผ่านก่อนทดสอบ",
 	login: "เข้าสู่ระบบไม่ได้ โปรดตรวจอีเมลและรหัสผ่าน",
 	reauth: "ยืนยันรหัสผ่านไม่สำเร็จ ถ้าใส่ผิดหลายครั้งติดกัน ให้รอ 10 นาที",
-	day: "ขึ้นวันใหม่แล้ว โปรดตรวจสิทธิ์อีกครั้ง",
-	quota:
-		"วันนี้ใช้สิทธิ์แบบนี้ครบแล้ว ตรวจสิทธิ์อีกแบบได้ที่หน้าแรก ทั้งสองแบบเริ่มนับใหม่เที่ยงคืนเวลาไทย",
+	day: "ขึ้นวันใหม่แล้ว กลับหน้าแรกแล้วเปิดดูใหม่ได้เลย",
 	pending: "กำลังจัดคำอ่าน ลองรับผลเดิมอีกครั้ง",
 	input: "เว็บเพิ่งอัปเดต โหลดหน้านี้ใหม่แล้วลองอีกครั้ง",
 	cookie: "โปรดเปิดคุกกี้ของเว็บนี้",
@@ -42,7 +37,7 @@ const errors: Record<string, string> = {
 	conflict: "คำขอนี้เคยใช้แล้ว",
 	busy: "ระบบรับคำขอครบแล้ว ลองใหม่ภายหลัง",
 };
-// A transport failure can arrive after D1 has already reserved the last slot.
+// A transport failure can arrive after D1 has already reserved the draw.
 export class InterruptedReading extends Error {}
 export async function api<T>(
 	path: string,

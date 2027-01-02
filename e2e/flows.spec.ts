@@ -41,7 +41,7 @@ test("public year reading preserves rights and privacy", async ({ page }) => {
 	await expect(page.locator(".yr-source")).toHaveAttribute("open", "");
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 	await page.getByRole("button", { name: "กลับหน้าแรก" }).first().click();
-	await expect(page.locator(".hm-year")).toBeDisabled();
+	await expect(page.locator(".hm-year")).toBeEnabled();
 	await expect(page.getByRole("button", { name: /เปิดไพ่สามใบ/ })).toBeEnabled();
 });
 test("admin login, reorder, draft, test, publish, guest read, rollback and logout", async ({
@@ -137,7 +137,7 @@ test("admin login, reorder, draft, test, publish, guest read, rollback and logou
 				"ผู้ให้บริการ",
 				"คลังความรู้",
 				"ทดลองโมเดล",
-				"สิทธิ์และบันทึก",
+				"ประกาศและบันทึก",
 			]) {
 				await button(page, tab).click();
 				expect(
@@ -229,7 +229,6 @@ test("admin login, reorder, draft, test, publish, guest read, rollback and logou
 	});
 	expect(replay.status()).toBe(200);
 	expect(await replay.json()).toEqual(originalRead.result);
-	expect((await (await p.request.get("/api/today")).json()).used).toBe(2);
 	const votes = await Promise.all(
 		[1, -1].map((value) =>
 			p.request.post("/api/feedback", {

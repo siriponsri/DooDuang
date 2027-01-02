@@ -10,7 +10,7 @@ import {
 import { Firmament } from "./Firmament";
 import { Dao } from "./Dao";
 import { InterruptedReading, api, type Receipt, type Today } from "./client";
-import { askTopics, disclaimer } from "./catalog";
+import { advice, askTopics, disclaimer } from "./catalog";
 import { Phrases } from "./Phrases";
 import { TarotCard } from "./TarotCard";
 import type { RequestData } from "./config";
@@ -112,7 +112,7 @@ export function App() {
 							}
 						}}
 					>
-						สิทธิ์และข้อมูลส่วนตัว
+						การใช้งานและข้อมูลส่วนตัว
 					</button>
 					<a href="/method.html">ที่มาของคำอ่าน</a>
 					<a href="/admin">ผู้ดูแลระบบ</a>
@@ -187,7 +187,7 @@ function Guest() {
 		setView(name);
 	}, []);
 	const applyView = useCallback(
-		(t: Today) => {
+		() => {
 			const name = new URLSearchParams(location.search).get("view") || "home";
 			const id = history.state?.id || saved.current.opened;
 			const entry = saved.current.reports.find((x) => x.q.id === id);
@@ -197,10 +197,7 @@ function Guest() {
 				setQuick(entry);
 				choose(entry.q.mode);
 				open(true);
-			} else if (
-				(name === "cards" && t.used < t.general) ||
-				(name === "birth" && t.overviewUsed < 1)
-			) {
+			} else if (name === "cards" || name === "birth") {
 				setQuick(undefined);
 				choose(name === "cards" ? "general" : "overview");
 				open(true);
@@ -210,9 +207,7 @@ function Guest() {
 				if (name !== "home") history.replaceState({}, "", "/");
 			}
 			const actual =
-				(name === "result" && entry) ||
-				(name === "cards" && t.used < t.general) ||
-				(name === "birth" && t.overviewUsed < 1)
+				(name === "result" && entry) || name === "cards" || name === "birth"
 					? name
 					: "home";
 			if (screen.current !== actual) navigation.current++;
@@ -268,13 +263,13 @@ function Guest() {
 				lastDay.current = x.day;
 				setPending((old) => (old?.q.day === x.day ? old : undefined));
 				set(x);
-				if (first) applyView(x);
+				if (first) applyView();
 				archive((items) => items.filter((item) => item.q.day === x.day));
 				error("");
 			})
 			.catch(() => {
 				if (sequence === refreshSequence.current)
-					error("โหลดสิทธิ์ไม่ได้ โปรดลองใหม่");
+					error("โหลดหน้าดูดวงไม่ได้ โปรดลองใหม่");
 			})
 			.finally(() => {
 				establishingGuest.current = false;
@@ -301,9 +296,8 @@ function Guest() {
 	}, [refresh]);
 	useEffect(() => {
 		if (!today) return;
-		const pop = () => applyView(today);
-		window.addEventListener("popstate", pop);
-		return () => window.removeEventListener("popstate", pop);
+		window.addEventListener("popstate", applyView);
+		return () => window.removeEventListener("popstate", applyView);
 	}, [today, applyView]);
 	useEffect(() => {
 		if (view === "loading") return;
@@ -385,12 +379,6 @@ function Guest() {
 			wait(false);
 		}
 	}
-	const over = mode === "overview",
-		limit = over ? 1 : (today?.general ?? 5),
-		remaining = Math.max(
-			0,
-			limit - ((over ? today?.overviewUsed : today?.used) ?? 0),
-		);
 	const date = today
 		? new Date(today.day).toLocaleDateString("th-TH", {
 				dateStyle: "full",
@@ -400,14 +388,13 @@ function Guest() {
 	return (
 		<>
 			{view === "loading" && !err ? (
-				<p>กำลังตรวจสิทธิ์วันนี้</p>
+				<p>กำลังเตรียมหน้าดูดวง</p>
 			) : pending && today?.day === pending.q.day ? (
 				<div className="inner recovery">
 					<h1>รับ{readingName(pending)}</h1>
 					<p role="alert">{failed}</p>
 					<p>
-						ถ้าใช้สิทธิ์ไปแล้ว จะได้ผลเดิมโดยไม่เสียสิทธิ์เพิ่ม ถ้าระบบยังไม่ได้รับคำขอ ครั้งนี้จะใช้ 1
-						สิทธิ์
+						กดรับอีกครั้งได้เลย คำทำนายจะเป็นชุดเดิมที่เปิดไว้
 					</p>
 					<div className="actions">
 						<button
@@ -435,7 +422,7 @@ function Guest() {
 					<small>
 						ลองใหม่ได้ในแท็บนี้ก่อนเที่ยงคืนเวลาไทย
 						<br />
-						โหลดหน้าใหม่แล้วรับผลเดิมได้ หากยกเลิกหรือปิดแท็บจะรับผลเดิมไม่ได้และไม่ได้สิทธิ์คืน
+						โหลดหน้าใหม่แล้วรับผลเดิมได้ แต่ถ้ายกเลิกหรือปิดแท็บจะรับผลเดิมไม่ได้
 					</small>
 				</div>
 			) : start && today ? (
@@ -447,7 +434,7 @@ function Guest() {
 						p,
 						setP,
 						refresh,
-						remaining,
+						reports,
 						quick,
 						keep,
 						interrupted,
@@ -487,7 +474,7 @@ function Guest() {
 				<div className="hm-hero">
 					<div className="hm-top">
 						<div className="hm-copy">
-							<p role="status">{date || (err ? "" : "กำลังตรวจสิทธิ์วันนี้")}</p>
+							<p role="status">{date || (err ? "" : "กำลังเตรียมหน้าดูดวง")}</p>
 							<h1>
 								ข้างหน้าจะเจออะไร
 								<br />
@@ -507,17 +494,12 @@ function Guest() {
 					)}
 					<div className="hm-doors">
 						{(["general", "overview"] as const).map((m) => {
-							const cards = m === "general",
-								left = today
-									? cards
-										? today.general - today.used
-										: 1 - today.overviewUsed
-									: 0;
+							const cards = m === "general";
 							return (
 								<button
 									key={m}
 									className={cards ? "hm-door hm-cards" : "hm-door hm-year"}
-									disabled={!today || left <= 0}
+									disabled={!today}
 									type="button"
 									onClick={() => {
 										navigate(cards ? "cards" : "birth");
@@ -545,11 +527,7 @@ function Guest() {
 												: "เดือนไหนเด่น เดือนไหนต้องระวัง"}
 										</span>
 										<small>
-											{!today
-												? "กำลังตรวจสิทธิ์"
-												: left > 0
-													? "ฟรี วันนี้ดูได้อีก " + left + " ครั้ง"
-													: "วันนี้ใช้ครบแล้ว พรุ่งนี้มาดูใหม่ได้"}
+											ฟรี ดูได้ไม่จำกัดครั้ง
 										</small>
 									</span>
 								</button>
@@ -596,11 +574,15 @@ function Guest() {
 				</section>
 			)}
 			<details id="help" className="hm-help">
-				<summary>สิทธิ์และข้อมูลส่วนตัว</summary>
+				<summary>การใช้งานและข้อมูลส่วนตัว</summary>
 				<p>
-					ดูฟรีทั้งสองแบบ เริ่มนับใหม่ทุกเที่ยงคืนเวลาไทย เว็บใช้คุกกี้จำสิทธิ์
-					และเก็บสถานะคำขอกับรหัสไพ่ไว้ราวสองวัน วันเกิดอยู่ในเครื่องของคุณ
-					คำทำนายเก็บไว้ในแท็บนี้จนกว่าจะปิด
+					<Phrases>
+						{`ดูฟรีไม่จำกัดครั้งทั้งสองแบบ แต่ไม่ควรดูเรื่องเดิม เกินวันละ ${advice.topic} ครั้ง หรือดูภาพรวม เกินวันละ ${advice.overview} ครั้ง`}
+					</Phrases>
+				</p>
+				<p>
+					เว็บใช้คุกกี้จำผลที่เปิดไว้ และเก็บสถานะคำขอกับรหัสไพ่ไว้ราวสองวัน
+					วันเกิดอยู่ในเครื่องของคุณ คำทำนายเก็บไว้ในแท็บนี้จนกว่าจะปิด
 				</p>
 				{today?.notice && <p>{today.notice}</p>}
 				<button

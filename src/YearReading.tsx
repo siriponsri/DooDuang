@@ -132,7 +132,7 @@ export function YearReading({ g, day }: { g: ReturnType<typeof life>; day: strin
 				</section>
 			</div>
 			<section className="yr-life">
-				<h2>อีก 12 ปีข้างหน้า</h2>
+				<h2>12 ปีนับจากปีนี้</h2>
 				<div className="yr-years">
 					<div className="yr-lane" aria-hidden="true">
 						<svg viewBox="0 0 11 12" preserveAspectRatio="none" aria-hidden="true">

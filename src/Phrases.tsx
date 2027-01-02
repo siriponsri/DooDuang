@@ -2,7 +2,8 @@
 // and a number stays with the words beside it.
 export const Phrases = ({ children }: { children: string }) =>
 	children
-		.replace(/ (?=[\dๆ])|(?<=\d) /g, "\u00a0")
+		.replace(/ (?=[\dๆ])/g, "\u00a0")
+		.replace(/(\d) /g, "$1\u00a0")
 		.split(" ")
 		.map((x, i) => (
 			<span key={String(i)}>

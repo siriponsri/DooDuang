@@ -38,7 +38,7 @@ type Props = {
 };
 /** The server only needs to know which two fixed results this birth date gives, never the date. */
 function birthChart(p: Profile, day: string) {
-	const birth = normalize(p, day),
+	const birth = normalize({ ...p, date: p.date.replace(/-(\d)$/, "-0$1") }, day),
 		chart = life(birth);
 	return {
 		chart,

@@ -13,7 +13,9 @@ for (const width of [390, 1366]) for (const overview of [false, true]) {
 		await page.getByRole("button", { name: overview ? /ดวง 12 เดือน/ : /เปิดไพ่สามใบ/ }).click();
 		if (overview) {
 			for (const [i, value] of ["1", "2", "2533"].entries()) if (i === 1) await page.locator("#birth-month").selectOption(value.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(value);
-			await page.getByRole("button", { name: "ดูดวง 12 เดือนข้างหน้า" }).click();
+			const day = page.locator("input[inputmode=numeric]").first();
+			await day.fill("1");
+			await day.press("Enter");
 		} else {
 			await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
 			await page.getByRole("button", { name: "เปิดไพ่ทั้งสามใบ" }).click();
@@ -34,10 +36,12 @@ for (const width of [390, 1366]) for (const overview of [false, true]) {
 		await page.getByRole("button", { name: "ใช้พื้นมืด" }).click();
 		await page.reload();
 		await expect(page.getByRole("button", { name: "ใช้พื้นสว่าง" })).toBeVisible();
+		await page.evaluate(() => localStorage.setItem("dd.notebook.1.old", "{}"));
 		await page.locator("#help summary").click();
 		await page.getByRole("button", { name: "ลบข้อมูลเกิดในเครื่อง" }).click();
 		await page.reload();
 		expect(await page.evaluate(() => sessionStorage.getItem("dooduang.readings"))).toBeNull();
+		expect(await page.evaluate(() => Object.keys(localStorage).filter((x) => x === "profile" || x.startsWith("dd.notebook")))).toEqual([]);
 	});
 }
 

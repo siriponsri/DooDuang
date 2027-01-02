@@ -167,34 +167,3 @@ export function motifOf(id: string): Mark {
 		"star"
 	);
 }
-export function Emblem({ id, reversed }: { id: string; reversed: boolean }) {
-	const motif = motifOf(id);
-	return (
-		<svg
-			viewBox="0 0 100 100"
-			className="emblem"
-			aria-hidden="true"
-			fill="none"
-			stroke="currentColor"
-		>
-			<circle cx="50" cy="50" r="37" strokeWidth=".8" />
-			<circle cx="50" cy="50" r="41" strokeDasharray="1 3" />
-			{Array.from({ length: 12 }, (_, i) => (
-				<path
-					key={String(i)}
-					d={i % 3 === 0 ? "M47 7L50 1L53 7L50 12Z" : "M50 4V8"}
-					transform={"rotate(" + i * 30 + " 50 50)"}
-				/>
-			))}
-			<g transform={reversed ? "rotate(180 50 50)" : undefined}>
-				<path
-					transform="translate(18 18)"
-					d={marks[motif]}
-					strokeWidth="2"
-					strokeLinejoin="round"
-					strokeLinecap="round"
-				/>
-			</g>
-		</svg>
-	);
-}

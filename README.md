@@ -34,8 +34,6 @@ npm test
 npm run e2e
 node scripts/check.mjs
 node scripts/rights-check.mjs
-node scripts/states.mjs
-node scripts/probe.mjs
 npm audit --omit=dev
 npm sbom --sbom-format=cyclonedx
 ```

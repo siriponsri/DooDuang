@@ -34,15 +34,13 @@ export function dateInfo(
 	)
 		return { message: "วันที่นี้ไม่มีในปฏิทินหรือยังมาไม่ถึง", suggestCE: false };
 	return {
-		message: date
-			.toLocaleDateString("th-TH", {
-				weekday: "long",
-				day: "numeric",
-				month: "long",
-				year: "numeric",
-				timeZone: "UTC",
-			})
-			.replace("วัน", "วัน"),
+		message: date.toLocaleDateString("th-TH", {
+			weekday: "long",
+			day: "numeric",
+			month: "long",
+			year: "numeric",
+			timeZone: "UTC",
+		}),
 		suggestCE: false,
 	};
 }

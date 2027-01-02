@@ -612,6 +612,9 @@ function Guest() {
 						navigate("home", undefined, true);
 						try {
 							localStorage.removeItem("profile");
+							// Readings a guest saved before the two-reading version.
+							for (const key of Object.keys(localStorage))
+								if (key.startsWith("dd.notebook.1.")) localStorage.removeItem(key);
 						} catch {
 							/* unavailable */
 						}

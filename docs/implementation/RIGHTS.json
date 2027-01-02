@@ -90,7 +90,7 @@
     },
     {
       "file": "src/Emblem.tsx",
-      "sha256": "f897268eca8b4566e521c2053d7ad2b592195a1e515f053e7ec6ec15a0fc858b"
+      "sha256": "0e5e511b33ad6b99f8329d43d8a9b54ec411a78937a1aaf574c91fcd95e68f52"
     },
     {
       "file": "src/spread.ts",
@@ -170,11 +170,11 @@
     },
     {
       "file": "src/predictions/cups.ts",
-      "sha256": "59efd1a109309919783173509d8a365cd60cf0d9ffd21a83e45699abc153e7a8"
+      "sha256": "8fad1bf05072551532e8de79f0ef9cd2ae37a394db79d1eb59d330c6210b0a94"
     },
     {
       "file": "src/predictions/major.ts",
-      "sha256": "0cad77118a767a839e85047195b75a1bf4c409814e1014830adde1c9a888258d"
+      "sha256": "41b52aeb84eef907746b1dcfa201d7f07111e17d7910a78de023e843194b02f1"
     },
     {
       "file": "src/predictions/pentacles.ts",
@@ -182,11 +182,11 @@
     },
     {
       "file": "src/predictions/swords.ts",
-      "sha256": "e6b8709000d71cec8150e19e11f2114deb02df5492861100f7e11b8669554a87"
+      "sha256": "b0dbd69752f775b4f62255993e324fa3d9973e9cdd65e92743af2f0d054bb2eb"
     },
     {
       "file": "src/predictions/wands.ts",
-      "sha256": "e97bfff92c9b941d83145eee71c56ccd9acb4f9530257e2501d0ee76507460a4"
+      "sha256": "d036ce5b31a6cd603791d77af55f8a88348542a8553170cf98b445237e9323f3"
     },
     {
       "file": "src/predictions/year.ts",

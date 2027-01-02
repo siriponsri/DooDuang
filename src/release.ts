@@ -16,7 +16,8 @@ export function candidate(
 ) {
 	if (scope !== "all" && !rollback) {
 		for (const key of Object.keys(active) as (keyof Config)[]) {
-			if (workflows.some((mode) => key === mode)) continue;
+			// Old drafts may differ in limits, which nothing reads any more.
+			if (key === "limits" || workflows.some((mode) => key === mode)) continue;
 			if (JSON.stringify(active[key]) !== JSON.stringify(saved[key]))
 				return null;
 		}

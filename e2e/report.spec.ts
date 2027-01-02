@@ -36,6 +36,11 @@ for (const width of [320, 390, 1366, 1920])
 		await page.locator(".hm-again button").first().click();
 		await expect(page.locator(".yr-page h1")).toBeVisible();
 		expect(reads).toBe(1);
+		await page.getByRole("button", { name: "กลับหน้าแรก" }).first().click();
+		await page.getByRole("button", { name: /ดวง 12 เดือน/ }).first().click();
+		await expect(page.locator(".in-go p")).toContainText("วันนี้ดูไปแล้ว 1 ครั้ง");
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		await page.screenshot({ path: ".local/level4/year-seen-" + width + ".png", fullPage: true });
 	});
 
 test("type, security headers, reduced motion and keyboard navigation", async ({ page }) => {

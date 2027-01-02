@@ -131,14 +131,14 @@ async function published(db: D1Database) {
 	if (!row) throw Error("state");
 	return { active: row.active, cfg: decodeRevision(row.active, row.body) };
 }
-function limitKey(c: C, kind: string) {
+function limitKey(c: C, kind: string, day = dayKey()) {
 	return mac(
 		c,
-		kind + dayKey() + ":" + (c.req.header("cf-connecting-ip") ?? "local"),
+		kind + day + ":" + (c.req.header("cf-connecting-ip") ?? "local"),
 	);
 }
-async function limited(c: C, kind: string, max: number) {
-	return !(await spend(c.env.DB, await limitKey(c, kind), max, 172800000));
+async function limited(c: C, kind: string, max: number, day?: string) {
+	return !(await spend(c.env.DB, await limitKey(c, kind, day), max, 172800000));
 }
 app.onError((_e, c) => err(c, "unavailable", 503));
 app.use("*", async (c, next) => {
@@ -234,13 +234,17 @@ app.post("/api/read", async (c) => {
 	};
 	let snapshot: Awaited<ReturnType<typeof published>> | undefined;
 	let row = await find();
+	// Guests have no daily quota. These only keep one network or a busy day inside the free plan.
+	if (
+		!row &&
+		((await limited(c, "read", 200, day)) ||
+			!(await spend(db, "total:" + day, 1800, 172800000)))
+	) {
+		// The same request may have taken the last place a moment ago.
+		row = await find();
+		if (!row) return err(c, "busy", 429);
+	}
 	if (!row) {
-		// Guests have no daily quota. These only keep one network or a busy day inside the free plan.
-		if (
-			(await limited(c, "read", 200)) ||
-			!(await spend(db, "total:" + day, 1800, 172800000))
-		)
-			return err(c, "busy", 429);
 		snapshot = await published(db);
 		const { cfg, active } = snapshot;
 		const deck = q.deck === "custom" ? cfg.custom : decks[q.deck];

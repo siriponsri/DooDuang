@@ -22,6 +22,8 @@ it.each(workflows)(
 			expect(merged[lane][0].variant).toBe(lane === scope ? 2 : 0);
 		expect(defaults[scope][0].variant).toBe(0);
 		expect(candidate(defaults, draft, "all", false)).toEqual(draft);
+		draft.limits.general = 9;
+		expect(candidate(defaults, draft, scope, false)).toEqual(merged);
 		draft.notice = "ฉบับแก้ไข";
 		expect(candidate(defaults, draft, scope, false)).toBeNull();
 		expect(candidate(defaults, draft, scope, true)).toEqual(merged);

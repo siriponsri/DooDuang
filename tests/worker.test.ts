@@ -265,6 +265,48 @@ it("lets one guest open either reading as often as they like", async () => {
 	expect(metrics()).toMatchObject([{ total: 16 }]);
 	sql.close();
 });
+it("replays a request whose twin took the last place of the day", async () => {
+	const { db, issue, sql, query, call, metrics } = setup();
+	const token = await issue();
+	expect((await call("read", token, { ...query, id: randomUUID() })).status).toBe(200);
+	sql.exec("UPDATE limits SET n=1799 WHERE k LIKE 'total:%'");
+	const prepare = db.prepare;
+	let twin: Response | undefined;
+	db.prepare = (text) => {
+		const statement = prepare(text);
+		if (!twin && text.startsWith("INSERT INTO limits")) {
+			db.prepare = prepare;
+			const first = statement.first.bind(statement);
+			statement.first = (async (column?: string) => {
+				twin = await call("read", token, query);
+				return first(column);
+			}) as unknown as typeof first;
+		}
+		return statement;
+	};
+	const late = await call("read", token, query);
+	expect(late.status).toBe(200);
+	expect(await late.json()).toEqual(await twin!.json());
+	expect((await call("read", token, { ...query, id: randomUUID() })).status).toBe(429);
+	expect(metrics()).toMatchObject([{ total: 2 }]);
+	sql.close();
+});
+it("counts a reading that crosses midnight in Bangkok toward the day it opened", async () => {
+	const midnight = Date.parse("2027-01-01T17:00:00Z"),
+		time = vi.spyOn(Date, "now").mockReturnValue(midnight - 1);
+	const { issue, sql, query, call } = setup();
+	const token = await issue();
+	const sign = crypto.subtle.sign;
+	vi.spyOn(crypto.subtle, "sign").mockImplementation((...args) => {
+		time.mockReturnValue(midnight);
+		return sign(...args);
+	});
+	expect((await call("read", token, query)).status).toBe(200);
+	const next = { ...query, id: randomUUID(), day: "2027-01-02" };
+	expect((await call("read", token, next)).status).toBe(200);
+	expect(sql.prepare("SELECT n FROM limits").all()).toEqual(Array(4).fill({ n: 1 }));
+	sql.close();
+});
 it("counts only wrong passwords toward the sign-in limit", async () => {
 	vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ["Date"] });
 	const { sql, call } = setup();

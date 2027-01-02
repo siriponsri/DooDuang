@@ -16,18 +16,16 @@ function hash(file) {
 const packages = Object.entries(manifest.packages)
 	.filter(([dir, p]) => dir && !p.dev)
 	.map(([dir, p]) => {
-		const f = ["node_modules/brotli", "node_modules/dfa"].includes(dir)
-			? "docs/implementation/PDF-DEPENDENCIES.txt"
-			: [
-					"LICENSE",
-					"LICENSE.md",
-					"LICENSE.txt",
-					"OFL.txt",
-					"LICENSE.MD",
-					"astronomy.js",
-				]
-					.map((x) => dir + "/" + x)
-					.find(existsSync);
+		const f = [
+			"LICENSE",
+			"LICENSE.md",
+			"LICENSE.txt",
+			"OFL.txt",
+			"LICENSE.MD",
+			"astronomy.js",
+		]
+			.map((x) => dir + "/" + x)
+			.find(existsSync);
 		if (
 			!f ||
 			!["MIT", "OFL-1.1", "ISC", "Apache-2.0", "BSD-3-Clause"].includes(
@@ -50,8 +48,6 @@ const original = [
 	"src/spread.ts",
 	"src/thaiVoice.ts",
 	"src/DeepReading.tsx",
-	"src/Notebook.tsx",
-	"src/savedText.ts",
 	"src/ruleBook.ts",
 	"src/RuleFiles.tsx",
 	...readdirSync("src/interpretations")
@@ -62,22 +58,12 @@ const original = [
 	...readdirSync("src/predictions")
 		.sort()
 		.map((f) => "src/predictions/" + f),
-	"src/Almanac.tsx",
-	"src/almanacKnowledge.ts",
 	"src/historical.ts",
 	"src/synthesis.ts",
-	"src/phase-minutes.json",
 	"src/Dao.tsx",
 	"src/Firmament.tsx",
-	"src/reportPdf.ts",
-	"src/Seal.tsx",
-
-	"src/Story.tsx",
-	"src/reading.tsx",
 	"src/reflections.ts",
 	"src/editorial.ts",
-	"src/thaiNotes.ts",
-	"src/thaiFocus.ts",
 	"src/composer.ts",
 	"src/workshop.ts",
 	"src/engines.ts",
@@ -147,7 +133,7 @@ console.log(
 				}),
 			),
 			interpretations: receipt(),
-			reportFonts: [
+			pageFonts: [
 				"THSarabunNew.ttf",
 				"THSarabunNew-Bold.ttf",
 				"COPYING.txt",

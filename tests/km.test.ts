@@ -18,8 +18,6 @@ import {
 import { parseDraft } from "../src/composer";
 import { workshop, synthetic, labRequest, intact } from "../src/workshop";
 import { status, type Env } from "../src/pipeline";
-import { thaiFocus } from "../src/thaiFocus";
-import { thai, life, normalize } from "../src/engines";
 
 const sample = synthetic("work", 0, 0);
 const correct = {
@@ -208,29 +206,6 @@ it("no-code rule condition respects the engine scale including zero", () => {
 		expect(km.safeParse({ ...row, system, value }).success).toBe(ok);
 	}
 });
-it("uses actual effort star and specific slots in bases eight and nine", () => {
-	const b = normalize(
-		{
-			date: "1990-05-15",
-			era: "CE",
-			time: "10:30",
-			certainty: "exact",
-			zone: "Asia/Bangkok",
-			province: "TH-50",
-			dawn: false,
-			yun: "",
-		},
-		"2027-01-01",
-	);
-	const th = thai(b),
-		g = life(b);
-	const result = thaiFocus(th, g, "work");
-	expect(result[0].fact).toContain("ศุกร์ (6)");
-	expect(result[1].fact).toContain("อาทิตย์ (1)");
-	expect(result[2].fact).toContain("ทาสา ได้ " + g.rows[7][1]);
-	expect(result[2].fact).toContain("สักกะ ได้ " + g.rows[8][1]);
-	expect(thaiFocus({ ...th, taksa: [] }, null, "love")).toEqual([]);
-});
 expect(
 	check({ ...correct, text: "ดวงชะตาจะนำมาซึ่งโอกาสในการเริ่มต้นใหม่" }),
 ).toBeFalsy();
@@ -270,95 +245,4 @@ it("binds all situation pairs to the selected topic, never a filler card", () =>
 	expect(articles.size).toBe(23);
 	expect(editorial("money", 0).text).not.toContain("ต้นแบบ");
 	expect(editorial("work", -1).text).not.toContain("เปลี่ยนงาน");
-});
-it("uses forty distinct original Thai lenses only when the matching star exists", () => {
-	const labels = ["อุตสาหะ", "บริวาร", "มูละ", "เดช", "ศรี", "มนตรี"];
-	const seen = new Set<string>();
-	for (let n = 1; n <= 8; n++) {
-		const th = { taksa: labels.map((x) => x + " " + n) } as ReturnType<
-			typeof thai
-		>;
-		for (const topic of Object.keys(situations) as Topic[]) {
-			const note = thaiFocus(th, null, topic)[0];
-			expect(note.id).toMatch(new RegExp("\\." + n + "\\." + topic + "$"));
-			expect(note.rule).toBe("taksa.0600");
-			seen.add(note.text);
-		}
-	}
-	expect(seen.size).toBe(40);
-	expect(thaiFocus(null, null, "work")).toEqual([]);
-});
-import { compute, resultEnvelope } from "../src/reading";
-it.each(["exact", "unknown", "approx"] as const)(
-	"exports only supported birth ruler evidence for %s time",
-	(certainty) => {
-		const day = "2027-01-01";
-		const c = compute(
-			{
-				date: "2024-01-04",
-				time: "05:59",
-				certainty,
-				era: "CE",
-				zone: "Asia/Bangkok",
-				province: "",
-				dawn: false,
-				yun: "",
-			},
-			day,
-			"life",
-			false,
-		);
-		type Args = Parameters<typeof resultEnvelope>;
-		const [group] = JSON.parse(
-			resultEnvelope(
-				c,
-				{ version: 1, offset: 0, swatches: [] } as unknown as Args[1],
-				{ day, deck: "" } as Args[2],
-			),
-		);
-		expect(group.system_id).toBe("life");
-		expect(group.assumptions.day_boundary).toBe("00:00");
-		const ids = group.evidence.map((e: { source_id: string }) => e.source_id);
-		for (const id of ["TH-MAHA-DAY", "TH-108", "TH-SUB"])
-			expect(ids.includes(id)).toBe(certainty === "exact");
-		if (certainty === "exact") {
-			expect(group.assumptions.maha_taksa_boundary).toBe("06:00");
-			expect(c.gr?.cycle[0].star).toBe("ราหู");
-		} else {
-			expect(group.assumptions.maha_taksa_boundary).toBeUndefined();
-			expect(group.unavailable).toContain("maha_taksa_cycle");
-		}
-	},
-);
-it("separates original context from administrator cards in the exported envelope", () => {
-	type Args = Parameters<typeof resultEnvelope>;
-	for (const version of [3, 9]) {
-		const snapshot = JSON.parse(
-			resultEnvelope(
-				{ weekday: null, digit: 2 } as Args[0],
-				{
-					version,
-					offset: 1,
-					cards: [{ id: "example", name: "example", meaning: "ข้อความทดสอบ" }],
-					credit: "editor",
-				} as Args[1],
-				{ day: "2027-01-01", deck: "custom" } as Args[2],
-			),
-		);
-		expect(snapshot[0]).toMatchObject({
-			system_id: "custom",
-			content_version: "admin-" + version,
-			configuration_revision: version,
-			evidence: [
-				{ source_id: "DD-ORIGINAL", content_version: contentEdition },
-				{
-					source_id: "DD-ADMIN",
-					creator: "editor",
-					card_ids: ["example"],
-					content_version: "admin-" + version,
-				},
-			],
-		});
-		expect(snapshot[1].content_version).toBe(contentEdition);
-	}
 });

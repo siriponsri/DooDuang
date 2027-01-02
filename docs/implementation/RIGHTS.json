@@ -16,53 +16,11 @@
       "notice": "ffc4aee7f1279fc0494ff2b27f6829e6b4d16c20aa93aa008c3bd8d8af176387"
     },
     {
-      "package": "@noble/ciphers",
-      "version": "2.5.0",
-      "license": "MIT",
-      "archive": "sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==",
-      "notice": "f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d"
-    },
-    {
-      "package": "@noble/hashes",
-      "version": "2.5.1",
-      "license": "MIT",
-      "archive": "sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==",
-      "notice": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
-    },
-    {
       "package": "astronomy-engine",
       "version": "2.1.19",
       "license": "MIT",
       "archive": "sha512-8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w==",
       "notice": "729c0ce37cc1a8096034a689039a5f04585ee8184177c638e8c74dec4fa3185a"
-    },
-    {
-      "package": "brotli",
-      "version": "2.2.0",
-      "license": "MIT",
-      "archive": "sha512-rgAdFn9g2B2bY1zSaojrjamA6aa7zrt8iFfGr4rziJv6aCg2CT5beDXo15vXv+tM3qRI6kiOPfZOUtfaLCK/8w==",
-      "notice": "7a376e67b944bf59e9c0f146c1bdeb2cc60e5d7efaa803e22592a82a25debfdc"
-    },
-    {
-      "package": "dfa",
-      "version": "2.0.0",
-      "license": "MIT",
-      "archive": "sha512-4Z/ig4JY/6CyXaPvkjuJu7q5+6SikugixA/1wf/52A9Z+WOJr8NFKd60pv6KCwsdVdDmCCE3JrGwPFYxNcw8xw==",
-      "notice": "7a376e67b944bf59e9c0f146c1bdeb2cc60e5d7efaa803e22592a82a25debfdc"
-    },
-    {
-      "package": "fflate",
-      "version": "0.8.4",
-      "license": "MIT",
-      "archive": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
-      "notice": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551"
-    },
-    {
-      "package": "fontkit",
-      "version": "3.1.1",
-      "license": "MIT",
-      "archive": "sha512-ztxqBijRfmdAWqz2hNaPxQizUei5PiSBX/wuE9zbBpreOmyUMIyemE74PVjO7uxK5Dly4kTIpddC2fqIwqt+OA==",
-      "notice": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440"
     },
     {
       "package": "hono",
@@ -79,32 +37,11 @@
       "notice": "9568a2b155e66ac3e0ba1fd80b52b827b9460e6cf6f233125e7cbca8e206ddc3"
     },
     {
-      "package": "linebreak",
-      "version": "2.2.0",
-      "license": "MIT",
-      "archive": "sha512-9Unc1KSp/iHJ1coR/CXVTuu99AoEjsnYq3W1Yn1Vevlq+m3DETyvD2aBbZquzzAl5hzBhlUY1GG5z9bi6UiQBQ==",
-      "notice": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440"
-    },
-    {
       "package": "lunar-typescript",
       "version": "1.9.1",
       "license": "MIT",
       "archive": "sha512-ckPZEbuowyE9bykRtpeea6QUf9FthOqlxVy1CbfrbT64H0Axp/ksoyi1yBqo7nCnkDmxJQ7+MCwm1SEAZCgMqw==",
       "notice": "097ec7989106eb9a27b6eff71dbaf1cd6bb04a9b35b6c94b54fff0829a041a8c"
-    },
-    {
-      "package": "pdfkit",
-      "version": "0.21.0",
-      "license": "MIT",
-      "archive": "sha512-AMqXGfsLVac+x/OwXY7cGcRMbztphIYm1MZ4kIerVUKU9fja6pA2pxOm2bwKisutu7Gg/4YT2thz2OrNNFYmzg==",
-      "notice": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8"
-    },
-    {
-      "package": "png-js",
-      "version": "3.2.0",
-      "license": "MIT",
-      "archive": "sha512-lIzLljIegb24uAu6BSvetgOpkzCRCi7P80R7CYQpdywbjR3/PDxi7mCode4+e5gLx4Bw1RxycMHNVAVHe9NmHQ==",
-      "notice": "bdb26a2ec815931ed6a38f3416362566204ee85ecdef96702b636402da4c75c3"
     },
     {
       "package": "react",
@@ -121,13 +58,6 @@
       "notice": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
     },
     {
-      "package": "restructure",
-      "version": "3.0.2",
-      "license": "MIT",
-      "archive": "sha512-gSfoiOEA0VPE6Tukkrr7I0RBdE0s7H1eFCDBk05l1KIQT1UIKNc5JZy6jdyW6eYH3aR3g5b3PuL77rq0hvwtAw==",
-      "notice": "c0df7f551401f8f80197ff31bf69b8cd23727d127423403282514d242a3ab132"
-    },
-    {
       "package": "scheduler",
       "version": "0.28.0",
       "license": "MIT",
@@ -140,20 +70,6 @@
       "license": "MIT",
       "archive": "sha512-+g6+2iMLi6x7xy/zm8CUCxX89BdRvZIofpgjd2n10vGfTpNq0SqHfWBBTEr70jK/orYET3w0x05C0vlB1D0u9g==",
       "notice": "2440388a54f815450090e24c6124cdf6596100148afdc0599f9385224cee081e"
-    },
-    {
-      "package": "unicode-properties",
-      "version": "2.0.2",
-      "license": "MIT",
-      "archive": "sha512-7MWOxBC6aT/+xeMKjdnp3GEuAMLmu0uRGD3jAN3PrGnjKynnellVkvQ6OYdeSIBwSdo67+zvgs1//7Qenb9iSA==",
-      "notice": "43439dbd4f43837aadab215cdbe5a422cc6323a50c4ea84d8d6bbc3671666a1d"
-    },
-    {
-      "package": "unicode-trie",
-      "version": "3.0.0",
-      "license": "MIT",
-      "archive": "sha512-Cy+7EIpopVQ7ZCVZ8dFo1fmTk1lHMNxY62SeEhxsVEmISZEryEGgKSLzz6z6pquJXXopamfpi2AzsDCJ7KmAOA==",
-      "notice": "43439dbd4f43837aadab215cdbe5a422cc6323a50c4ea84d8d6bbc3671666a1d"
     },
     {
       "package": "zod",
@@ -170,15 +86,15 @@
     },
     {
       "file": "src/CardTable.tsx",
-      "sha256": "4fa6c106007e884fb8230e479887aa8a46fff3b79bca5ab013b2b900787a4fb4"
+      "sha256": "911b376a04b35ee59a53a2bdb896fb5ff2afec3d8d8e8b8afe83af9ee2857d15"
     },
     {
       "file": "src/Emblem.tsx",
-      "sha256": "fa2eb15ada06d1ea115ea4d6296e5c70ed2e48aa5733390fa04b9eae4b12a6cc"
+      "sha256": "f897268eca8b4566e521c2053d7ad2b592195a1e515f053e7ec6ec15a0fc858b"
     },
     {
       "file": "src/spread.ts",
-      "sha256": "c2aebd6b24a7a4838a881f20ca0216d16276f7b9d0b4d28a252e5d319c5327d3"
+      "sha256": "e0c5b5229cb5510e3cc67fcc7d02c2cea336bce4ad5153eaecf7fac5ad20e027"
     },
     {
       "file": "src/thaiVoice.ts",
@@ -187,14 +103,6 @@
     {
       "file": "src/DeepReading.tsx",
       "sha256": "38bd2ecd98e1ba0c7b9e90d2b0f9bcf21383decb820beebaa462be0da1cdb963"
-    },
-    {
-      "file": "src/Notebook.tsx",
-      "sha256": "b2ecadcad048b9bf78b053f1430ed47c703e29c1ca4b75c0d8bf1330ae14fb51"
-    },
-    {
-      "file": "src/savedText.ts",
-      "sha256": "6e4aeb3922c60feba1e69ffe5808f0a17ac8ae8d2e20e5f1e53b18dea5b759b2"
     },
     {
       "file": "src/ruleBook.ts",
@@ -257,12 +165,32 @@
       "sha256": "51be1bc72ab7068096096c20d6c0afafaadc03e717cc26473ef5fa1feccdb62f"
     },
     {
-      "file": "src/Almanac.tsx",
-      "sha256": "817a7bd738cab8de08ce7d946e816b496cb29953ce5700c1fd5361bb2eea4497"
+      "file": "src/predictions.ts",
+      "sha256": "da7d05257130adea854df5bcae6bbfe7eb7b0cf1247bacb4c7db8d55e7221091"
     },
     {
-      "file": "src/almanacKnowledge.ts",
-      "sha256": "68982273fddabf3a004f284a77ebb3ff1ae18eee7810fa378e7a9da7e6e34fe7"
+      "file": "src/predictions/cups.ts",
+      "sha256": "59efd1a109309919783173509d8a365cd60cf0d9ffd21a83e45699abc153e7a8"
+    },
+    {
+      "file": "src/predictions/major.ts",
+      "sha256": "0cad77118a767a839e85047195b75a1bf4c409814e1014830adde1c9a888258d"
+    },
+    {
+      "file": "src/predictions/pentacles.ts",
+      "sha256": "a64901698750ab433d879a7a835221dc916b0c4a7c5903476efd89ddd033b1eb"
+    },
+    {
+      "file": "src/predictions/swords.ts",
+      "sha256": "e6b8709000d71cec8150e19e11f2114deb02df5492861100f7e11b8669554a87"
+    },
+    {
+      "file": "src/predictions/wands.ts",
+      "sha256": "e97bfff92c9b941d83145eee71c56ccd9acb4f9530257e2501d0ee76507460a4"
+    },
+    {
+      "file": "src/predictions/year.ts",
+      "sha256": "0bb693a75e2fb54d08827123e192fdecc39d22abc6d7e60fd64706c60b2963fc"
     },
     {
       "file": "src/historical.ts",
@@ -273,10 +201,6 @@
       "sha256": "53521d26aac9620bea32f10f122f59acfaa03437736645dbc115dfd5767d2842"
     },
     {
-      "file": "src/phase-minutes.json",
-      "sha256": "3ce536a921c89157ac1b0afe66a4453a94b02d54b7ad419def7c3440abda5d4a"
-    },
-    {
       "file": "src/Dao.tsx",
       "sha256": "72a967e6e4c8502678401f59847f9aefa5034e6266454b8194e6b204e1dbae4f"
     },
@@ -285,36 +209,12 @@
       "sha256": "44a72f07d5a3bf28c96973357a3d78b8fd62d513197fe7fb0cfa14769a703dc2"
     },
     {
-      "file": "src/reportPdf.ts",
-      "sha256": "c47b4dd90f0e4ef3f3db66a57a4cb4d6aa2e6ff6debfc3993aed6afadf34cb46"
-    },
-    {
-      "file": "src/Seal.tsx",
-      "sha256": "20bde06a6c7615e4d45eb45221f5b05b0b051703abcd3246772242adcf644333"
-    },
-    {
-      "file": "src/Story.tsx",
-      "sha256": "ae70fa5125ecb6471daedd925590bdab3dcd4263a90dc760c1e2dcf76be753a6"
-    },
-    {
-      "file": "src/reading.tsx",
-      "sha256": "7bd85c46ba4d4354c75eb744db2bfb9037d899b7274037bad58e2c3916138eb1"
-    },
-    {
       "file": "src/reflections.ts",
       "sha256": "9ec9e7a7c3603c5ded2eacf03c73766c9ba4750c00e3cd92e412efaba57c99b3"
     },
     {
       "file": "src/editorial.ts",
       "sha256": "a7d1aca2a342d3bd40d17e04677867ad45d9159693777495205ab170acb96c0c"
-    },
-    {
-      "file": "src/thaiNotes.ts",
-      "sha256": "b404e65b506d8fd653c086a5fb9138e210ac6cbaf94b0284df810837dd199f08"
-    },
-    {
-      "file": "src/thaiFocus.ts",
-      "sha256": "bdc15b87100dbdbbc157d5a02e5623959eb20e9069aa207d5205a919d5c42c6e"
     },
     {
       "file": "src/composer.ts",
@@ -334,11 +234,11 @@
     },
     {
       "file": "src/catalog.ts",
-      "sha256": "1db316c0e166773bdb91ca5b0abdad7fab42c4cf0607c6c63fd435fd073590f9"
+      "sha256": "c0e898f15c74a221ef320dd490e1a87743481805de362b69c202cc33d5307654"
     },
     {
       "file": "public/method.html",
-      "sha256": "a98142186d5acf0b6e3676ff233c598507ad8cdadd44babd95d88c674620319d"
+      "sha256": "e8171b717ff489c1fda122dd3688dfbceb0b3915af055de93cc24ea9f7493c9f"
     }
   ],
   "methods": [
@@ -502,6 +402,30 @@
       "id": "reflection.situation.v1",
       "source": "DD-ORIGINAL",
       "scope": "วิธีเรียบเรียงและเลขสัญลักษณ์",
+      "rights": "original"
+    },
+    {
+      "id": "waite.divinatory-meanings",
+      "source": "RWS-PKT",
+      "scope": "Part III, ความหมายไพ่ 78 ใบทั้งหัวตั้งและกลับหัว",
+      "rights": "public domain"
+    },
+    {
+      "id": "predict.card-date-window",
+      "source": "DD-PREDICT",
+      "scope": "วิธีของเว็บ ไม่ได้มาจากตำรา",
+      "rights": "original"
+    },
+    {
+      "id": "predict.first-last-tone",
+      "source": "DD-PREDICT",
+      "scope": "วิธีของเว็บ ไม่ได้มาจากตำรา",
+      "rights": "original"
+    },
+    {
+      "id": "predict.graph-on-months",
+      "source": "DD-PREDICT",
+      "scope": "วิธีของเว็บ ไม่ได้มาจากตำรา",
       "rights": "original"
     }
   ],
@@ -1901,7 +1825,7 @@
     "maximum": 362,
     "sha256": "302e98e228e85df1068cc099debfd1395f41dac38b89390ec47692dd6400217a"
   },
-  "reportFonts": [
+  "pageFonts": [
     {
       "name": "THSarabunNew.ttf",
       "sha256": "b248f824f3d7a8576bc396826a4d898070c1420564f6ce6aa716aa8ad24f824a",

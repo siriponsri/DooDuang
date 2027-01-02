@@ -45,7 +45,6 @@ header,
 nav,
 .actions,
 .brand,
-.modes,
 figcaption,
 .choices,
 footer {
@@ -180,13 +179,6 @@ button:where(:hover:not(:disabled)) {
 	outline: 3px solid var(--focus);
 	outline-offset: 4px;
 }
-.hero {
-	display: grid;
-	grid-template-columns: 5fr 6fr;
-	gap: 3%;
-	align-items: center;
-	padding: clamp(46px, 5vw, 90px) 0;
-}
 .date {
 	font-weight: 600;
 	color: var(--accent);
@@ -196,11 +188,6 @@ h1 {
 	font-size: clamp(36px, 4vw, 62px);
 	line-height: 1.23;
 	margin: 16px 0 30px;
-}
-.hero h1 {
-	font-size: clamp(52px, 5.65vw, 90px);
-	line-height: 1.19;
-	margin: 1.6rem 0;
 }
 h2,
 legend {
@@ -222,29 +209,6 @@ footer {
 	font-size: 0.9rem;
 	color: var(--sub);
 }
-.modes {
-	gap: 1.3rem;
-}
-.modes button {
-	padding: 8px 0;
-	border: 0;
-	border-radius: 0;
-	position: relative;
-	background: none !important;
-	color: var(--ink);
-	font-size: 1.15rem;
-}
-.modes button[aria-pressed="true"] {
-	color: var(--accent);
-	text-decoration: underline;
-	text-underline-offset: 9px;
-}
-.modes small {
-	font-size: 0.82rem;
-}
-.intro .primary {
-	margin-top: 12px;
-}
 .explain {
 	margin: 26px 0 0;
 	color: var(--ink);
@@ -261,15 +225,6 @@ figcaption {
 	justify-content: center;
 	gap: 5px;
 	margin-top: 10px;
-}
-.swatch {
-	display: inline-block;
-	width: 21px;
-	height: 21px;
-	border-radius: 50%;
-	margin-right: 8px;
-	vertical-align: middle;
-	outline: 1px solid var(--line);
 }
 #help,
 section,
@@ -354,14 +309,10 @@ textarea {
 	gap: 12px;
 	margin: 16px 0;
 }
-.fields,
-.datefields {
+.fields {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
 	gap: 0 16px;
-}
-.datefields {
-	grid-template-columns: 1fr 1fr 1.5fr 1.4fr;
 }
 pre {
 	white-space: pre-wrap;
@@ -374,12 +325,6 @@ pre {
 	padding: 16px;
 	background: var(--wash);
 	color: var(--ink);
-}
-.wheelgrid {
-	display: grid;
-	grid-template-columns: 3fr 2fr;
-	gap: 26px;
-	align-items: center;
 }
 .wheel {
 	position: relative;
@@ -474,7 +419,6 @@ th {
 	transform-origin: center;
 	transition: transform 0.65s ease-out;
 }
-.appear,
 .card[aria-expanded="true"] svg {
 	animation: appear 0.55s ease-out;
 }
@@ -499,18 +443,6 @@ th {
 	main,
 	footer {
 		width: 91%;
-	}
-	.hero {
-		grid-template-columns: 1fr 1fr;
-	}
-	.modes {
-		gap: 12px;
-	}
-	.modes button {
-		font-size: 1rem;
-	}
-	.wheelgrid {
-		grid-template-columns: 1fr;
 	}
 	.wheel {
 		max-width: 415px;
@@ -537,7 +469,6 @@ th {
 	.theme {
 		padding: 8px;
 	}
-	.hero,
 	#help {
 		display: flex;
 		flex-direction: column;
@@ -545,34 +476,9 @@ th {
 		gap: 26px;
 		padding: 32px 0;
 	}
-	.hero h1 {
-		font-size: clamp(44px, 12vw, 65px);
-		margin: 16px 0;
-	}
-	.intro .primary {
-		width: 100%;
-	}
-	.hero figure {
-		max-width: 380px;
-		align-self: center;
-		width: 92%;
-	}
-	.modes {
-		gap: 20px;
-	}
-	.modes button {
-		font-size: 1.08rem;
-	}
 	.explain {
 		font-size: 1rem;
 		margin-top: 20px;
-	}
-	.datefields {
-		gap: 7px;
-	}
-	.datefields input:not([type="checkbox"]),
-	.datefields select {
-		padding: 6px;
 	}
 	.inner,
 	.admin,
@@ -598,9 +504,6 @@ th {
 	.wheel small {
 		line-height: 1;
 	}
-	.wheelgrid {
-		gap: 4px;
-	}
 }
 @media (max-width: 370px) {
 	nav {
@@ -616,15 +519,6 @@ th {
 	}
 	.theme {
 		padding: 5px;
-	}
-	.modes {
-		gap: 13px;
-	}
-	.modes button {
-		font-size: 1rem;
-	}
-	.datefields {
-		grid-template-columns: 1fr 1fr;
 	}
 	.wheel button {
 		font-size: 13px;

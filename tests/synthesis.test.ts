@@ -1,7 +1,6 @@
 import { it, expect } from "vitest";
 import { retrieve, angles } from "../src/reflections";
 import { pairs, synthesize } from "../src/synthesis";
-import { compute } from "../src/reading";
 
 it("ties every comparison to two available notes from different systems", () => {
 	expect(new Set(pairs.map((x) => x[0])).size).toBe(pairs.length);
@@ -36,51 +35,6 @@ it("prioritizes tradeoffs, uses no vote count and keeps unsupported combinations
 		synthesize([{ id: "life.0", system: "life", text: angles.life[0] }], true),
 	).toEqual([]);
 });
-it("exercises actual exact-time and unknown-time charts", () => {
-	const p = {
-		date: "2024-09-15",
-		time: "08:30",
-		certainty: "exact",
-		zone: "Asia/Bangkok",
-		province: "TH-50",
-		dawn: false,
-		era: "CE",
-		yun: "",
-	} as const;
-	const c = compute(p, "2027-01-01", "thai", true);
-	expect(
-		c.folios.every((f) =>
-			c.th?.points.some((x) => x.name === f.name && x.sign === f.sign),
-		),
-	).toBe(true);
-	expect(
-		compute(
-			{ ...p, time: "", certainty: "unknown" },
-			"2027-01-01",
-			"thai",
-			true,
-		).folios,
-	).toEqual([]);
-	const known = compute(
-		{ ...p, date: "1990-04-16" },
-		"2027-01-01",
-		"thai",
-		true,
-	);
-	expect(known.folios.find((x) => x.name === "อาทิตย์")?.page).toBe(18);
-	expect(
-		compute({ ...p, date: "1990-08-20" }, "2027-01-01", "thai", true).folios,
-	).toEqual([]);
-	expect(
-		compute(
-			{ ...p, date: "1991-08-20" },
-			"2027-01-01",
-			"thai",
-			true,
-		).folios.map((x) => x.id),
-	).toEqual(["chak.20.leo.3", "chak.22.sagittarius.2"]);
-});
-
 it("compares both observed Sun combinations for each sign without counting a second vote", () => {
 	for (let thai = 0; thai < 12; thai++)
 		for (const western of [thai, (thai + 1) % 12]) {

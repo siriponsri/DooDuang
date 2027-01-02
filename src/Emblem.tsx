@@ -1,5 +1,5 @@
 // Original line engravings. These motifs decorate the reading and never select it.
-const marks = {
+export const marks = {
 	star: "M32 6L37 25L54 32L37 38L32 58L27 38L10 32L27 25ZM14 15L21 22M50 15L43 22M14 49L21 42M50 49L43 42",
 	moon: "M43 10A24 24 0 1 0 54 43A24 24 0 0 1 43 10ZM44 19L46 25L52 27L46 29L44 35L42 29L36 27L42 25Z",
 	sun: "M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M32 6V14M32 50V58M6 32H14M50 32H58M14 14L20 20M44 44L50 50M14 50L20 44M44 20L50 14M25 32Q32 40 39 32",
@@ -133,18 +133,22 @@ const symbols: Record<string, Mark[]> = {
 		"bell",
 	],
 };
-const suits: Record<string, Mark> = {
+export const suits: Record<string, Mark> = {
 	cups: "cup",
 	wands: "branch",
 	swords: "sword",
 	pentacles: "coin",
 };
-export function Emblem({ id, reversed }: { id: string; reversed: boolean }) {
+export function motifOf(id: string): Mark {
 	const [group, num] = id.split("-");
-	const motif =
+	return (
 		suits[group] ??
 		symbols[group]?.[Number(num) - (group === "major" ? 0 : 1)] ??
-		"star";
+		"star"
+	);
+}
+export function Emblem({ id, reversed }: { id: string; reversed: boolean }) {
+	const motif = motifOf(id);
 	return (
 		<svg
 			viewBox="0 0 100 100"

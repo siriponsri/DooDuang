@@ -1,8 +1,8 @@
 import { dateInfo, parsePaste, months } from "./birthDate";
 import "./intake.css";
-import { Dao } from "./Dao";
 import { CardTable } from "./CardTable";
-import { resolveQuestion } from "./search";
+import { CardResult } from "./CardResult";
+import { YearReading } from "./YearReading";
 import { useState, useRef } from "react";
 import {
 	InterruptedReading,
@@ -11,18 +11,14 @@ import {
 	type Today,
 	type Receipt,
 } from "./client";
-import { guard } from "./catalog";
-import { provinces, type Profile } from "./engines";
-
-import { Reading, compute } from "./reading";
+import { askTopics } from "./catalog";
+import { bazi, life, normalize, type Profile } from "./engines";
+import { spreadSize } from "./deckSizes";
 import type { RequestData } from "./config";
-import type { Choice } from "./DeepReading";
 export type SavedReading = {
-	selection?: Choice;
 	q: RequestData;
 	data: Receipt;
-	chart?: ReturnType<typeof compute>;
-	concern?: number;
+	chart?: ReturnType<typeof life>;
 };
 export type Unfinished = Omit<SavedReading, "data">;
 type Props = {
@@ -40,6 +36,18 @@ type Props = {
 	back: () => void;
 	refresh: () => void;
 };
+/** The server only needs to know which two fixed results this birth date gives, never the date. */
+function birthChart(p: Profile, day: string) {
+	const birth = normalize(p, day),
+		chart = life(birth);
+	return {
+		chart,
+		facts: {
+			life: chart.values[chart.age % 12],
+			bazi: "甲乙丙丁戊己庚辛壬癸".indexOf(bazi(birth, "").master),
+		},
+	};
+}
 export default function Panel({
 	today,
 	interrupted,
@@ -57,42 +65,11 @@ export default function Panel({
 }: Props) {
 	const over = mode === "overview",
 		used = over ? today.overviewUsed : today.used;
-	const system = over ? "thai" : "cards";
-	const [question, write] = useState(""),
-		[choice, setChoice] = useState<string>(),
+	const [topic, ask] = useState<RequestData["topic"]>("today"),
 		[picks, pickCards] = useState<number[]>([]),
-		[consent, allow] = useState(false),
 		[busy, wait] = useState(false),
-		[err, error] = useState("");
-	const matches = resolveQuestion(question);
-	const hit =
-		choice === "skip"
-			? undefined
-			: matches.length === 1
-				? matches[0]
-				: matches.find((x) => x.id === choice);
-	const topic = hit?.topic ?? "today",
-		concern = hit?.index ?? -1;
-	const deck = over ? "" : "tarot",
-		count = 1 as const;
-	const [result, show] = useState<
-		| undefined
-		| {
-				data: Receipt;
-				chart: ReturnType<typeof compute>;
-				q: RequestData;
-				concern: number;
-				selection?: Choice;
-		  }
-	>(() =>
-		quick
-			? {
-					...quick,
-					chart: quick.chart ?? compute(p, quick.q.day, "cards", false),
-					concern: quick.concern ?? -1,
-				}
-			: undefined,
-	);
+		[err, error] = useState(""),
+		[result, show] = useState<SavedReading | undefined>(quick);
 	const id = useRef(crypto.randomUUID() as string),
 		locked = useRef(false);
 	function update(x: Partial<Profile>) {
@@ -104,52 +81,45 @@ export default function Panel({
 		wait(true);
 		error("");
 		try {
-			const stop =
-				guard(question) ||
-				(today.blocked.some((x) => question.includes(x))
-					? "ลองเปลี่ยนเป็นคำถามเพื่อทบทวนตัวเอง"
-					: "");
-			if (stop) throw Error(stop);
-			const chart = compute(p, today.day, system, over);
-			if (over && Object.keys(chart.facts).length < 2)
-				throw Error("ยังอ่านภาพรวมไม่ได้ ลองระบุเวลาเพิ่มหากทราบ");
-			if (!over && picks.length !== 4) throw Error("เลือกไพ่ให้ครบสี่ใบก่อนเปิด");
-			if (matches.length > 1 && !choice) throw Error("เลือกเรื่องที่ต้องการอ่านก่อน");
-			if (!id.current) id.current = crypto.randomUUID();
+			const birth = over ? birthChart(p, today.day) : undefined,
+				chart = birth?.chart;
+			if (!over && picks.length !== spreadSize)
+				throw Error("เลือกไพ่ให้ครบสามใบก่อนเปิด");
 			const q: RequestData = {
 				...(!over ? { picks } : {}),
 				id: id.current,
-				binding: await binding(system === "cards" ? {} : p, id.current),
+				binding: await binding(over ? p : {}, id.current),
 				day: today.day,
 				mode,
-				system,
-				deck,
-				count,
+				system: over ? "thai" : "cards",
+				deck: over ? "" : "tarot",
+				count: 1,
 				topic,
-				consent,
-				facts: chart.facts,
+				consent: false,
+				facts: birth?.facts ?? {},
 			};
-			begin({ chart, q, concern });
+			begin({ chart, q });
 			let data: Receipt;
 			try {
 				data = await api<Receipt>("read", q);
 			} catch (e) {
 				if (e instanceof InterruptedReading) {
-					interrupted({ chart, q, concern }, e.message);
+					interrupted({ chart, q }, e.message);
 					return;
 				}
 				finish();
 				throw e;
 			}
-			if (!keep({ chart, data, q, concern })) return;
-			finish({ chart, data, q, concern });
-			show({ chart, data, q, concern });
+			const entry = { chart, data, q };
+			if (!keep(entry)) return;
+			finish(entry);
+			show(entry);
 			refresh();
 			scrollTo(0, 0);
 		} catch (e) {
 			error(
 				e instanceof RangeError
-					? "ตรวจวันที่และเวลาอีกครั้ง ระบบไม่รับเวลาที่ซ้ำหรือข้ามช่วงปรับนาฬิกา"
+					? "ตรวจวันที่และเวลาอีกครั้ง"
 					: e instanceof Error
 						? e.message
 						: "อ่านไม่ได้ในขณะนี้",
@@ -160,11 +130,8 @@ export default function Panel({
 		}
 	}
 	function nextReading() {
-		if (quick) {
-			back();
-			return;
-		}
 		if (
+			quick ||
 			!result ||
 			used === 0 ||
 			today.day !== result.q.day ||
@@ -176,40 +143,35 @@ export default function Panel({
 		}
 		form();
 		show(undefined);
-		write("");
-		setChoice(undefined);
 		pickCards([]);
 		id.current = crypto.randomUUID();
-		allow(false);
 		scrollTo(0, 0);
 	}
 	if (result)
 		return (
-			<div className="inner">
-				<div className="returnbar">
+			<div className="in-page">
+				<div className="in-bar">
 					<button type="button" onClick={back}>
 						กลับหน้าแรก
 					</button>
 					<p aria-live="polite">
 						{today.day !== result.q.day
-							? "ขึ้นวันใหม่แล้ว กลับหน้าแรกเพื่อเลือกวิธีอ่าน"
+							? "ขึ้นวันใหม่แล้ว เปิดดูใหม่ได้ที่หน้าแรก"
 							: used === 0
 								? "กำลังตรวจสิทธิ์ที่เหลือ"
-								: "วันนี้เหลือ " + remaining + " ครั้ง"}
+								: remaining
+									? "วันนี้เปิดได้อีก " + remaining + " ครั้ง"
+									: "วันนี้ใช้ครบแล้ว พรุ่งนี้มาดูใหม่ได้"}
 					</p>
 				</div>
-				<Reading
-					{...result}
-					onSelectReading={(selection) => {
-						const updated = { ...result, selection };
-						show(updated);
-						keep(updated);
-					}}
-					swatches={result.data.swatches}
-				/>
-				<button type="button" className="primary" onClick={nextReading}>
-					{remaining && !over && used > 0 && today.day === result.q.day
-						? "ถามเรื่องต่อไป"
+				{result.chart ? (
+					<YearReading g={result.chart} day={result.q.day} />
+				) : (
+					<CardResult q={result.q} r={result.data} />
+				)}
+				<button type="button" className="primary in-next" onClick={nextReading}>
+					{remaining && !over && !quick && used > 0 && today.day === result.q.day
+						? "เปิดไพ่เรื่องต่อไป"
 						: "กลับหน้าแรก"}
 				</button>
 			</div>
@@ -217,13 +179,14 @@ export default function Panel({
 	const [year = "", month = "", day = ""] = p.date.split("-");
 	const date = dateInfo(day, month, year, p.era);
 	return (
-		<div className="inner intake">
-			<button type="button" disabled={busy} onClick={back}>
-				กลับไปเลือกใหม่
-			</button>
-
+		<div className="in-page">
+			<div className="in-bar">
+				<button type="button" disabled={busy} onClick={back}>
+					กลับหน้าแรก
+				</button>
+			</div>
 			<form
-				className={over ? "ask-form overview-form" : "ask-form"}
+				className={over ? "in-form in-birth" : "in-form"}
 				onSubmit={(e) => {
 					e.preventDefault();
 					submit();
@@ -231,171 +194,74 @@ export default function Panel({
 				onChange={() => error("")}
 			>
 				<fieldset disabled={busy}>
-					<div className="question-column">
-						<div className="ask-head">
-							<h1>{over ? "ภาพรวมจากวันเกิด" : "เปิดไพ่สี่สำรับ"}</h1>
-							<Dao mini pose={over ? 5 : picks.length} />
-						</div>
-						<label className="question-label">
-							อยากถามเรื่องอะไร <small>เว้นไว้ได้</small>
-							<textarea
-								aria-describedby="question-hint question-match"
-								autoComplete="off"
-								value={question}
-								maxLength={220}
-								rows={2}
-								placeholder={
-									over
-										? "เช่น ควรขอเปลี่ยนทีมไหม"
-										: "เช่น ถ้าเป็นฝ่ายทักก่อนเสมอ ควรทำอย่างไร"
-								}
-								onChange={(e) => {
-									write(e.target.value);
-									setChoice(undefined);
-								}}
-							/>
-						</label>
-						<small id="question-hint">คำถามอยู่ในเครื่องนี้ ไม่ต้องใส่ชื่อ</small>
-						<div
-							role="status"
-							id="question-match"
-							className={matches.length === 1 ? "match one" : "match"}
-						>
-							{matches.length === 1 && (
-								<>
-									{choice === "skip" ? (
-										"อ่านแบบไม่เจาะจง"
-									) : (
-										<>
-											อ่านเรื่อง <b>{matches[0].name}</b>
-										</>
-									)}{" "}
-									<button
-										type="button"
-										aria-pressed={choice === "skip"}
-										onClick={() =>
-											setChoice(choice === "skip" ? undefined : "skip")
+					<h1>{over ? "เกิดวันไหน" : "อยากรู้เรื่องไหน"}</h1>
+					{over ? (
+						<>
+							<div className="in-date">
+								<label>
+									วัน
+									<input
+										required
+										inputMode="numeric"
+										placeholder="15"
+										value={day}
+										aria-describedby="date-status"
+										onBlur={(e) => {
+											const v = e.currentTarget.value.replace(/\D/g, "");
+											if (v) update({ date: [year, month, v.padStart(2, "0")].join("-") });
+										}}
+										onChange={(e) => {
+											const v = e.target.value.replace(/\D/g, "").slice(0, 2);
+											update({ date: [year, month, v].join("-") });
+											if (v.length === 2 || /^[4-9]$/.test(v))
+												document.getElementById("birth-month")?.focus();
+										}}
+										onPaste={(e) => {
+											const pasted = parsePaste(e.clipboardData.getData("text"));
+											if (pasted) {
+												e.preventDefault();
+												update({ date: pasted });
+											}
+										}}
+									/>
+								</label>
+								<label>
+									เดือน
+									<select
+										id="birth-month"
+										required
+										value={month}
+										onChange={(e) =>
+											update({
+												date: [year, e.target.value, day ? day.padStart(2, "0") : ""].join("-"),
+											})
 										}
 									>
-										{choice === "skip" ? "ใช้หัวข้อนี้อีกครั้ง" : "ข้ามหัวข้อนี้"}
-									</button>
-								</>
-							)}
-							{matches.length > 1 && (
-								<>
-									<p>อยากให้ตอบเรื่องไหนก่อน</p>
-									{matches.map((x) => (
-										<button
-											type="button"
-											key={x.id}
-											aria-pressed={choice === x.id}
-											onClick={() => setChoice(x.id)}
-										>
-											{x.name}
-										</button>
-									))}
-									<button
-										type="button"
-										aria-pressed={choice === "skip"}
-										onClick={() => setChoice("skip")}
-									>
-										อ่านแบบไม่เจาะจง
-									</button>
-								</>
-							)}
-							{question.trim() &&
-								!matches.length &&
-								(guard(question) ||
-									"ยังจับประเด็นไม่ได้ ลองเปลี่ยนคำหรืออ่านแบบไม่เจาะจงได้")}
-						</div>
-					</div>
-					<div className="reading-column">
-						{!over ? (
-							<CardTable picks={picks} onPick={pickCards} />
-						) : (
-							<>
-								<h2>วันเกิดของคุณ</h2>
-								<p>ใช้แค่วันเดือนปีก็ได้ ถ้ารู้เวลาเกิดจะอ่านได้ละเอียดขึ้น</p>
-								<div className="datefields">
-									<label>
-										วัน
-										<input
-											required
-											inputMode="numeric"
-											placeholder="15"
-											value={day}
-											aria-describedby="date-status"
-											onBlur={(e) => {
-												const v = e.currentTarget.value.replace(/\D/g, "");
-												if (v) update({ date: [year, month, v.padStart(2, "0")].join("-") });
-											}}
-											onChange={(e) => {
-												const v = e.target.value.replace(/\D/g, "").slice(0, 2);
-												update({ date: [year, month, v].join("-") });
-												if (v.length === 2 || /^[4-9]$/.test(v))
-													document.getElementById("birth-month")?.focus();
-											}}
-											onPaste={(e) => {
-												const pasted = parsePaste(
-													e.clipboardData.getData("text"),
-												);
-												if (pasted) {
-													e.preventDefault();
-													update({ date: pasted });
-												}
-											}}
-										/>
-									</label>
-									<label>
-										เดือน
-										<select
-											id="birth-month"
-											aria-label="เดือน"
-											required
-											value={month}
-											onChange={(e) =>
-												update({
-													date: [
-														year,
-														e.target.value,
-																				day ? day.padStart(2, "0") : "",
-													].join("-"),
-												})
-											}
-										>
-											<option value="">เลือกเดือน</option>
-											{months.map((name, i) => (
-												<option
-													key={name}
-													value={String(i + 1).padStart(2, "0")}
-												>
-													{name}
-												</option>
-											))}
-										</select>
-									</label>
-									<label>
-										ปี
-										<input
-											required
-											inputMode="numeric"
-											placeholder={p.era === "BE" ? "2533" : "1990"}
-											maxLength={4}
-											value={year}
-											aria-describedby="date-status"
-											onChange={(e) =>
-												update({
-													date: [
-														e.target.value.replace(/\D/g, ""),
-														month,
-														day,
-													].join("-"),
-												})
-											}
-										/>
-									</label>
-								</div>
-								<fieldset className="era-choice">
+										<option value="">เลือกเดือน</option>
+										{months.map((name, i) => (
+											<option key={name} value={String(i + 1).padStart(2, "0")}>
+												{name}
+											</option>
+										))}
+									</select>
+								</label>
+								<label>
+									ปี
+									<input
+										required
+										inputMode="numeric"
+										placeholder={p.era === "BE" ? "2533" : "1990"}
+										maxLength={4}
+										value={year}
+										aria-describedby="date-status"
+										onChange={(e) =>
+											update({
+												date: [e.target.value.replace(/\D/g, ""), month, day].join("-"),
+											})
+										}
+									/>
+								</label>
+								<fieldset className="in-pick in-era">
 									<legend>ศักราช</legend>
 									{(
 										[
@@ -411,150 +277,80 @@ export default function Panel({
 												checked={p.era === value}
 												onChange={() => update({ era: value })}
 											/>
-											{label}
+											<span>{label}</span>
 										</label>
 									))}
 								</fieldset>
-								<p id="date-status" className="date-status" aria-live="polite">
-									{date.message}{" "}
-									{date.suggestCE && (
-										<button type="button" onClick={() => update({ era: "CE" })}>
-											เปลี่ยนเป็น ค.ศ.
-										</button>
-									)}
-								</p>
-								<div>
-									<div className="fields">
-										<fieldset className="time-choice">
-											<legend>เวลาเกิด</legend>
-											{(
-												[
-													["unknown", "ไม่ทราบเวลา"],
-													["exact", "ทราบเวลา"],
-													["approx", "รู้คร่าว ๆ"],
-												] as const
-											).map(([value, label]) => (
-												<label key={value}>
-													<input
-														type="radio"
-														name="certainty"
-														value={value}
-														checked={p.certainty === value}
-														onChange={() =>
-															update({ certainty: value, time: "" })
-														}
-													/>
-													{label}
-												</label>
-											))}
-										</fieldset>
-										{p.certainty !== "unknown" && (
-											<label>
-												เวลาในพื้นที่เกิด (24 ชั่วโมง)
-												<input
-													required
-													type="time"
-													value={p.time}
-													onChange={(e) => update({ time: e.target.value })}
-												/>
-											</label>
-										)}
-										{p.zone === "Asia/Bangkok" && (
-											<label>
-												จังหวัดเกิด (เว้นได้)
-												<select
-													value={p.province}
-													onChange={(e) => update({ province: e.target.value })}
-												>
-													<option value="">ไม่ระบุ</option>
-													{provinces.map((x) => (
-														<option key={x.provinceCode} value={x.provinceCode}>
-															{x.province}
-														</option>
-													))}
-												</select>
-											</label>
-										)}
-									</div>
-								</div>
-								<details>
-									<summary>เขตเวลาและวิธีนับวัน</summary>
-									<label>
-										เขตเวลาเกิด
-										<select
-											value={p.zone}
-											onChange={(e) =>
-												update({ zone: e.target.value, province: "" })
-											}
-										>
-											{Intl.supportedValuesOf("timeZone").map((x) => (
-												<option key={x}>{x}</option>
-											))}
-										</select>
-									</label>
-									<label>
-										<input
-											type="checkbox"
-											checked={p.dawn}
-											disabled={p.certainty !== "exact"}
-											onChange={(e) => update({ dawn: e.target.checked })}
-										/>
-										กราฟชีวิตนับก่อน 06:00 น. เป็นวันก่อน
-									</label>
-									<label>
-										ปาจื้อ รอบสิบปี
-										<select
-											value={p.yun}
-											onChange={(e) =>
-												update({ yun: e.target.value as Profile["yun"] })
-											}
-										>
-											<option value="">ไม่คำนวณ</option>
-											<option value="0">สูตรหญิง</option>
-											<option value="1">สูตรชาย</option>
-										</select>
-									</label>
-								</details>
-							</>
-						)}
-						<div className="checkout">
-							{today.ai && (
-								<label>
-									<input
-										type="checkbox"
-										checked={consent}
-										onChange={(e) => allow(e.target.checked)}
-									/>
-									ให้ Cloudflare Workers AI ช่วยเลือกมุมอ่านจากหัวข้อและผลคำนวณ
-									โดยไม่ส่งวันเกิดหรือคำถาม
-								</label>
-							)}
-							<p>
-								{over
-									? "ใช้สิทธิ์ภาพรวม 1 ครั้ง สิทธิ์เปิดไพ่ยังอยู่เท่าเดิม"
-									: "เปิดไพ่ครบสี่ใบใช้ 1 ครั้ง วันนี้เหลือ " + remaining + " ครั้ง"}
+							</div>
+							<p id="date-status" className="in-status" aria-live="polite">
+								{date.message}{" "}
+								{date.suggestCE && (
+									<button type="button" onClick={() => update({ era: "CE" })}>
+										เปลี่ยนเป็น ค.ศ.
+									</button>
+								)}
 							</p>
-							{err && <p role="alert">{err}</p>}
-							<button
-								type="submit"
-								className="primary"
-								disabled={
-									!remaining ||
-									busy ||
-									(!over && picks.length !== 4) ||
-									!!guard(question) ||
-									(matches.length > 1 && !choice)
-								}
-							>
-								{busy
-									? "กำลังจัดคำอ่าน"
-									: err
-										? "ลองรับผลเดิม"
-										: over
-											? "ดูรายงานภาพรวม"
-											: "เปิดไพ่ทั้งสี่ใบ"}
-							</button>
-						</div>
+							<label className="in-time">
+								<span>
+									เวลาเกิด <small>ไม่รู้ก็เว้นไว้ได้</small>
+								</span>
+								<input
+									type="time"
+									value={p.time}
+									aria-describedby="time-hint"
+									onChange={(e) =>
+										update({
+											time: e.target.value,
+											certainty: e.target.value ? "exact" : "unknown",
+											dawn: !!e.target.value,
+										})
+									}
+								/>
+							</label>
+							<p id="time-hint" className="in-status">
+								โหรไทยเริ่มวันใหม่ตอนหกโมงเช้า ถ้าเกิดหลังเที่ยงคืนแต่ก่อนหกโมง
+								จะนับเป็นวันก่อนหน้า
+							</p>
+						</>
+					) : (
+						<>
+							<fieldset className="in-pick in-topics" aria-label="เรื่องที่อยากรู้">
+								{(Object.keys(askTopics) as (keyof typeof askTopics)[]).map((x) => (
+									<label key={x}>
+										<input
+											type="radio"
+											name="topic"
+											value={x}
+											checked={topic === x}
+											onChange={() => ask(x)}
+										/>
+										<span>{askTopics[x]}</span>
+									</label>
+								))}
+							</fieldset>
+							<CardTable picks={picks} onPick={pickCards} />
+						</>
+					)}
+					<div className="in-go">
+						{err && <p role="alert">{err}</p>}
+						<button
+							type="submit"
+							className="primary"
+							disabled={!remaining || busy || (!over && picks.length !== spreadSize)}
+						>
+							{busy
+								? "กำลังเปิดคำทำนาย"
+								: err
+									? "ลองอีกครั้ง"
+									: over
+										? "ดูดวง 12 เดือนข้างหน้า"
+										: "เปิดไพ่ทั้งสามใบ"}
+						</button>
+						<p>
+							{over
+								? "ดูได้วันละครั้ง วันเกิดอยู่ในเครื่องนี้ ไม่ส่งไปที่เซิร์ฟเวอร์"
+								: "วันนี้เปิดได้อีก " + remaining + " ครั้ง"}
+						</p>
 					</div>
 				</fieldset>
 			</form>

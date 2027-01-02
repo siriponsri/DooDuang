@@ -18,6 +18,14 @@ export const topics = {
 	choice: "การตัดสินใจ",
 	today: "วันนี้",
 };
+// What a guest can ask the three cards about.
+export const askTopics = {
+	today: "ภาพรวม",
+	work: "งาน",
+	love: "ความรัก",
+	money: "เงิน",
+	choice: "เรื่องที่ต้องตัดสินใจ",
+};
 export const colors = [
 	["แดง", "#c04942"],
 	["เหลือง", "#f6d464"],

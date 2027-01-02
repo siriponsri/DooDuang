@@ -74,6 +74,7 @@ test("picks require three distinct tarot positions and the card workflow", () =>
 		{ count: 3 },
 		{ question: "private" },
 		{ deck: "custom" },
+		{ deck: "lenormand" },
 		{ system: "thai", mode: "overview", facts: { thai: 1, life: 2 } },
 	])
 		expect(input.safeParse({ ...q, ...patch }).success).toBe(false);

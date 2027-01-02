@@ -129,6 +129,7 @@ test("admin login, reorder, draft, test, publish, guest read, rollback and logou
 		for (const width of [390, 320]) {
 			await page.setViewportSize({ width, height: 844 });
 			for (const tab of [
+				"คำทำนาย",
 				"ขั้นตอน",
 				"ผู้ให้บริการ",
 				"คลังความรู้",
@@ -167,6 +168,7 @@ test("admin login, reorder, draft, test, publish, guest read, rollback and logou
 	await button(page, "บันทึกร่าง").click();
 	await expect(page.getByRole("status")).toContainText("บันทึกร่างแล้ว");
 	await page.reload();
+	await button(page, "ขั้นตอน").click();
 	await expect(page.getByLabel("บทบาท").nth(1)).toHaveValue("safety_check");
 	await page.getByLabel("ขอบเขตการเผยแพร่").selectOption("general");
 	await button(page, "ทดสอบร่าง").click();
@@ -237,4 +239,60 @@ test("admin login, reorder, draft, test, publish, guest read, rollback and logou
 	await p.close();
 	await button(page, "ออกจากระบบ").click();
 	await expect(button(page, "เข้าสู่ระบบ")).toBeVisible();
+});
+test("the owner edits a prediction and guests read it until it is put back", async ({
+	page,
+	browser,
+}) => {
+	const account = JSON.parse(
+		target === "local"
+			? readFileSync(".local/qa.json", "utf8")
+			: process.env.DD_STAGE_SYNTHETIC!,
+	);
+	// A new guest each time, with the same birth date, so the same line is on the page.
+	async function year() {
+		const guestPage = await browser.newPage({ baseURL: base });
+		await guestPage.goto("/");
+		await guestPage.getByRole("button", { name: /ดวง 12 เดือน/ }).click();
+		await guestPage.locator("input[inputmode=numeric]").first().fill("15");
+		await guestPage.locator("#birth-month").selectOption("09");
+		await guestPage.locator("input[inputmode=numeric]").last().fill("2533");
+		await button(guestPage, "ดูดวง 12 เดือนข้างหน้า").click();
+		const text = await guestPage.locator(".yr-readings section p").nth(1).innerText();
+		await guestPage.close();
+		return text;
+	}
+	const shipped = await year();
+	const edited = "งานที่รอจะได้คำตอบในเดือน{ชื่อเดือน}";
+
+	await page.goto("/admin");
+	await page.getByLabel("อีเมล").fill(account.email);
+	await page.getByLabel("รหัสผ่าน").fill(account.password);
+	await button(page, "เข้าสู่ระบบ").click();
+	const publish = button(page, "เผยแพร่คำทำนาย");
+	await expect(publish).toBeDisabled();
+	// Paste the sentence exactly as the guest page shows it.
+	await page.getByLabel("ค้นจากข้อความที่เห็นบนเว็บ").fill(shipped);
+	await page.locator(".re-hits button").first().click();
+	const field = page.locator(".re-field textarea:focus");
+	await expect(field).toHaveValue(/{ชื่อเดือน}/);
+	const key = (await field.getAttribute("id"))!;
+	const line = page.locator(`[id="${key}"]`);
+	await line.fill("งานที่รอจะได้คำตอบ");
+	await expect(page.locator(".re-error")).toContainText("ต้องมี {ชื่อเดือน}");
+	await expect(publish).toBeDisabled();
+	await line.fill(edited);
+	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
+	await publish.click();
+	await expect(page.getByRole("status")).toContainText("เผยแพร่แล้ว");
+	expect(await year()).toMatch(/^งานที่รอจะได้คำตอบในเดือน[ก-๙]+$/);
+
+	await page.reload();
+	await page.locator(".re-hits button").first().click();
+	await expect(line).toHaveValue(edited);
+	await button(page, "กลับไปใช้ข้อความเดิม").click();
+	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
+	await publish.click();
+	await expect(page.getByRole("status")).toContainText("เผยแพร่แล้ว");
+	expect(await year()).toBe(shipped);
 });

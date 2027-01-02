@@ -1,0 +1,18 @@
+.re .tarot-card { display: block; width: 100%; height: auto; border-radius: 4px; }
+.re-hits { list-style: none; margin: 0 0 24px; padding: 0; max-height: 420px; overflow-y: auto; border-block: 1px solid var(--line); }
+.re-hits li + li { border-top: 1px solid var(--line); }
+.page .re-hits button { display: grid; gap: 2px; width: 100%; padding: 12px 4px; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; font-weight: 400; }
+.re-body { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 12px; }
+.re-body > .tarot-card { position: sticky; top: 24px; }
+.re-field { padding: 14px 0 18px; }
+.re-field + .re-field { border-top: 1px solid var(--line); }
+.page .re-field label { margin: 0; }
+.re-field textarea { min-height: 76px; line-height: 1.6; field-sizing: content; }
+.re-field textarea[aria-invalid="true"] { outline: 2px solid var(--accent); }
+.re-field p { margin: 4px 0; color: var(--sub); }
+.page .re-field p.re-error { color: var(--ink); font-weight: 600; }
+.page .re-field button { margin-top: 6px; }
+@media (max-width: 760px) {
+	.re-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+	.re-body > .tarot-card { position: static; width: 112px; }
+}

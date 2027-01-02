@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { decks } from "../src/cards";
 import { overall, predict, predictions, when } from "../src/predictions";
-import { yearAhead, yearRows } from "../src/predictions/year";
+import { yearAhead, yearRow, yearRows } from "../src/predictions/year";
+import { cardFields, fromForm, originals, readingError, toForm, yearFields } from "../src/readings";
 
 const rows = Object.entries(predictions).flatMap(([id, pair]) =>
 	pair.map((row, i) => ({ at: id + (i ? " กลับหัว" : ""), row })),
@@ -44,9 +45,12 @@ describe("card predictions", () => {
 		expect(twice).toEqual([]);
 	});
 	it("stays off health, death, court, investment, lottery, pregnancy and accusations of cheating", () => {
-		const banned =
-			/ตาย|เสียชีวิต|ป่วย|โรค|ผ่าตัด|อุบัติเหตุ|คดี|ฟ้อง|ศาล|หุ้น|คริปโต|ลงทุน|หวย|ลอตเตอรี่|ตั้งครรภ์|ตั้งท้อง|นอกใจ|มีชู้|กิ๊ก/;
-		expect(all.filter(({ text }) => banned.test(text.replaceAll("โชคดี", "")))).toEqual([]);
+		// The same check guards the owner's edits, so the shipped texts must pass it too.
+		expect(originals.size).toBe(all.length);
+		expect([...originals].filter(([key, text]) => readingError(key, text))).toEqual([]);
+		for (const word of ["ป่วย", "ฟ้อง", "หุ้นตัวนี้", "หวย", "นอกใจ"])
+			expect(readingError("cups-01/0/1", "ระวังเรื่อง" + word)).toContain("ไม่ทำนาย");
+		expect(readingError("cups-01/0/1", "โชคดีมหาศาลกับหุ้นส่วนคนใหม่")).toBe("");
 	});
 	it("keeps the spoken Thai voice", () => {
 		const stiff = /เรา|ซึ่ง|ทำการ|อย่างไรก็ตาม|ดังนั้น|ทั้งนี้|พลังงาน|จักรวาล|[.·•—–]/;
@@ -67,6 +71,42 @@ describe("card predictions", () => {
 		expect(p.text).toContain(p.date);
 		expect(p.text).not.toContain("{d}");
 		expect(overall([-1, 0, 1])).toBe("ช่วงนี้หนัก แต่ปลายทางสวย");
+	});
+	it("shows the owner's edits in place of the shipped lines and nowhere else", () => {
+		const edits = { "cups-02/0/4": "คนที่รอจะทักมาหลัง{d}", "year/7/1": "ปีของคุณ", "year/7/2": "งานมาเดือน{m}" };
+		const p = predict("cups-02", false, "love", 0, "2027-01-02", edits);
+		expect(p.text).toBe("คนที่รอจะทักมาหลัง" + p.date);
+		const same = (reversed: boolean, topic: "love" | "work") =>
+			expect(predict("cups-02", reversed, topic, 0, "2027-01-02", edits)).toEqual(
+				predict("cups-02", reversed, topic, 0, "2027-01-02"),
+			);
+		same(true, "love");
+		same(false, "work");
+		const y = yearAhead([5, 7, 12, 1, 9, 3, 3, 8, 2, 11, 6, 4], 1, 10, edits);
+		expect([y.gist, y.work.text]).toEqual(["ปีของคุณ", "งานมาเดือนธันวาคม"]);
+		expect(y.tone).toBe(yearRows[6][0]);
+		expect(yearRow(8, edits)).toEqual(yearRows[7]);
+	});
+	it("refuses edits that would reach a guest broken", () => {
+		const dated = "cups-02/0/4",
+			year = "year/1/2";
+		for (const [key, text] of [
+			[dated, "ไม่มีวันที่"],
+			[dated, "หลัง{d}และ{d}"],
+			[dated, "หลัง{d}ในเดือน{m}"],
+			[dated, "หลัง{d} <b>"],
+			[year, "งานมาหลัง{d}"],
+			["cups-02/0/1", "พาดหัวหลัง{d}"],
+			["cups-02/0/1", "  "],
+			["cups-02/0/1", "ก".repeat(241)],
+			["cups-02/0/1", "ดูที่ https://example.test"],
+			["cups-02/0/0", "1"],
+			["constructor/0/1", "x"],
+		])
+			expect(readingError(key, text), key + text).not.toBe("");
+		expect(cardFields).toHaveLength(8);
+		expect(yearFields).toHaveLength(6);
+		for (const text of originals.values()) expect(fromForm(toForm(text))).toBe(text);
 	});
 	it("reads the next twelve months off the life graph", () => {
 		for (const row of yearRows)

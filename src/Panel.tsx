@@ -165,7 +165,7 @@ export default function Panel({
 					</p>
 				</div>
 				{result.chart ? (
-					<YearReading g={result.chart} day={result.q.day} />
+					<YearReading g={result.chart} day={result.q.day} readings={result.data.readings} />
 				) : (
 					<CardResult q={result.q} r={result.data} />
 				)}

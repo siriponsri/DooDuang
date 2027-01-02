@@ -12,7 +12,7 @@ export function CardResult({ q, r }: { q: RequestData; r: Receipt }) {
 		id: card.id,
 		reversed: !!card.reversed,
 		name: cardTitle("tarot", card) + (card.reversed ? " กลับหัว" : ""),
-		...predict(card.id, !!card.reversed, q.topic, i, q.day),
+		...predict(card.id, !!card.reversed, q.topic, i, q.day, r.readings),
 	}));
 	const day = new Date(q.day).toLocaleDateString("th-TH", {
 		dateStyle: "long",

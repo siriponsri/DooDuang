@@ -1,7 +1,9 @@
 import { Workshop, RuleCondition, Library } from "./WorkshopUI";
 import { RuleFiles } from "./RuleFiles";
+import { ReadingEditor } from "./ReadingEditor";
+import { readingError } from "./readings";
 import { credential } from "./credential";
-import { ownerStatement } from "./policy";
+import { draftLimit, ownerStatement } from "./policy";
 import { useState, useCallback, useEffect } from "react";
 import { api } from "./client";
 import {
@@ -41,7 +43,14 @@ type Studio = {
 	}[];
 	spent: number;
 };
-const labels = ["ขั้นตอน", "ผู้ให้บริการ", "คลังความรู้", "ทดลองโมเดล", "สิทธิ์และบันทึก"];
+const labels = [
+	"คำทำนาย",
+	"ขั้นตอน",
+	"ผู้ให้บริการ",
+	"คลังความรู้",
+	"ทดลองโมเดล",
+	"สิทธิ์และบันทึก",
+];
 const roleLabel = {
 	draft: "ร่าง",
 	review: "ตรวจ",
@@ -190,7 +199,7 @@ export default function Admin() {
 		});
 	const addRule = (work = false) => {
 		search("");
-		pick(2);
+		pick(3);
 		publishScope("all");
 		change({
 			rules: [
@@ -228,7 +237,42 @@ export default function Admin() {
 				body: c,
 				target,
 			}),
-		).length > 58000;
+		).length > draftLimit;
+	const badReadings = Object.entries(c.readings).filter(([key, text]) =>
+		readingError(key, text),
+	).length;
+	const needsRights =
+		c.rules.length > 0 ||
+		c.custom.length > 0 ||
+		Object.keys(c.readings).length > 0;
+	const unsavable =
+		!!incomplete || deckInvalid || tooLarge || badReadings > 0;
+	const differs = (Object.keys(c) as (keyof Config)[]).filter(
+		(k) => JSON.stringify(c[k]) !== JSON.stringify(s.active[k]),
+	);
+	// Runs the same save, attest, test and publish steps as the other tabs, for the whole draft.
+	const release = (password: string) =>
+		act(async () => {
+			const secret = await credential(s.email, password);
+			const step = (action: string, x = {}) =>
+				post<{ passed?: boolean }>("change", {
+					action,
+					generation: s.generation + 1,
+					scope: "all",
+					...x,
+				});
+			await step("save", { generation: s.generation, body: c });
+			try {
+				if (needsRights)
+					await step("approve", { password: secret, statement: ownerStatement });
+				if (!(await step("test")).passed)
+					throw Error("ทดสอบร่างไม่ผ่าน หน้าเว็บยังใช้ข้อความเดิม");
+				await step("publish", { password: secret });
+			} finally {
+				await refresh();
+			}
+			tell("เผยแพร่แล้ว คนที่เปิดดวงตั้งแต่ตอนนี้จะเห็นข้อความใหม่");
+		});
 	const steps = c[mode];
 	function replace(i: number, x: Partial<Step>) {
 		change({ [mode]: steps.map((a, j) => (j === i ? { ...a, ...x } : a)) });
@@ -273,30 +317,11 @@ export default function Admin() {
 				ใช้งานฉบับ {s.id}{" "}
 				{dirty
 					? "มีการแก้ไขที่ยังไม่บันทึก"
-					: tested
-						? "ร่างผ่านการทดสอบแล้ว"
-						: "บันทึกและทดสอบก่อนเผยแพร่"}
-			</p>
-			<div className="actions">
-				<button
-					type="button"
-					disabled={busy || c.rules.length >= 60}
-					onClick={() => addRule(true)}
-				>
-					เพิ่มคำอ่านเรื่องงานตามผัง
-				</button>
-				<button
-					type="button"
-					onClick={() =>
-						document.getElementById("release-actions")?.scrollIntoView()
-					}
-				>
-					ไปที่การเผยแพร่
-				</button>
-			</div>
-			<p>
-				เลือกเงื่อนไขและเขียนคำอ่านในคลังความรู้ ลองเปลี่ยนผังในแท็บทดลองโมเดล
-				แล้วบันทึกและทดสอบก่อนเผยแพร่
+					: !differs.length
+						? "ตรงกับหน้าเว็บทั้งหมด"
+						: tested
+							? "ร่างผ่านการทดสอบแล้ว"
+							: "บันทึกและทดสอบก่อนเผยแพร่"}
 			</p>
 			<div className="actions">
 				{labels.map((x, i) => (
@@ -313,8 +338,107 @@ export default function Admin() {
 					</button>
 				))}
 			</div>
+			{tab > 0 && tab < 5 && (
+				<>
+					<p>
+						แท็บนี้เป็นของระบบคำอ่านชุดเดิม หน้าเว็บตอนนี้ไม่ได้แสดงแล้ว
+						ถ้าจะแก้ข้อความที่ผู้อ่านเห็น ให้ใช้แท็บคำทำนาย
+					</p>
+					<div className="actions">
+						<button
+							type="button"
+							disabled={busy || c.rules.length >= 60}
+							onClick={() => addRule(true)}
+						>
+							เพิ่มคำอ่านเรื่องงานตามผัง
+						</button>
+						<button
+							type="button"
+							onClick={() =>
+								document.getElementById("release-actions")?.scrollIntoView()
+							}
+						>
+							ไปที่การเผยแพร่
+						</button>
+					</div>
+				</>
+			)}
 			<fieldset disabled={busy}>
 				{tab === 0 && (
+					<>
+						<ReadingEditor
+							readings={c.readings}
+							onChange={(readings) => change({ readings })}
+						/>
+						<section id="release-actions">
+							<h2>เผยแพร่คำทำนาย</h2>
+							{badReadings > 0 && (
+								<p role="alert">
+									ยังมี {badReadings} ช่องที่ต้องแก้ก่อน ดูเหตุผลได้ใต้ช่องนั้น
+								</p>
+							)}
+							{tooLarge && (
+								<p role="alert">
+									ข้อความที่แก้รวมกันยาวเกินกว่าที่ระบบจะบันทึกได้ ลดบางช่องก่อน
+								</p>
+							)}
+							{(incomplete || deckInvalid) && (
+								<p role="alert">
+									ร่างในแท็บคลังความรู้ยังไม่ครบ แก้ส่วนนั้นก่อนจึงจะเผยแพร่ได้
+								</p>
+							)}
+							{differs.some((k) => k !== "readings") && (
+								<p>
+									ร่างนี้มีการตั้งค่าจากแท็บอื่นค้างอยู่ด้วย
+									ถ้าเผยแพร่จะขึ้นหน้าเว็บไปพร้อมกัน
+								</p>
+							)}
+							<p role="status">{msg}</p>
+							<form
+								onSubmit={(e) => {
+									e.preventDefault();
+									const pwd = String(
+										new FormData(e.currentTarget).get("password"),
+									);
+									e.currentTarget.reset();
+									release(pwd);
+								}}
+							>
+								<label>
+									ยืนยันรหัสผ่าน
+									<input
+										type="password"
+										name="password"
+										required
+										autoComplete="current-password"
+									/>
+								</label>
+								<p>การกดเผยแพร่ถือว่า {ownerStatement}</p>
+								<div className="actions">
+									<button
+										type="submit"
+										className="primary"
+										disabled={unsavable || !differs.length}
+									>
+										เผยแพร่คำทำนาย
+									</button>
+									<button
+										type="button"
+										disabled={unsavable || !dirty}
+										onClick={() => action("save")}
+									>
+										บันทึกเป็นร่างไว้ก่อน
+									</button>
+								</div>
+							</form>
+							<p>
+								ถ้าต้องการย้อนทั้งชุดไปฉบับก่อนหน้า ให้เปิดแท็บสิทธิ์และบันทึก
+								แล้วเลือกฉบับในส่วนก่อนเผยแพร่
+							</p>
+						</section>
+					</>
+				)}
+				{tab === 1 && (
 					<>
 						<label>
 							วิธีอ่าน
@@ -567,7 +691,7 @@ export default function Admin() {
 						<p>ระบบตรวจผลสุดท้ายทุกครั้ง ปิดขั้นนี้ไม่ได้</p>
 					</>
 				)}
-				{tab === 1 &&
+				{tab === 2 &&
 					s.routes.map((r, i) => {
 						const row = c.routes[i];
 						return (
@@ -636,7 +760,7 @@ export default function Admin() {
 							</section>
 						);
 					})}
-				{tab === 2 && (
+				{tab === 3 && (
 					<>
 						<Library />
 						<RuleFiles
@@ -873,7 +997,7 @@ export default function Admin() {
 						</label>
 					</>
 				)}
-				{tab === 3 && (
+				{tab === 4 && (
 					<>
 						<Workshop enabled={s.typhoonLab} csrf={s.csrf} rules={c.rules} />
 						<h3>เปรียบเทียบวิธีเลือกมุมอ่าน</h3>
@@ -932,7 +1056,7 @@ export default function Admin() {
 						)}
 					</>
 				)}
-				{tab === 4 && (
+				{tab === 5 && (
 					<>
 						<label>
 							สิทธิ์ทั่วไปวันถัดไป (1 ถึง 5)
@@ -979,170 +1103,165 @@ export default function Admin() {
 						))}
 					</>
 				)}
-				<section id="release-actions">
-					<h2>ก่อนเผยแพร่</h2>
-					{tooLarge && (
-						<p role="alert">
-							ร่างนี้ใหญ่เกินกว่าที่ระบบจะบันทึกได้ กรุณาลดข้อความหรือจำนวนรายการก่อนบันทึก
-						</p>
-					)}
-					{incomplete && (
-						<p role="alert">
-							กรอกชื่อและบทอ่านของ “{incomplete.title}”
-							พร้อมผู้เขียนและตำแหน่งที่มาอย่างน้อย 8 ตัวอักษรในคลังความรู้
-						</p>
-					)}
-					{deckInvalid && <p>ตรวจสำรับในคลังความรู้ให้ครบอย่างน้อย 5 ใบ</p>}
-					<p>
-						{dirty
-							? "บันทึกสิ่งที่แก้ไขก่อน ระบบจึงจะทดสอบฉบับนี้ได้"
-							: tested
-								? "ทดสอบผ่านแล้วในขอบเขตนี้ ยืนยันรหัสผ่านเพื่อเผยแพร่ภายในวันนี้ตามเวลาไทย"
-								: s.testedScope
-									? "ขอบเขตนี้ต่างจากที่ทดสอบไว้ กดทดสอบร่างอีกครั้งก่อนเผยแพร่"
-									: c.rules.length || c.custom.length
-										? "ตรวจที่มาและรับรองร่างที่บันทึกไว้ด้านล่าง แล้วกดทดสอบร่าง"
-										: "ทดสอบร่างให้ผ่านก่อน จึงจะกดเผยแพร่ได้"}
-					</p>
-					<div className="actions">
-						<button
-							type="button"
-							className="primary"
-							disabled={!!incomplete || deckInvalid || tooLarge}
-							onClick={() => action("save")}
-						>
-							บันทึกร่าง
-						</button>
-						<button
-							type="button"
-							disabled={dirty}
-							onClick={() => action("test")}
-						>
-							ทดสอบร่าง
-						</button>
-					</div>
-					<p role="status">{msg}</p>
-					{test && (
-						<details>
-							<summary>ดูผลการทำงานของแต่ละขั้น</summary>
-							<pre>{test}</pre>
-						</details>
-					)}
-					<label>
-						ขอบเขตการเผยแพร่และย้อนกลับ
-						<select
-							value={scope}
-							onChange={(e) => {
-								publishScope(e.target.value);
-								report("");
-								tell("");
-							}}
-						>
-							{options({ all: "ทุกขั้นตอนและการตั้งค่า", ...names })}
-						</select>
-					</label>
-					<p>ถ้าแก้ผู้ให้บริการ คลังความรู้ หรือสิทธิ์ ให้เลือกทุกขั้นตอนและการตั้งค่า</p>
-					<p>
-						การทดสอบครอบคลุมห้าหัวข้อในสามวิธีอ่านแบบไม่ใช้โมเดล
-						และทดลองแต่ละวิธีด้วยเรื่องงานตามการตั้งค่าจริง ถ้าเปิดใช้โมเดล
-						การทดลองส่วนนี้อาจใช้โควตาของผู้ให้บริการ ผู้ดูแลยังต้องตรวจเนื้อหาก่อนเผยแพร่
-					</p>
-					<label>
-						ฉบับก่อนหน้า
-						<select value={target} onChange={(e) => select(+e.target.value)}>
-							{s.history.map((r) => (
-								<option key={r.id} value={r.id}>
-									{r.id} {r.author}{" "}
-									{r.created ? new Date(r.created).toLocaleString("th") : ""}
-								</option>
-							))}
-						</select>
-					</label>
-					<button
-						type="button"
-						onClick={() =>
-							act(async () => {
-								set(await api<Config>("admin/version/" + target));
-								tell("คัดลอกเป็นร่างในเครื่องแล้ว");
-							})
-						}
-					>
-						คัดลอกฉบับนี้
-					</button>
-					<details>
-						<summary>เทียบร่างกับฉบับใช้งาน</summary>
-						{Object.keys(c)
-							.filter(
-								(k) =>
-									JSON.stringify(c[k as keyof Config]) !==
-									JSON.stringify(s.active[k as keyof Config]),
-							)
-							.map((k) => (
-								<pre key={k}>
-									{k} {JSON.stringify(s.active[k as keyof Config])} →{" "}
-									{JSON.stringify(c[k as keyof Config])}
-								</pre>
-							))}
-					</details>
-					{target !== s.id && (
+				{tab > 0 && (
+					<section id="release-actions">
+						<h2>ก่อนเผยแพร่</h2>
+						{tooLarge && (
+							<p role="alert">
+								ร่างนี้ใหญ่เกินกว่าที่ระบบจะบันทึกได้ กรุณาลดข้อความหรือจำนวนรายการก่อนบันทึก
+							</p>
+						)}
+						{incomplete && (
+							<p role="alert">
+								กรอกชื่อและบทอ่านของ “{incomplete.title}”
+								พร้อมผู้เขียนและตำแหน่งที่มาอย่างน้อย 8 ตัวอักษรในคลังความรู้
+							</p>
+						)}
+						{deckInvalid && <p>ตรวจสำรับในคลังความรู้ให้ครบอย่างน้อย 5 ใบ</p>}
 						<p>
-							หากย้อนกลับ จะนำข้อมูลฉบับ {target} มาแทนฉบับ {s.id} เฉพาะส่วน
-							{scope === "all"
-								? "ทุกขั้นตอนและการตั้งค่า"
-								: names[scope as keyof typeof names]}{" "}
-							แล้วบันทึกเป็นฉบับใหม่
+							{dirty
+								? "บันทึกสิ่งที่แก้ไขก่อน ระบบจึงจะทดสอบฉบับนี้ได้"
+								: tested
+									? "ทดสอบผ่านแล้วในขอบเขตนี้ ยืนยันรหัสผ่านเพื่อเผยแพร่ภายในวันนี้ตามเวลาไทย"
+									: s.testedScope
+										? "ขอบเขตนี้ต่างจากที่ทดสอบไว้ กดทดสอบร่างอีกครั้งก่อนเผยแพร่"
+										: needsRights
+											? "ตรวจที่มาและรับรองร่างที่บันทึกไว้ด้านล่าง แล้วกดทดสอบร่าง"
+											: "ทดสอบร่างให้ผ่านก่อน จึงจะกดเผยแพร่ได้"}
 						</p>
-					)}
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							const pwd = String(new FormData(e.currentTarget).get("password"));
-							e.currentTarget.reset();
-							action(
-								(e.nativeEvent as SubmitEvent).submitter?.id === "approve"
-									? "approve"
-									: (e.nativeEvent as SubmitEvent).submitter?.id === "rollback"
-										? "rollback"
-										: "publish",
-								pwd,
-							);
-						}}
-					>
-						<label>
-							ยืนยันรหัสผ่านก่อนเปลี่ยนฉบับใช้งาน
-							<input
-								type="password"
-								name="password"
-								required
-								autoComplete="current-password"
-							/>
-						</label>
 						<div className="actions">
-							{(c.rules.length > 0 || c.custom.length > 0) && (
-								<div>
-									<p>{ownerStatement}</p>
-									<button type="submit" id="approve" disabled={dirty}>
-										รับรองที่มาของร่างที่บันทึก
-									</button>
-								</div>
-							)}
 							<button
-								type="submit"
+								type="button"
 								className="primary"
-								disabled={dirty || !tested}
+								disabled={unsavable}
+								onClick={() => action("save")}
 							>
-								เผยแพร่
+								บันทึกร่าง
 							</button>
 							<button
-								type="submit"
-								id="rollback"
-								disabled={dirty || target === s.id}
+								type="button"
+								disabled={dirty}
+								onClick={() => action("test")}
 							>
-								ย้อนกลับฉบับที่เลือก
+								ทดสอบร่าง
 							</button>
 						</div>
-					</form>
-				</section>
+						<p role="status">{msg}</p>
+						{test && (
+							<details>
+								<summary>ดูผลการทำงานของแต่ละขั้น</summary>
+								<pre>{test}</pre>
+							</details>
+						)}
+						<label>
+							ขอบเขตการเผยแพร่และย้อนกลับ
+							<select
+								value={scope}
+								onChange={(e) => {
+									publishScope(e.target.value);
+									report("");
+									tell("");
+								}}
+							>
+								{options({ all: "ทุกขั้นตอนและการตั้งค่า", ...names })}
+							</select>
+						</label>
+						<p>ถ้าแก้ผู้ให้บริการ คลังความรู้ หรือสิทธิ์ ให้เลือกทุกขั้นตอนและการตั้งค่า</p>
+						<p>
+							การทดสอบครอบคลุมห้าหัวข้อในสามวิธีอ่านแบบไม่ใช้โมเดล
+							และทดลองแต่ละวิธีด้วยเรื่องงานตามการตั้งค่าจริง ถ้าเปิดใช้โมเดล
+							การทดลองส่วนนี้อาจใช้โควตาของผู้ให้บริการ ผู้ดูแลยังต้องตรวจเนื้อหาก่อนเผยแพร่
+						</p>
+						<label>
+							ฉบับก่อนหน้า
+							<select value={target} onChange={(e) => select(+e.target.value)}>
+								{s.history.map((r) => (
+									<option key={r.id} value={r.id}>
+										{r.id} {r.author}{" "}
+										{r.created ? new Date(r.created).toLocaleString("th") : ""}
+									</option>
+								))}
+							</select>
+						</label>
+						<button
+							type="button"
+							onClick={() =>
+								act(async () => {
+									set(await api<Config>("admin/version/" + target));
+									tell("คัดลอกเป็นร่างในเครื่องแล้ว");
+								})
+							}
+						>
+							คัดลอกฉบับนี้
+						</button>
+						<details>
+							<summary>เทียบร่างกับฉบับใช้งาน</summary>
+							{differs.map((k) => (
+								<pre key={k}>
+									{k} {JSON.stringify(s.active[k])} → {JSON.stringify(c[k])}
+								</pre>
+							))}
+						</details>
+						{target !== s.id && (
+							<p>
+								หากย้อนกลับ จะนำข้อมูลฉบับ {target} มาแทนฉบับ {s.id} เฉพาะส่วน
+								{scope === "all"
+									? "ทุกขั้นตอนและการตั้งค่า"
+									: names[scope as keyof typeof names]}{" "}
+								แล้วบันทึกเป็นฉบับใหม่
+							</p>
+						)}
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								const pwd = String(new FormData(e.currentTarget).get("password"));
+								e.currentTarget.reset();
+								action(
+									(e.nativeEvent as SubmitEvent).submitter?.id === "approve"
+										? "approve"
+										: (e.nativeEvent as SubmitEvent).submitter?.id === "rollback"
+											? "rollback"
+											: "publish",
+									pwd,
+								);
+							}}
+						>
+							<label>
+								ยืนยันรหัสผ่านก่อนเปลี่ยนฉบับใช้งาน
+								<input
+									type="password"
+									name="password"
+									required
+									autoComplete="current-password"
+								/>
+							</label>
+							<div className="actions">
+								{needsRights && (
+									<div>
+										<p>{ownerStatement}</p>
+										<button type="submit" id="approve" disabled={dirty}>
+											รับรองที่มาของร่างที่บันทึก
+										</button>
+									</div>
+								)}
+								<button
+									type="submit"
+									className="primary"
+									disabled={dirty || !tested}
+								>
+									เผยแพร่
+								</button>
+								<button
+									type="submit"
+									id="rollback"
+									disabled={dirty || target === s.id}
+								>
+									ย้อนกลับฉบับที่เลือก
+								</button>
+							</div>
+						</form>
+					</section>
+				)}
 			</fieldset>
 		</div>
 	);

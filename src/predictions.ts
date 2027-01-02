@@ -1,5 +1,6 @@
 import type { RequestData } from "./config";
 import { cups } from "./predictions/cups";
+import { edited, type Readings } from "./predictions/edited";
 import { major } from "./predictions/major";
 import { pentacles } from "./predictions/pentacles";
 import { swords } from "./predictions/swords";
@@ -45,8 +46,10 @@ export function predict(
 	topic: RequestData["topic"],
 	position: number,
 	day: string,
+	edits?: Readings,
 ) {
-	const row = predictions[card][Number(reversed)];
+	const side = Number(reversed);
+	const row = edited(predictions[card][side], card + "/" + side, edits);
 	const date = when(card, position, day);
 	return {
 		tone: row[0],

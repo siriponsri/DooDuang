@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Phrases } from "./Phrases";
 import type { life } from "./engines";
-import { yearAhead, yearRows } from "./predictions/year";
+import type { Readings } from "./predictions/edited";
+import { yearAhead, yearRow } from "./predictions/year";
 import "./year-reading.css";
 
 const topics = [
@@ -13,11 +14,19 @@ const topics = [
 const height = 330,
 	side = 30;
 
-export function YearReading({ g, day }: { g: ReturnType<typeof life>; day: string }) {
+export function YearReading({
+	g,
+	day,
+	readings,
+}: {
+	g: ReturnType<typeof life>;
+	day: string;
+	readings?: Readings;
+}) {
 	const own = g.age + 1,
 		year = Number(day.slice(0, 4)) + 543,
 		month = Number(day.slice(5, 7)) - 1;
-	const reading = yearAhead(g.values, g.age % 12, month);
+	const reading = yearAhead(g.values, g.age % 12, month, readings);
 	const chart = useRef<SVGSVGElement>(null);
 	const [width, setWidth] = useState(360);
 	useLayoutEffect(() => {
@@ -152,7 +161,7 @@ export function YearReading({ g, day }: { g: ReturnType<typeof life>; day: strin
 								<span>
 									<b>{year + i}</b> ย่าง {own + i}
 								</span>
-								<p><Phrases>{yearRows[m.value - 1][1]}</Phrases></p>
+								<p><Phrases>{yearRow(m.value, readings)[1]}</Phrases></p>
 							</li>
 						))}
 					</ol>

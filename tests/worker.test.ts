@@ -1,10 +1,11 @@
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { it, expect, afterEach, vi } from "vitest";
 import worker from "../src/worker";
 import { defaults } from "../src/config";
-import { dayKey } from "../src/policy";
+import { dayKey, ownerStatement } from "../src/policy";
+import { predictions } from "../src/predictions";
 
 // Run the actual HTTP handlers against the application migrations. This adapter
 // counts D1 round trips and supports deterministic failures inside transactions.
@@ -41,6 +42,9 @@ function setup() {
 				calls++;
 				return this.execute();
 			},
+			all() {
+				return this.run();
+			},
 		};
 	}
 	const db = {
@@ -63,16 +67,22 @@ function setup() {
 		getRandomValues: crypto.getRandomValues.bind(crypto),
 		subtle: {
 			timingSafeEqual,
+			digest: crypto.subtle.digest.bind(crypto.subtle),
 			sign: crypto.subtle.sign.bind(crypto.subtle),
 			importKey: vi.fn(crypto.subtle.importKey.bind(crypto.subtle)),
 		},
 	});
 	const origin = "https://local.example";
-	const call = (path: string, cookie = "", data?: unknown) =>
+	const call = (path: string, cookie = "", data?: unknown, csrf = "") =>
 		worker.fetch(
 			new Request(origin + "/api/" + path, {
 				method: data === undefined ? "GET" : "POST",
-				headers: { cookie, origin, "content-type": "application/json" },
+				headers: {
+					cookie,
+					origin,
+					"content-type": "application/json",
+					"X-CSRF": csrf,
+				},
 				body: JSON.stringify(data),
 			}),
 			env,
@@ -118,6 +128,80 @@ it("serves a published reading without reloading the same revision and keeps rep
 	).toMatchObject({ version: 2, offset: 5 });
 	expect(initial).toBeLessThanOrEqual(2);
 	expect(cost).toBeLessThanOrEqual(6);
+	sql.close();
+});
+it("publishes the owner's edited predictions to new readings only", async () => {
+	const { issue, sql, query, call } = setup();
+	// A revision saved before predictions were editable.
+	const { readings: _, ...old } = defaults;
+	sql.prepare("UPDATE revisions SET body=? WHERE id=1").run(JSON.stringify(old));
+	const password = "a".repeat(64),
+		email = "owner@example.test";
+	sql
+		.prepare("INSERT INTO admin_users(email,salt,verifier,enabled) VALUES(?,?,?,1)")
+		.run(
+			email,
+			"salt",
+			"v1:" + createHash("sha256").update("DD1:salt:" + password).digest("hex"),
+		);
+	const cookie = (await call("login", "", { email, password })).headers
+		.get("set-cookie")!
+		.split(";")[0];
+	const state = async () =>
+		(await (await call("admin/state", cookie)).json()) as {
+			csrf: string;
+			generation: number;
+			draft: typeof defaults;
+		};
+	const first = await state();
+	expect(first.draft.readings).toEqual({});
+	const change = async (data: object) => {
+		const s = await state();
+		return call("admin/change", cookie, { generation: s.generation, ...data }, s.csrf);
+	};
+	const token = await issue();
+	const before = await (await call("read", token, query)).json();
+	expect(before).toMatchObject({ readings: {} });
+
+	const save = (readings: object) =>
+		change({ action: "save", body: { ...first.draft, readings } });
+	expect((await save({ "cups-01/0/4": "no date" })).status).toBe(400);
+	expect((await save({ "unknown/0/1": "x" })).status).toBe(400);
+	// Edit every line of every card, so whichever three are drawn must show theirs.
+	const readings = Object.fromEntries(
+		Object.keys(predictions).flatMap((id) =>
+			[0, 1].map((side) => [id + "/" + side + "/1", "edited " + id + " " + side]),
+		),
+	);
+	expect((await save({ ...readings, "year/3/1": "edited year" })).status).toBe(200);
+	expect(await (await change({ action: "test" })).json()).toEqual({ error: "rights" });
+	expect(
+		(await change({ action: "approve", password, statement: ownerStatement })).status,
+	).toBe(200);
+	expect(await (await change({ action: "test" })).json()).toMatchObject({ passed: true });
+	expect((await change({ action: "publish", password })).status).toBe(200);
+
+	expect(await (await call("read", token, query)).json()).toEqual(before);
+	const receipt = (await (
+		await call("read", token, { ...query, id: randomUUID() })
+	).json()) as { cards: { id: string; reversed: boolean }[]; readings: object };
+	expect(receipt.readings).toEqual(
+		Object.fromEntries(
+			receipt.cards.map((x) => {
+				const key = x.id + "/" + Number(x.reversed) + "/1";
+				return [key, readings[key]];
+			}),
+		),
+	);
+	const year = await call("read", token, {
+		...query,
+		id: randomUUID(),
+		mode: "overview",
+		system: "life",
+		deck: "",
+		facts: { life: 3, thai: 4 },
+	});
+	expect(await year.json()).toMatchObject({ readings: { "year/3/1": "edited year" }, cards: [] });
 	sql.close();
 });
 it("resumes a reserved draw after a failed write and counts that fallback exactly once", async () => {

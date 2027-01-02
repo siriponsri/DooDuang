@@ -1,9 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Cookie } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { inspectText } from "./contrast";
 test.skip(!!process.env.DD_QA_URL, "local synthetic QA profile only");
+// One admin session serves every width. Password checks are limited to 10 in 10 minutes.
+let session: Cookie[] = [];
 for (const width of [320, 390, 1366, 1920])
-	test("guest and no-code labels " + width, async ({ page }) => {
+	test("guest and no-code labels " + width, async ({ page, context }) => {
 		await page.setViewportSize({ width, height: 860 });
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
@@ -39,10 +41,19 @@ for (const width of [320, 390, 1366, 1920])
 		await both("reading");
 		await btn("เปิดไพ่เรื่องต่อไป").click();
 		const qa = JSON.parse(readFileSync(".local/qa.json", "utf8"));
+		await context.addCookies(session);
 		await page.goto("/admin");
-		await page.getByLabel("อีเมล").fill(qa.email);
-		await page.getByLabel("รหัสผ่าน").fill(qa.password);
-		await btn("เข้าสู่ระบบ").click();
+		if (!session.length) {
+			await page.getByLabel("อีเมล").fill(qa.email);
+			await page.getByLabel("รหัสผ่าน").fill(qa.password);
+			await btn("เข้าสู่ระบบ").click();
+		}
+		await page.locator(".re-field textarea").first().fill("{ไม่ใช่ช่องวันที่}");
+		await expect(page.locator(".re-error")).toBeVisible();
+		await both("predictions");
+		await btn("กลับไปใช้ข้อความเดิม").click();
+		session = (await context.cookies()).filter((x) => x.name === "__Host-admin");
+		await btn("คลังความรู้").click();
 		await btn("เพิ่มคำอ่านเรื่องงานตามผัง").click();
 		await page.getByLabel("แสดงคำอ่านนี้เมื่อผังเป็น").last().selectOption("2");
 		await both("new rule");
@@ -54,6 +65,7 @@ for (const width of [320, 390, 1366, 1920])
 		await page.locator(".theme").click();
 		await btn("ทดลองโมเดล").hover();
 		await page.screenshot({ path: ".local/dark-lab-" + width + ".png" });
+		if (width < 1920) return;
 		page.on("dialog", (d) => d.accept());
 		await btn("ออกจากระบบ").click();
 		await expect(btn("เข้าสู่ระบบ")).toBeVisible();

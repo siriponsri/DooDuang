@@ -1,3 +1,5 @@
+import { edited, type Readings } from "./edited";
+
 // One row for each life graph value, 1 to 12. Every text has one {m}, except gist and act.
 // Order: tone, gist, work, money, love, watch, act.
 type Row = [1 | 0 | -1, string, string, string, string, string, string];
@@ -118,7 +120,7 @@ const rows: Row[] = [
  * @param index position of this year's age in `values`
  * @param month current month, 0 to 11
  */
-export function yearAhead(values: number[], index: number, month: number) {
+export function yearAhead(values: number[], index: number, month: number, edits?: Readings) {
 	const months = values.map((_, i) => ({
 		value: values[(index + i) % 12],
 		name: new Date(Date.UTC(2000, month + i, 1)).toLocaleDateString("th-TH", {
@@ -127,7 +129,7 @@ export function yearAhead(values: number[], index: number, month: number) {
 		}),
 	}));
 	const ranked = months.slice().sort((a, b) => b.value - a.value);
-	const [tone, gist, work, money, love, watch, act] = rows[values[index] - 1];
+	const [tone, gist, work, money, love, watch, act] = yearRow(values[index], edits);
 	const fill = (text: string, i: number) => text.replace("{m}", ranked[i].name);
 	return {
 		tone,
@@ -139,5 +141,8 @@ export function yearAhead(values: number[], index: number, month: number) {
 		watch: { month: ranked[11].name, text: fill(watch, 11) },
 		act,
 	};
+}
+export function yearRow(value: number, edits?: Readings) {
+	return edited(rows[value - 1], "year/" + value, edits);
 }
 export const yearRows = rows;

@@ -1,6 +1,7 @@
 import { deckSize, spreadSize } from "./deckSizes";
 import { z } from "zod";
 import { guard } from "./catalog";
+import { readingError } from "./readings";
 export const providers = {
 	template: ["local"],
 	typhoon: ["typhoon-v2.5-30b-a3b-instruct"],
@@ -131,6 +132,9 @@ export const schema = z.strictObject({
 	single: steps,
 	rules: z.array(km).max(60).refine(unique),
 	custom: z.union([z.tuple([]), custom]),
+	readings: z
+		.record(z.string(), z.string().trim())
+		.refine((x) => Object.entries(x).every(([key, text]) => !readingError(key, text))),
 	credit: safe,
 	limits: z.strictObject({
 		general: z.int().min(1).max(5),
@@ -161,6 +165,7 @@ export const defaults: Config = {
 	single: [makeStep()],
 	rules: [],
 	custom: [],
+	readings: {},
 	credit: "DooDuang",
 	limits: { general: 5, overview: 1, effective: "2026-01-01", previous: 5 },
 	routes: provider.options.map((id) => ({

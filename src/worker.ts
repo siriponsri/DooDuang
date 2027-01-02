@@ -7,7 +7,7 @@ import {
 	testPrefix,
 	workflows,
 } from "./release";
-import { purge, sessionSQL, dayKey, ownerStatement } from "./policy";
+import { purge, sessionSQL, dayKey, draftLimit, ownerStatement } from "./policy";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { bodyLimit } from "hono/body-limit";
@@ -113,10 +113,14 @@ async function version(db: D1Database, id: number): Promise<Config> {
 		.first<string>("body");
 	return decodeRevision(id, raw);
 }
+// Drafts and revisions saved before predictions were editable have no readings.
+function parseConfig(raw: string): Config {
+	return { readings: {}, ...JSON.parse(raw) };
+}
 function decodeRevision(id: number, raw: string | null) {
 	if (!id) return defaults;
 	if (!raw) throw Error("version");
-	const config: Config = JSON.parse(raw);
+	const config = parseConfig(raw);
 	config.limits = schema.shape.limits.parse(config.limits);
 	return config;
 }
@@ -151,7 +155,12 @@ app.use("*", async (c, next) => {
 		return err(c, "origin", 403);
 	await next();
 });
-app.use("*", bodyLimit({ maxSize: 58000, onError: (c) => err(c, "size") }));
+app.use("*", (c, next) =>
+	bodyLimit({
+		maxSize: c.req.path === "/api/admin/change" ? draftLimit : 58000,
+		onError: (c) => err(c, "size"),
+	})(c, next),
+);
 app.get("/api/health", async (c) =>
 	c.json({
 		ok: !!(await c.env.DB.prepare("SELECT 1 FROM state WHERE id=1").first()),
@@ -330,6 +339,13 @@ app.post("/api/read", async (c) => {
 						r.value === q.facts[r.system])) &&
 				(r.system in q.facts || (r.system === "cards" && q.deck)),
 		),
+		readings: Object.fromEntries(
+			Object.entries(cfg.readings).filter(([key]) =>
+				q.mode === "overview"
+					? key.startsWith("year/")
+					: cards.some((x) => key.startsWith(x.id + "/" + Number(x.reversed) + "/")),
+			),
+		),
 		credit: cfg.credit,
 		offset: cfg.digitOffset,
 	});
@@ -446,7 +462,7 @@ app.get("/api/admin/state", async (c) => {
 		generation: s.generation,
 		id: s.active,
 		active,
-		draft: s.draft ? JSON.parse(s.draft) : active,
+		draft: s.draft ? parseConfig(s.draft) : active,
 		tested: scope !== null,
 		testedScope: scope,
 		history: [
@@ -516,7 +532,7 @@ app.post("/api/admin/change", async (c) => {
 		action === "rollback" && target !== undefined
 			? await version(db, target)
 			: s.draft
-				? JSON.parse(s.draft)
+				? parseConfig(s.draft)
 				: null;
 	if (!saved) return err(c, "test");
 	const scope = q.data.scope;
@@ -529,10 +545,17 @@ app.post("/api/admin/change", async (c) => {
 	const stamp =
 		prefix +
 		(await mac(c, JSON.stringify([prefix, s.active, generation, cfg])));
-	const needs = cfg.custom.length || cfg.rules.length;
+	const written = Object.keys(cfg.readings).length > 0;
+	const needs = cfg.custom.length || cfg.rules.length || written;
+	// Receipts from before predictions were editable stay valid while none are edited.
 	const proof = await mac(
 		c,
-		JSON.stringify([cfg.custom, cfg.credit, cfg.rules]),
+		JSON.stringify([
+			cfg.custom,
+			cfg.credit,
+			cfg.rules,
+			...(written ? [cfg.readings] : []),
+		]),
 	);
 	if (action === "approve") {
 		if (

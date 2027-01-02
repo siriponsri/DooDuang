@@ -166,11 +166,15 @@
     },
     {
       "file": "src/predictions.ts",
-      "sha256": "da7d05257130adea854df5bcae6bbfe7eb7b0cf1247bacb4c7db8d55e7221091"
+      "sha256": "fc850ad3557f195e41a7605e2b394e9989065e159068c8f802a9473447dfa958"
     },
     {
       "file": "src/predictions/cups.ts",
       "sha256": "8fad1bf05072551532e8de79f0ef9cd2ae37a394db79d1eb59d330c6210b0a94"
+    },
+    {
+      "file": "src/predictions/edited.ts",
+      "sha256": "27f2b848fc2e4fc7ba043ea80513df4595ab29ef0f30a59c951ac33613956d3c"
     },
     {
       "file": "src/predictions/major.ts",
@@ -190,7 +194,7 @@
     },
     {
       "file": "src/predictions/year.ts",
-      "sha256": "0bb693a75e2fb54d08827123e192fdecc39d22abc6d7e60fd64706c60b2963fc"
+      "sha256": "b7bc706b2da8f67a65ddae30650d88c64a46688891e5351cc0daa78601f2b709"
     },
     {
       "file": "src/historical.ts",

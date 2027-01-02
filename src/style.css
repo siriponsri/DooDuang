@@ -298,7 +298,7 @@ footer {
 	justify-content: flex-start;
 	flex-wrap: wrap;
 }
-footer a:first-child {
+footer span + a {
 	margin-left: auto;
 }
 .inner,
@@ -586,7 +586,7 @@ th {
 	button {
 		padding: 9px 12px;
 	}
-	footer a:first-child {
+	footer span + a {
 		margin: 0;
 	}
 	footer {

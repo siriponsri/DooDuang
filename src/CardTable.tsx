@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { deckSize, spreadSize } from "./deckSizes";
+import { TarotBack } from "./TarotCard";
 import "./card-table.css";
 
 const labels = ["ช่วงนี้", "กำลังจะเข้ามา", "ปลายทาง"];
@@ -24,37 +25,6 @@ function shuffle() {
 		[result[i], result[j]] = [result[j], result[i]];
 	}
 	return result;
-}
-function CardArt() {
-	return (
-		<svg viewBox="0 0 100 160" aria-hidden="true" focusable="false">
-			<rect x="3" y="3" width="94" height="154" rx="3" className="ct-frame" />
-			<rect x="9" y="9" width="82" height="142" rx="1" className="ct-inner" />
-			<path
-				d="M17 20h66M17 140h66M20 17v126M80 17v126M50 20v17M50 123v17M20 80h13M67 80h13"
-				className="ct-fine"
-			/>
-			<g className="ct-fine">
-				{Array.from({ length: 16 }, (_, i) => (
-					<path
-						key={String(i)}
-						d="M50 48l-2 -5 2 -5 2 5Z"
-						transform={"rotate(" + i * 22.5 + " 50 80)"}
-					/>
-				))}
-			</g>
-			<circle cx="50" cy="80" r="25" className="ct-fine" />
-			<circle cx="50" cy="80" r="30" className="ct-fine ct-dotted" />
-			<path
-				d="M50 57l4 17 16 6-16 5-4 18-5-18-15-5 15-6z M39 69l22 22 M61 69L39 91"
-				className="ct-symbol"
-			/>
-			<path
-				d="M25 29l3 5 3-5-3-5z M69 131l3 5 3-5-3-5z M72 29l3 5-3 5-3-5z M28 121l3 5-3 5-3-5z"
-				className="ct-fine"
-			/>
-		</svg>
-	);
 }
 export function CardTable({
 	picks,
@@ -150,42 +120,34 @@ export function CardTable({
 	}, [all, remaining.length]);
 	return (
 		<section className="card-table" aria-label="เลือกไพ่สามใบ">
-			<div className="ct-heading">
-				<h2 ref={heading} tabIndex={-1}>
-					{headings[Math.min(picks.length, spreadSize)]}
-				</h2>
-				<p className="ct-progress" aria-live="polite">
-					เลือกแล้ว {picks.length} จาก 3 ใบ
-				</p>
-			</div>
-			{picks.length === 0 && (
-				<p className="ct-intro">นึกถึงเรื่องที่อยากรู้ แล้วแตะใบที่รู้สึกว่าใช่</p>
-			)}
-			<ol className="ct-tray" ref={slots}>
-				{labels.map((label, i) => (
-					<li key={label}>
-						{picks[i] !== undefined ? (
-							<button
-								type="button"
-								className="ct-slot"
-								aria-label={"เอาใบที่ " + (i + 1) + " คืนสำรับ"}
-								onClick={() => onPick(picks.filter((_, n) => n !== i))}
-							>
-								<CardArt />
-							</button>
-						) : (
-							<span className="ct-slot" aria-hidden="true" />
-						)}
-						<span>{label}</span>
-					</li>
-				))}
-			</ol>
-			<div className="ct-instruction">
-				<button type="button" aria-expanded={all} onClick={() => toggle(!all)}>
-					{all ? "เรียงเป็นแถว" : "กางทุกใบ"}
-				</button>
-			</div>
+			<h2 ref={heading} tabIndex={-1}>
+				{headings[Math.min(picks.length, spreadSize)]}
+			</h2>
+			<p className="ct-progress" aria-live="polite">
+				{picks.length
+					? "เลือกแล้ว " + picks.length + " จาก " + spreadSize + " ใบ"
+					: "นึกถึงเรื่องที่อยากรู้ แล้วแตะใบที่รู้สึกว่าใช่"}
+			</p>
 			<div className="deal-surface">
+				<ol className="ct-tray" ref={slots}>
+					{labels.map((label, i) => (
+						<li key={label}>
+							{picks[i] !== undefined ? (
+								<button
+									type="button"
+									className="ct-slot"
+									aria-label={"เอาใบที่ " + (i + 1) + " คืนสำรับ"}
+									onClick={() => onPick(picks.filter((_, n) => n !== i))}
+								>
+									<TarotBack />
+								</button>
+							) : (
+								<span className="ct-slot" aria-hidden="true" />
+							)}
+							<span>{label}</span>
+						</li>
+					))}
+				</ol>
 				<section
 					ref={track}
 					className={"ct-fan" + (all ? " ct-open" : "")}
@@ -233,7 +195,7 @@ export function CardTable({
 								onPick([...picks, pos]);
 							}}
 						>
-							<CardArt />
+							<TarotBack />
 						</button>
 					))}
 				</section>
@@ -257,6 +219,9 @@ export function CardTable({
 				)}
 			</div>
 			<div className="ct-actions">
+				<button type="button" aria-expanded={all} onClick={() => toggle(!all)}>
+					{all ? "เรียงเป็นแถว" : "กางทุกใบ"}
+				</button>
 				<button
 					type="button"
 					onClick={() => {

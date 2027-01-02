@@ -1,4 +1,3 @@
-import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
 	useRef,
@@ -8,13 +7,12 @@ import {
 	useCallback,
 	useEffect,
 } from "react";
-import { SampleBook } from "./Story";
-import { Notebook } from "./Notebook";
 import { Firmament } from "./Firmament";
-import { Seal } from "./Seal";
 import { Dao } from "./Dao";
 import { InterruptedReading, api, type Receipt, type Today } from "./client";
-import { colors, disclaimer, topics } from "./catalog";
+import { askTopics, disclaimer } from "./catalog";
+import { Phrases } from "./Phrases";
+import { TarotCard } from "./TarotCard";
 import type { RequestData } from "./config";
 import type { Profile } from "./engines";
 import "@fontsource/sarabun/400.css";
@@ -24,8 +22,14 @@ import "./style.css";
 import "./edition.css";
 import "./folio.css";
 import "./reader.css";
+import "./home.css";
 import type { SavedReading, Unfinished } from "./Panel";
-import { clearSession, readSession, writeSession, type Session } from "./session";
+import {
+	clearSession,
+	readSession,
+	writeSession,
+	type Session,
+} from "./session";
 const Admin = lazy(() => import("./Admin"));
 const Panel = lazy(() => import("./Panel"));
 const initial: Profile = {
@@ -39,8 +43,20 @@ const initial: Profile = {
 	yun: "",
 };
 export function App() {
-	const [dark, toggle] = useState(() => { try { return localStorage.getItem("theme") === "dark"; } catch { return false; } });
-	useEffect(() => { try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* unavailable */ } }, [dark]);
+	const [dark, toggle] = useState(() => {
+		try {
+			return localStorage.getItem("theme") === "dark";
+		} catch {
+			return false;
+		}
+	});
+	useEffect(() => {
+		try {
+			localStorage.setItem("theme", dark ? "dark" : "light");
+		} catch {
+			/* unavailable */
+		}
+	}, [dark]);
 	const menu = useRef<HTMLDialogElement>(null);
 	const admin = location.pathname.startsWith("/admin");
 	return (
@@ -51,7 +67,6 @@ export function App() {
 					<span>DUANG</span>
 				</a>
 				<div className="tools">
-					<div className="today-color" id="color-day" />
 					<button
 						type="button"
 						className="theme"
@@ -87,10 +102,17 @@ export function App() {
 						onClick={() => {
 							menu.current?.close();
 							if (admin) location.assign("/#help");
-							else document.getElementById("help")?.focus();
+							else {
+								const help = document.getElementById(
+									"help",
+								) as HTMLDetailsElement;
+								help.open = true;
+								help.scrollIntoView();
+								help.querySelector("summary")?.focus();
+							}
 						}}
 					>
-						คู่มือดูดวง
+						สิทธิ์และข้อมูลส่วนตัว
 					</button>
 					<a href="/method.html">ที่มาของคำอ่าน</a>
 					<a href="/admin">ผู้ดูแลระบบ</a>
@@ -102,10 +124,42 @@ export function App() {
 				</Suspense>
 			</main>
 			<footer>
-				{disclaimer} <a href="/method.html">ที่มา</a>{" "}
+				<span><Phrases>{disclaimer}</Phrases></span> <a href="/method.html">ที่มา</a>{" "}
 				<a href="/notices.txt">เครดิต</a>
 			</footer>
 		</div>
+	);
+}
+const readingName = ({ q }: Unfinished) =>
+	q.mode === "overview"
+		? "ดวง 12 เดือน"
+		: q.topic === "today"
+			? "ไพ่สามใบ ภาพรวม"
+			: "ไพ่สามใบ เรื่อง" + askTopics[q.topic].replace(/^เรื่อง/, "");
+function YearSketch() {
+	const y = [92, 70, 78, 40, 54, 22, 46, 84, 66, 74, 34, 50];
+	return (
+		<svg viewBox="0 0 360 130" fill="none" stroke="currentColor" aria-hidden="true">
+			<path d="M10 112H350" strokeWidth="1" />
+			{y.map((v, i) => (
+				<path key={String(i)} d={`M${15 + i * 30} 108V116`} strokeWidth="1" />
+			))}
+			<polyline
+				points={y.map((v, i) => 15 + i * 30 + "," + v).join(" ")}
+				strokeWidth="2.5"
+				strokeLinejoin="round"
+			/>
+			{y.map((v, i) => (
+				<circle
+					key={String(i)}
+					cx={15 + i * 30}
+					cy={v}
+					r={i === 5 ? 8 : 3.5}
+					fill="currentColor"
+					stroke="none"
+				/>
+			))}
+		</svg>
 	);
 }
 function Guest() {
@@ -121,7 +175,9 @@ function Guest() {
 	const requestAt = useRef(0);
 	const [view, setView] = useState("loading");
 	const generation = useRef(0);
-	const save = useCallback(() => { writeSession(saved.current); }, []);
+	const save = useCallback(() => {
+		writeSession(saved.current);
+	}, []);
 	const navigate = useCallback((name: string, id?: string, replace = false) => {
 		const url = name === "home" ? "/" : "/?view=" + name;
 		if (replace) history.replaceState(id ? { id } : {}, "", url);
@@ -130,19 +186,41 @@ function Guest() {
 		screen.current = name;
 		setView(name);
 	}, []);
-	const applyView = useCallback((t: Today) => {
-		const name = new URLSearchParams(location.search).get("view") || "home";
-		const id = history.state?.id || saved.current.opened;
-		const entry = saved.current.reports.find((x) => x.q.id === id);
-		if (name === "result" && entry) {
-			saved.current.opened = entry.q.id; save(); setQuick(entry); choose(entry.q.mode); open(true);
-		} else if ((name === "cards" && t.used < t.general) || (name === "birth" && t.overviewUsed < 1)) {
-			setQuick(undefined); choose(name === "cards" ? "general" : "overview"); open(true);
-		} else { setQuick(undefined); open(false); if (name !== "home") history.replaceState({}, "", "/"); }
-		const actual = name === "result" && entry || name === "cards" && t.used < t.general || name === "birth" && t.overviewUsed < 1 ? name : "home";
-		if (screen.current !== actual) navigation.current++;
-		screen.current = actual; setView(actual);
-	}, [save]);
+	const applyView = useCallback(
+		(t: Today) => {
+			const name = new URLSearchParams(location.search).get("view") || "home";
+			const id = history.state?.id || saved.current.opened;
+			const entry = saved.current.reports.find((x) => x.q.id === id);
+			if (name === "result" && entry) {
+				saved.current.opened = entry.q.id;
+				save();
+				setQuick(entry);
+				choose(entry.q.mode);
+				open(true);
+			} else if (
+				(name === "cards" && t.used < t.general) ||
+				(name === "birth" && t.overviewUsed < 1)
+			) {
+				setQuick(undefined);
+				choose(name === "cards" ? "general" : "overview");
+				open(true);
+			} else {
+				setQuick(undefined);
+				open(false);
+				if (name !== "home") history.replaceState({}, "", "/");
+			}
+			const actual =
+				(name === "result" && entry) ||
+				(name === "cards" && t.used < t.general) ||
+				(name === "birth" && t.overviewUsed < 1)
+					? name
+					: "home";
+			if (screen.current !== actual) navigation.current++;
+			screen.current = actual;
+			setView(actual);
+		},
+		[save],
+	);
 	const openedAt = generation.current;
 	const lastDay = useRef("");
 	function current(day: string) {
@@ -152,11 +230,9 @@ function Guest() {
 		if (!current(entry.q.day)) return false;
 		const items = saved.current.reports;
 		saved.current.reports = [
-				entry,
-				...items.filter(
-					(x) => x.q.day === entry.q.day && x.q.id !== entry.q.id,
-				),
-			].slice(0, 6);
+			entry,
+			...items.filter((x) => x.q.day === entry.q.day && x.q.id !== entry.q.id),
+		].slice(0, 6);
 		archive(saved.current.reports);
 		save();
 		return true;
@@ -175,10 +251,15 @@ function Guest() {
 				const first = !lastDay.current;
 				if (first) {
 					saved.current = readSession(x.day) ?? { day: x.day, reports: [] };
-					archive(saved.current.reports); setPending(saved.current.pending);
+					archive(saved.current.reports);
+					setPending(saved.current.pending);
 				}
 				if (lastDay.current && lastDay.current !== x.day) {
-					clearSession(); saved.current = { day: x.day, reports: [] }; archive([]); setPending(undefined); navigate("home", undefined, true);
+					clearSession();
+					saved.current = { day: x.day, reports: [] };
+					archive([]);
+					setPending(undefined);
+					navigate("home", undefined, true);
 					generation.current++;
 					setQuick(undefined);
 					open(false);
@@ -226,25 +307,39 @@ function Guest() {
 	}, [today, applyView]);
 	useEffect(() => {
 		if (view === "loading") return;
-		document.title = (view === "home" ? "ดูดวง" : view === "cards" ? "เปิดไพ่สี่สำรับ" : view === "birth" ? "ภาพรวมจากวันเกิด" : "ผลคำอ่าน") + " | ปฏิทินฟ้าและไพ่";
+		document.title =
+			(view === "home"
+				? "ดูดวง"
+				: view === "cards"
+					? "เปิดไพ่สามใบ"
+					: view === "birth"
+						? "ดวง 12 เดือนจากวันเกิด"
+						: "คำทำนาย") + " | ดูดวงกับน้องดาว";
 		const focusHeading = () => {
 			const heading = document.querySelector<HTMLElement>("main h1");
 			if (!heading) return false;
-			heading.tabIndex = -1; heading.style.outline = "none"; heading.focus({ preventScroll: true });
+			heading.tabIndex = -1;
+			heading.style.outline = "none";
+			heading.focus({ preventScroll: true });
 			return true;
 		};
 		if (focusHeading()) return;
-		const observer = new MutationObserver(() => { if (focusHeading()) observer.disconnect(); });
-		observer.observe(document.querySelector("main")!, { childList: true, subtree: true });
+		const observer = new MutationObserver(() => {
+			if (focusHeading()) observer.disconnect();
+		});
+		observer.observe(document.querySelector("main")!, {
+			childList: true,
+			subtree: true,
+		});
 		return () => observer.disconnect();
 	}, [view]);
-	const [topic] = useState<RequestData["topic"]>("today"),
-		[quick, setQuick] = useState<SavedReading>(),
+	const [quick, setQuick] = useState<SavedReading>(),
 		[waiting, wait] = useState(false),
 		[failed, problem] = useState("");
 	function interrupted(item: Unfinished, message: string) {
 		if (!current(item.q.day)) return;
-		saved.current.pending = item; save();
+		saved.current.pending = item;
+		save();
 		setPending(item);
 		problem(message);
 		open(false);
@@ -258,7 +353,9 @@ function Guest() {
 			if (!current(item.q.day)) return;
 			const report = { ...item, data };
 			keep(report);
-			saved.current.pending = undefined; saved.current.opened = report.q.id; save();
+			saved.current.pending = undefined;
+			saved.current.opened = report.q.id;
+			save();
 			navigate("result", report.q.id, true);
 			setQuick(report);
 			choose(item.q.mode);
@@ -271,7 +368,8 @@ function Guest() {
 			if (!current(item.q.day)) return;
 			if (e instanceof InterruptedReading) interrupted(item, e.message);
 			else {
-				saved.current.pending = undefined; save();
+				saved.current.pending = undefined;
+				save();
 				setPending(undefined);
 				problem(e instanceof Error ? e.message : "อ่านไม่ได้ในขณะนี้");
 				refresh();
@@ -293,7 +391,6 @@ function Guest() {
 			0,
 			limit - ((over ? today?.overviewUsed : today?.used) ?? 0),
 		);
-	const wd = today ? new Date(today.day).getUTCDay() : 0;
 	const date = today
 		? new Date(today.day).toLocaleDateString("th-TH", {
 				dateStyle: "full",
@@ -302,25 +399,16 @@ function Guest() {
 		: "";
 	return (
 		<>
-			{view === "loading" && !err ? <p>กำลังตรวจสิทธิ์วันนี้</p> : pending && today?.day === pending.q.day ? (
+			{view === "loading" && !err ? (
+				<p>กำลังตรวจสิทธิ์วันนี้</p>
+			) : pending && today?.day === pending.q.day ? (
 				<div className="inner recovery">
-					<h1>
-						{pending.q.mode === "overview"
-							? "รับรายงานภาพรวม"
-							: pending.q.topic === "today"
-								? "รับคำอ่านวันนี้"
-								: "รับคำอ่านเรื่อง" + topics[pending.q.topic]}
-					</h1>
+					<h1>รับ{readingName(pending)}</h1>
 					<p role="alert">{failed}</p>
 					<p>
 						ถ้าใช้สิทธิ์ไปแล้ว จะได้ผลเดิมโดยไม่เสียสิทธิ์เพิ่ม ถ้าระบบยังไม่ได้รับคำขอ ครั้งนี้จะใช้ 1
 						สิทธิ์
 					</p>
-					{pending.q.consent && (
-						<p>
-							คำขอนี้อนุญาตให้ Cloudflare Workers AI เลือกมุมอ่านจากหัวข้อและรหัสผลคำนวณ
-						</p>
-					)}
 					<div className="actions">
 						<button
 							className="primary"
@@ -328,12 +416,13 @@ function Guest() {
 							onClick={recover}
 							disabled={waiting}
 						>
-							{waiting ? "กำลังรับรายงาน" : "รับรายงานเดิมอีกครั้ง"}
+							{waiting ? "กำลังรับคำทำนาย" : "รับคำทำนายเดิมอีกครั้ง"}
 						</button>
 						<button
 							type="button"
 							onClick={() => {
-								saved.current.pending = undefined; save();
+								saved.current.pending = undefined;
+								save();
 								setPending(undefined);
 								problem("");
 								refresh();
@@ -363,14 +452,29 @@ function Guest() {
 						keep,
 						interrupted,
 					}}
-					begin={(item) => { if (current(item.q.day)) { requestAt.current = navigation.current; saved.current.pending = item; save(); } }}
+					begin={(item) => {
+						if (current(item.q.day)) {
+							requestAt.current = navigation.current;
+							saved.current.pending = item;
+							save();
+						}
+					}}
 					finish={(entry) => {
 						if (!current(today.day)) return;
 						saved.current.pending = undefined;
-						if (entry && requestAt.current === navigation.current && (screen.current === "cards" || screen.current === "birth")) { saved.current.opened = entry.q.id; navigate("result", entry.q.id, true); }
+						if (
+							entry &&
+							requestAt.current === navigation.current &&
+							(screen.current === "cards" || screen.current === "birth")
+						) {
+							saved.current.opened = entry.q.id;
+							navigate("result", entry.q.id, true);
+						}
 						save();
 					}}
-					form={() => navigate(mode === "overview" ? "birth" : "cards", undefined, true)}
+					form={() =>
+						navigate(mode === "overview" ? "birth" : "cards", undefined, true)
+					}
 					back={() => {
 						navigate("home", undefined, true);
 						setP(initial);
@@ -380,188 +484,148 @@ function Guest() {
 					}}
 				/>
 			) : (
-				<div className="hero">
-					{today &&
-						document.getElementById("color-day") &&
-						createPortal(
-							<>
-								<span
-									className="swatch"
-									style={{ background: today.swatches[wd] }}
-								/>
-								{today.swatches[wd] === colors[wd][1]
-									? "สีวันนี้ สี" + colors[wd][0]
-									: "สีวันนี้ตามที่ผู้ดูแลเลือก"}
-							</>,
-							document.getElementById("color-day") as HTMLElement,
-						)}
-					<div className="actor">
-						<Firmament phase={over ? "overview" : topic} />
-						<Dao
-							mini
-							stage
-							pose={
-								over
-									? 5
-									: ["today", "work", "love", "money", "choice"].indexOf(topic)
-							}
-						/>
-						<div className="prop orbit" key={over ? "overview" : topic}>
-							<Seal kind={over ? "today" : topic} />
+				<div className="hm-hero">
+					<div className="hm-top">
+						<div className="hm-copy">
+							<p role="status">{date || (err ? "" : "กำลังตรวจสิทธิ์วันนี้")}</p>
+							<h1>
+								ข้างหน้าจะเจออะไร
+								<br />
+								มาดูกับน้องดาว
+							</h1>
+						</div>
+						<div className="actor">
+							<Firmament phase="today" />
+							<Dao mini stage />
 						</div>
 					</div>
-					<div className="intro">
-						<p className="date" role="status">
-							{date || (err ? "" : "กำลังตรวจสิทธิ์วันนี้")}
-						</p>
-						<h1>
-							วันนี้อยากดู
-							<br />
-							แบบไหนดี
-						</h1>
-						<div className="doorways">
-							{(["general", "overview"] as const).map((m, i) => {
-								const left = today
-									? i
-										? 1 - today.overviewUsed
-										: today.general - today.used
+					{(err || failed) && <p role="alert">{err || failed}</p>}
+					{err && (
+						<button type="button" onClick={refresh}>
+							ลองอีกครั้ง
+						</button>
+					)}
+					<div className="hm-doors">
+						{(["general", "overview"] as const).map((m) => {
+							const cards = m === "general",
+								left = today
+									? cards
+										? today.general - today.used
+										: 1 - today.overviewUsed
 									: 0;
-								return (
-									<button
-										key={m}
-										className="route"
-										disabled={!today || left <= 0}
-										type="button"
-										onClick={() => {
-											navigate(m === "overview" ? "birth" : "cards");
-											choose(m);
-											setP(initial);
-											problem("");
-											open(true);
-											scrollTo(0, 0);
-										}}
-									>
+							return (
+								<button
+									key={m}
+									className={cards ? "hm-door hm-cards" : "hm-door hm-year"}
+									disabled={!today || left <= 0}
+									type="button"
+									onClick={() => {
+										navigate(cards ? "cards" : "birth");
+										choose(m);
+										setP(initial);
+										problem("");
+										open(true);
+										scrollTo(0, 0);
+									}}
+								>
+									<span className="hm-art" aria-hidden="true">
+										{cards ? (
+											["major-18-moon", "major-17-star", "major-19-sun"].map(
+												(x) => <TarotCard key={x} id={x} />,
+											)
+										) : (
+											<YearSketch />
+										)}
+									</span>
+									<span className="hm-text">
+										<b>{cards ? "เปิดไพ่สามใบ" : "ดวง 12 เดือน"}</b>
 										<span>
-											<b>{i ? "ดูภาพรวมจากวันเกิด" : "เลือกไพ่ด้วยตัวเอง"}</b>
-											<small>
-												{i ? "รวมหลายศาสตร์ มีไฟล์ PDF" : "สี่สำรับ ไม่ต้องใช้วันเกิด"}
-											</small>
+											{cards
+												? "อะไรกำลังจะมา และจะมาเมื่อไหร่"
+												: "เดือนไหนเด่น เดือนไหนต้องระวัง"}
 										</span>
-										<span>
-											{today
-												? left > 0
-													? "เหลือ " + left + " ครั้ง"
-													: "พรุ่งนี้"
-												: "…"}
-											<svg aria-hidden="true" viewBox="0 0 32 24" width="30">
-												<path
-													d="M1 12H28M19 3L28 12L19 21"
-													stroke="currentColor"
-													strokeWidth="2"
-													fill="none"
-												/>
-											</svg>
-										</span>
-									</button>
-								);
-							})}
-							<small>ฟรีทั้งสองแบบ เริ่มนับใหม่เที่ยงคืนเวลาไทย</small>
-							{(err || failed) && <p role="alert">{err || failed}</p>}
-							{err && (
-								<button type="button" onClick={refresh}>
-									ลองอีกครั้ง
+										<small>
+											{!today
+												? "กำลังตรวจสิทธิ์"
+												: left > 0
+													? "ฟรี วันนี้ดูได้อีก " + left + " ครั้ง"
+													: "วันนี้ใช้ครบแล้ว พรุ่งนี้มาดูใหม่ได้"}
+										</small>
+									</span>
 								</button>
-							)}
-						</div>
+							);
+						})}
 					</div>
 				</div>
 			)}
 			{view !== "loading" && !start && !pending && reports.length > 0 && (
-				<section className="shelf">
-					<h2>อ่านซ้ำฟรีในแท็บนี้</h2>
-					<p>รายการอยู่จนปิดแท็บหรือขึ้นวันใหม่</p>
-					<div className="actions">
-						{reports.map((entry, i) => (
+				<section className="hm-again">
+					<h2>คำทำนายของวันนี้</h2>
+					<p>กลับมาอ่านซ้ำได้จนกว่าจะปิดแท็บหรือขึ้นวันใหม่</p>
+					<div>
+						{reports.map((entry) => (
 							<button
 								key={entry.q.id}
 								type="button"
 								onClick={() => {
-									saved.current.opened = entry.q.id; save(); navigate("result", entry.q.id);
+									saved.current.opened = entry.q.id;
+									save();
+									navigate("result", entry.q.id);
 									setQuick(entry);
 									choose(entry.q.mode);
 									open(true);
 									scrollTo(0, 0);
 								}}
 							>
-								อ่านอีกครั้ง{" "}
-								{entry.q.mode === "overview" ? "ภาพรวม" : topics[entry.q.topic]}{" "}
-								{reports.length - i}
+								{readingName(entry)}
 							</button>
 						))}
-						<button type="button" onClick={() => { generation.current++; clearSession(); saved.current = { day: today?.day ?? "", reports: [] }; archive([]); setPending(undefined); }}>
+						<button
+							type="button"
+							onClick={() => {
+								generation.current++;
+								clearSession();
+								saved.current = { day: today?.day ?? "", reports: [] };
+								archive([]);
+								setPending(undefined);
+							}}
+						>
 							ล้างรายการ
 						</button>
 					</div>
 				</section>
 			)}
-			{view !== "loading" && !start && !pending && <Notebook />}
-			{view !== "loading" && !start && !pending && <SampleBook topic={topic} />}
-			<section id="help" tabIndex={-1}>
-				<h2>เพิ่งดูดวงครั้งแรก</h2>
-				<div>
-					<details>
-						<summary>ควรเริ่มจากวิธีไหน</summary>
-						<p>
-							อยากลองโดยไม่บอกวันเกิด เลือกไพ่ด้วยตัวเองได้เลย ถ้ามีวันเกิด
-							ลองดูกราฟชีวิตเพื่อทบทวนช่วงที่ผ่านมา
-						</p>
-					</details>
-					<details>
-						<summary>ไม่รู้เวลาเกิด ดูอะไรได้บ้าง</summary>
-						<p>
-							เลือกไม่ทราบเวลาเกิดได้ เราจะเว้นลัคนาและเรือนที่ต้องใช้เวลาเกิด
-							ปาจื้อจะแสดงไม่เกินสามเสา
-						</p>
-					</details>
-					<details>
-						<summary>ลัคนา ทักษา และปาจื้อคืออะไร</summary>
-						<p>
-							ลัคนาคือราศีที่ขึ้นทางขอบฟ้าตะวันออก ทักษาจัดดาวตามวันเกิด ส่วนปาจื้อใช้คู่สัญลักษณ์แทนปี
-							เดือน วัน และเวลา
-						</p>
-						{today?.glossary.map((x) => (
-							<p key={x.id}>
-								{x.title} {x.text}
-							</p>
-						))}
-					</details>
-					<details>
-						<summary>สิทธิ์และข้อมูลส่วนตัว</summary>
-						<p>
-							ใช้ได้ทั้งสองแบบ เริ่มวันใหม่เวลา 00.00 น. ในไทย
-							เราใช้คุกกี้จำสิทธิ์และเก็บสถานะคำขอกับรหัสไพ่ราวสองวัน
-							วันเกิดและคำถามอยู่บนเครื่องนี้ ระบบรับเฉพาะหัวข้อและรหัสผลคำนวณ ผลอ่านวันนี้เก็บในแท็บนี้จนกว่าจะปิดแท็บ
-						</p>
-						<p>{today?.notice}</p>
-						<button
-							type="button"
-							onClick={() => {
-								generation.current++;
-								clearSession(); saved.current = { day: today?.day ?? "", reports: [] }; navigate("home", undefined, true);
-								try { localStorage.removeItem("profile"); } catch { /* unavailable */ }
-								setP(initial);
-								archive([]);
-								setPending(undefined);
-								problem("");
-								setQuick(undefined);
-								open(false);
-							}}
-						>
-							ลบข้อมูลเกิดในเครื่อง
-						</button>
-					</details>
-				</div>
-			</section>
+			<details id="help" className="hm-help">
+				<summary>สิทธิ์และข้อมูลส่วนตัว</summary>
+				<p>
+					ดูฟรีทั้งสองแบบ เริ่มนับใหม่ทุกเที่ยงคืนเวลาไทย เว็บใช้คุกกี้จำสิทธิ์
+					และเก็บสถานะคำขอกับรหัสไพ่ไว้ราวสองวัน วันเกิดอยู่ในเครื่องของคุณ
+					คำทำนายเก็บไว้ในแท็บนี้จนกว่าจะปิด
+				</p>
+				{today?.notice && <p>{today.notice}</p>}
+				<button
+					type="button"
+					onClick={() => {
+						generation.current++;
+						clearSession();
+						saved.current = { day: today?.day ?? "", reports: [] };
+						navigate("home", undefined, true);
+						try {
+							localStorage.removeItem("profile");
+						} catch {
+							/* unavailable */
+						}
+						setP(initial);
+						archive([]);
+						setPending(undefined);
+						problem("");
+						setQuick(undefined);
+						open(false);
+					}}
+				>
+					ลบข้อมูลเกิดในเครื่อง
+				</button>
+			</details>
 		</>
 	);
 }

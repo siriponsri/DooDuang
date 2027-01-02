@@ -81,7 +81,7 @@ export function TarotCard({ id, reversed = false }: { id: string; reversed?: boo
 								transform={`rotate(${i * 15} 100 146)`}
 							/>
 						))}
-						<Mark d={marks[motifOf(id)]} x={100} y={146} size={80} />
+						<Mark d={marks[motifOf(id)]} x={100} y={146} size={88} />
 						<path d="M44 236Q72 222 100 236T156 236M44 244Q72 230 100 244T156 244" strokeWidth="1" />
 					</>
 				)}

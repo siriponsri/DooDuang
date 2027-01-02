@@ -1,4 +1,5 @@
 import "./card-result.css";
+import { Phrases } from "./Phrases";
 import { TarotCard } from "./TarotCard";
 import { askTopics } from "./catalog";
 import type { Receipt } from "./client";
@@ -24,7 +25,7 @@ export function CardResult({ q, r }: { q: RequestData; r: Receipt }) {
 					{q.topic === "today" ? "ภาพรวมของคุณ" : "เรื่อง" + askTopics[q.topic].replace(/^เรื่อง/, "")}{" "}
 					เปิดไพ่เมื่อ {day}
 				</p>
-				<h1>{overall(cards.map((x) => x.tone))}</h1>
+				<h1><Phrases>{overall(cards.map((x) => x.tone))}</Phrases></h1>
 			</header>
 			<ol className="tr-line">
 				{cards.map((x, i) => (
@@ -36,16 +37,16 @@ export function CardResult({ q, r }: { q: RequestData; r: Receipt }) {
 							<span>{positions[i]}</span>
 							<b>{x.date}</b>
 						</div>
-						<h2>{x.gist}</h2>
-						<p className="tr-text">{x.text}</p>
+						<h2><Phrases>{x.gist}</Phrases></h2>
+						<p className="tr-text"><Phrases>{x.text}</Phrases></p>
 						<dl>
 							<div>
 								<dt>ระวัง</dt>
-								<dd>{x.watch}</dd>
+								<dd><Phrases>{x.watch}</Phrases></dd>
 							</div>
 							<div>
 								<dt>ควรทำ</dt>
-								<dd>{x.act}</dd>
+								<dd><Phrases>{x.act}</Phrases></dd>
 							</div>
 						</dl>
 						<p className="tr-name">{x.name}</p>

@@ -18,3 +18,9 @@ Read-only account checks returned HTTP 200, zero subscriptions, standard default
 The owner explicitly selected one overview plus five general questions, usable in either order on the same Bangkok day. This replaces the earlier exclusive mode choice. Reset remains at midnight in Asia/Bangkok. See scripts/check.mjs for both orders, idempotency and concurrent final reservations.
 
 The custom deck has two distinct sources in its envelope. Bundled notes keep their K3.0 edition. DD-ADMIN identifies the credited card content at the administrator configuration revision that supplied it.
+
+## Owner decision, 2 January 2027: two features, definite predictions
+
+The owner asked for definite predictions with a time and an event, and for one or two features done as well as possible. The guest site now offers a three-card tarot reading and a life graph reading from the birth date. Other traditions stay in the knowledge library and the engines, out of the guest pages.
+
+Card meanings follow A. E. Waite, The Pictorial Key to the Tarot (1910, public domain). Cups 2 reversed has no meaning in that book, so its text is the site's own. The dates, the events and the 12-month layout over the life graph are also the site's own method. They are fixed code and fixed text, and the page says so.

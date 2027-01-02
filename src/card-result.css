@@ -1,0 +1,21 @@
+.page .deck-reading .reading-room { display: block; }
+.page .deck-reading .perspective:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; background: transparent; border: 0; padding: 0; }
+.page .deck-reading .large-card { width: 100%; aspect-ratio: 2 / 3; position: relative; perspective: 1000px; color: #fff7de; }
+.page .deck-reading .card-front, .page .deck-reading .card-back { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; background: #19374a; border: 1px solid #d7bb86; outline: 1px solid #d7bb86; outline-offset: -12px; }
+.page .deck-reading .deck-1 .card-front { background: #164b40; }.page .deck-reading .deck-2 .card-front { background: #563638; }.page .deck-reading .deck-3 .card-front { background: #4b405e; }
+.page .deck-reading .card-front .emblem { width: 72%; height: auto; }
+.page .deck-reading .card-back { transform: rotateY(180deg); background: #19374a; }
+.page .deck-reading .large-card.is-turning { animation: card-turn .65s ease-out both; transform-style: preserve-3d; }
+@keyframes card-turn { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+.page .deck-reading .reading-copy { min-width: 0; text-wrap: pretty; }
+.page .deck-reading .reading-copy h2 { margin: 0 0 20px; }.page .deck-reading .card-role { color: var(--sub); margin: 0 0 8px; }.page .deck-reading .card-lead { font-size: clamp(22px, 2vw, 24px); line-height: 1.6; }
+.page .deck-reading .turn-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }.page .deck-reading button, .page .deck-reading .spread-faces a { min-height: 44px; }
+.page .deck-reading .spread-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 28px 0; }
+.page .deck-reading .spread-faces a { position: static; transform: none; animation: none; border-radius: 2px; min-height: 120px; padding: 10px 5px; gap: 4px; font-size: 15px; line-height: 1.35; }
+.page .deck-reading .spread-faces a[aria-current] { outline: 3px solid var(--focus); outline-offset: 2px; transform: none; }
+.page .deck-reading .spread-faces a .emblem { width: 36px; height: 36px; }.page .deck-reading .spread-faces a small { font-size: 12px; }
+.page .deck-reading .small-back { display: block; width: 30px; height: 42px; border: 1px solid currentColor; outline: 1px solid currentColor; outline-offset: -4px; }
+.page .deck-reading .spread-summary { border-top: 1px solid var(--line); padding-top: 20px; }.page .deck-reading .spread-summary p { text-wrap: pretty; }
+.page .deck-reading .daily-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-block: 1px solid var(--line); margin: 28px 0; padding: 12px 0; }.page .deck-reading .daily-row h2, .page .deck-reading .daily-row p { margin: 0; }.page .deck-reading .card-sources { margin-top: 24px; }.page .deck-reading .card-sources pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .page .deck-reading .perspective:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 24px; }.page .deck-reading .large-card { width: min(100%, 300px); margin-inline: auto; }.page .deck-reading .spread-faces a { min-height: 105px; font-size: 13px; }.page .deck-reading .spread-faces a .emblem { width: 28px; height: 28px; } }
+@media (prefers-reduced-motion: reduce) { .page .deck-reading .large-card.is-turning { animation: none; } }

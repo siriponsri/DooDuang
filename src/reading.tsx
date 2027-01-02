@@ -459,11 +459,120 @@ export function Reading({
 					</p>
 					<h1>{q.picks ? (subject ?? "คำอ่านจากไพ่ทั้งสี่ใบ") : title}</h1>
 				</div>
-				<Dao mini />
+				{!q.picks && <Dao mini />}
 			</div>
 			<OverviewLead q={q} c={c} focus={focus} subject={subject} lead={lead} summary={summary} concern={concern} combined={combined} caption={caption} reading={reading} compare={compare} limits={limits} exportPdf={exportPdf} saving={saving} pdfError={pdfError} />
-			<CardResult q={q} r={r} subject={subject} summary={summary} readingId={reading.id} />
-			<details id="explore" className="deeper">
+			<CardResult q={q} r={r} subject={subject} summary={summary} />
+			{q.picks && <section className="daily-row" aria-label="สีและเลขประจำวัน"><h2>สีและเลขประจำวัน</h2><p><span className="swatch" style={{ background: swatches[wd] }} /> สี{colors[wd][0]}</p><p>เลข {(c.digit + r.offset) % 10}</p></section>}
+			{q.picks && <KeepPage key={JSON.stringify(choice)} page={page} />}
+			{q.picks && (feedback || <div className="actions">{["มีประโยชน์", "ไม่ตรงประเด็น"].map((x, i) => <button type="button" key={x} onClick={() => api("feedback", { id: q.id, value: i ? -1 : 1 }).then(() => set("ขอบคุณที่บอกเรา")).catch(() => set("บันทึกไม่ได้"))}>{x}</button>)}</div>)}
+			{q.picks && next && <button type="button" onClick={next}>ถามเรื่องต่อไป</button>}
+			{q.picks ? <details className="card-sources"><summary>ที่มาและวิธีอ่าน</summary>			<details id="explore" className="deeper">
+				<summary>สำรวจเรื่องใกล้ตัวเพิ่มเติม</summary>
+				<DeepReading
+					key={r.id}
+					domain={q.topic}
+					selection={choice}
+					change={onSelectReading ?? setLocal}
+					theme={theme}
+					overview={q.mode === "overview"}
+				/>
+			</details>
+			<section className="interpret" aria-label={["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}>
+				{((!q.picks && q.mode !== "overview") || (concern >= 0 && main) || (concern < 0 && first && !main)) && <h2>{["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"][r.choice]}</h2>}
+				{!q.picks && q.mode !== "overview" && <p>{summary}</p>}
+				{concern >= 0 && (
+					<details>
+						<summary>ที่มาของคำแนะนำตามเรื่อง</summary>
+						<small>
+							DD-ORIGINAL / {contentEdition} / reflection / creative /
+							reflection.situation.v1 / {q.topic}.{concern}
+						</small>
+					</details>
+				)}
+				{concern >= 0 && main && (
+					<p>
+						ข้อคิดจาก{caption[main.system]} {main.text}
+					</p>
+				)}
+				{concern < 0 && first && !main && (
+					<small>
+						จากไพ่ใบแรก {cardTitle(q.deck, first)}
+						{first.reversed ? " กลับหัว" : ""}
+					</small>
+				)}
+				{concern >= 0 &&
+					reading.label === retrieve(q.topic, concern, q.facts).label && (
+						<details open={r.choice === 2 || undefined}>
+							<summary>คำถามประกอบเรื่องที่เลือก</summary>
+							<p>{reading.question}</p>
+						</details>
+					)}
+				<details>
+					<summary>ทำไมจึงอ่านแบบนี้</summary>
+					<p>
+						คำอ่านเริ่มจากเรื่องที่เลือก แล้วนำผลของแต่ละวิธีมาชวนคิดต่อ
+						ส่วนที่เป็นคำแนะนำเรียบเรียงโดยดูดวง
+					</p>
+					{reading.notes.map((n) => (
+						<p key={n.id}>
+							<b>{caption[n.system]}</b> {n.text}
+						</p>
+					))}
+					{anchors.map((n) => (
+						<p key={n.id}>{n.text}</p>
+					))}
+					{extra.map((n) => (
+						<p key={n.id}>{n.text}</p>
+					))}
+					<details>
+						<summary>ดูแหล่งข้อมูลและรหัสอ้างอิง</summary>
+						{r.cards.length > 0 && (
+							<p>ไพ่ที่เปิด {r.cards.map((x) => x.id).join(" ")}</p>
+						)}
+						{reading.notes.map((n) => (
+							<p key={n.id}>DD-ORIGINAL / {n.id}</p>
+						))}
+						{anchors.map((n) => (
+							<p key={n.id}>
+								{n.fact}{" "}
+								<a href={n.url} target="_blank" rel="noreferrer">
+									{n.anchor} ที่มาของชื่อช่อง
+								</a>{" "}
+								{n.source} / {n.rule} / {n.id}
+							</p>
+						))}
+						{extra.map((n) => (
+							<p key={n.id}>
+								{n.fact} {n.source} / {n.rule} / {n.id}
+							</p>
+						))}
+						<small>
+							DD-ORIGINAL / {reading.id} / {contentEdition}
+							{first && " " + first.id}
+						</small>
+					</details>
+				</details>
+			</section>
+
+			{c.weekday !== null && q.mode !== "overview" && <p>{limits}</p>}
+			<ThaiSection c={c} q={q} v={v} />
+			<LifeSection c={c} q={q} v={v} />
+			<BaziSection c={c} q={q} v={v} />
+			<WesternSection c={c} q={q} v={v} />
+			{r.rules.map((x) => (
+				<div key={x.id}>
+					<p>
+						<b>{x.title}</b> {x.text}
+					</p>
+					<details>
+						<summary>ที่มาของบทอ่านเสริม</summary>
+						{x.id} / {x.system} / creative / {x.source} / {x.section} /
+						เนื้อหาผู้ดูแลฉบับ {v}
+					</details>
+				</div>
+			))}
+			<p>เลขเล่นสนุก {(c.digit + r.offset) % 10} คิดจากวันที่อ่าน {r.offset ? "ปรับค่า " + r.offset : ""} ไม่มีผลต่อโอกาสถูกรางวัล</p><Evidence ids={["weekday"]} v={v} system="symbols" />{four.map((deck, i) => <Evidence key={deck} ids={i === 0 ? ["tarot", "original"] : i === 1 ? ["lenormand", "original"] : ["original"]} v={v} system={deck} />)}<p>ข้อมูลในส่วนนี้อาจบอกวันเกิดได้ ควรเก็บไว้ดูเอง</p><pre>{resultEnvelope(c, r, q, entry)}</pre></details> : <>{null}			<details id="explore" className="deeper">
 				<summary>สำรวจเรื่องใกล้ตัวเพิ่มเติม</summary>
 				<DeepReading
 					key={r.id}
@@ -572,15 +681,16 @@ export function Reading({
 					</details>
 				</div>
 			))}
-			<SymbolsSection c={c} q={q} r={r} v={v} swatches={swatches} />
-			<KeepPage key={JSON.stringify(choice)} page={page} />
-			<details>
+			<SymbolsSection c={c} q={q} r={r} v={v} swatches={swatches} /></>}
+
+			{!q.picks && <KeepPage key={JSON.stringify(choice)} page={page} />}
+			{!q.picks && <details>
 				<summary>รายละเอียดผลคำนวณและรหัสอ้างอิง</summary>
 				<p>ข้อมูลในส่วนนี้อาจบอกวันเกิดได้ ควรเก็บไว้ดูเอง</p>
 				<pre>{resultEnvelope(c, r, q, entry)}</pre>
-			</details>
+			</details>}
 			<p>{disclaimer}</p>
-			{feedback || (
+			{!q.picks && (feedback || (
 				<div className="actions">
 					{["มีประโยชน์", "ไม่ตรงประเด็น"].map((x, i) => (
 						<button
@@ -596,7 +706,7 @@ export function Reading({
 						</button>
 					))}
 				</div>
-			)}
+			))}
 		</article>
 	);
 }

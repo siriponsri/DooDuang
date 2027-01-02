@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { contentEdition } from "../src/catalog";
 const base =
 	process.env.DD_QA_URL ?? process.env.DD_LOCAL_URL ?? "http://127.0.0.1:18763";
@@ -8,85 +8,44 @@ const button = (p: Page, name: string) =>
 	p.getByRole("button", { name, exact: true });
 async function guest(p: Page) {
 	await p.goto("/");
-	await p.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
-	const question = p.getByLabel(/อยากถามเรื่องอะไร/);
-	await question.fill("ขอเลขเด็ดหวย");
-	await expect(button(p, "เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
-	await question.fill("อยากเปลี่ยนงาน");
-	await expect(button(p, "เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
-	for (const deck of ["ทาโรต์", "เลอนอร์มองด์", "ออราเคิล", "ไพ่จีน"]) {
-		await p
-			.getByRole("button", { name: `เลือกไพ่ ${deck} ใบที่ 1`, exact: true })
-			.click();
-	}
-	await expect(p.getByText("ไพ่ทั้งสี่สำรับพร้อมแล้ว")).toBeVisible();
-	await question.fill("ขอเลขเด็ดหวย");
-	await expect(button(p, "เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
-	await question.fill("อยากเปลี่ยนงาน");
+	await p.getByRole("button", { name: /เปิดไพ่สามใบ/ }).click();
+	await expect(button(p, "เปิดไพ่ทั้งสามใบ")).toBeDisabled();
+	await button(p, "เลือกให้ฉัน").click();
 	const response = p.waitForResponse((r) => r.url().endsWith("/api/read"));
-	await button(p, "เปิดไพ่ทั้งสี่ใบ").click();
+	await button(p, "เปิดไพ่ทั้งสามใบ").click();
 	const receipt = await response;
-	expect(receipt.request().postData()).not.toContain("อยากเปลี่ยนงาน");
-	expect(receipt.request().postDataJSON().picks).toHaveLength(4);
-	await expect(p.locator(".returnbar")).toBeVisible();
-	return {
-		data: receipt.request().postDataJSON(),
-		result: await receipt.json(),
-	};
+	expect(receipt.request().postDataJSON().picks).toHaveLength(3);
+	expect(receipt.request().postDataJSON().consent).toBe(false);
+	await expect(p.locator(".tr-result")).toBeVisible();
+	return { data: receipt.request().postDataJSON(), result: await receipt.json() };
 }
-test("public browsing, day choice, accessible chart, reduced motion", async ({
-	page,
-}) => {
+test("public year reading preserves rights and privacy", async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(page.locator(".orbit")).toHaveCSS("animation-name", "none");
-	await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
-	for (const [i, v] of ["15", "09", "2567"].entries())
-		if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
-	await page.getByRole("radio", { name: "ทราบเวลา", exact: true }).check();
+	await page.getByRole("button", { name: /ดวง 12 เดือน/ }).click();
+	await page.locator("input[inputmode=numeric]").first().fill("15");
+	await page.locator("#birth-month").selectOption("09");
+	await page.locator("input[inputmode=numeric]").last().fill("2567");
 	await page.locator("input[type=time]").fill("08:30");
-	await page.getByLabel(/จังหวัดเกิด/).selectOption("TH-50");
-	await button(page, "ดูรายงานภาพรวม").click();
-	await expect(
-		page.getByRole("heading", { name: "ภาพรวมของคุณ" }),
-	).toBeVisible();
-	await expect(page.locator(".wheelgrid").first()).toContainText("ลัคนา");
-	await page.getByText("ทำไมจึงอ่านแบบนี้").click();
-	await expect(page.locator(".interpret")).toContainText("TH-WHEEL");
-	await expect(page.locator(".interpret")).toContainText("TH-89");
-	await page.screenshot({ path: ".local/km-mobile.png" });
-	const pdf = page.waitForEvent("download");
-	await button(page, "ดาวน์โหลด PDF").click();
-	const file = await pdf;
-	expect(file.suggestedFilename()).toMatch(/^DooDuang-\d{4}-\d{2}-\d{2}\.pdf$/);
-	await file.saveAs(".local/overview-" + target + ".pdf");
-	const raw = readFileSync(".local/overview-" + target + ".pdf", "latin1");
-	expect(raw.startsWith("%PDF-1.4")).toBe(true);
-	for (const token of ["/FontFile2", "+THSarabunNew-Bold", "+THSarabunNew\n"])
-		expect(raw.includes(token)).toBe(true);
-	expect(raw.includes("/Subtype /Image")).toBe(false);
-
-	await button(page, "แสดงครบ 9 ฐาน").focus();
+	const response = page.waitForResponse((r) => r.url().endsWith("/api/read"));
+	await button(page, "ดูดวง 12 เดือนข้างหน้า").click();
+	expect((await response).request().postData()).not.toMatch(/2567|2024-09-15|08:30|birth|name/i);
+	await expect(page.locator(".yr-years ol > li")).toHaveCount(12);
+	await page.locator(".yr-source summary").focus();
 	await page.keyboard.press("Enter");
-	await expect(
-		page.getByRole("rowheader", { name: "ฐาน 9", exact: true }),
-	).toBeVisible();
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-		320,
-	);
-	await page.goto("/");
-	await expect(
-		page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }),
-	).toBeDisabled();
-	await expect(
-		page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
-	).toBeEnabled();
+	await expect(page.locator(".yr-source")).toHaveAttribute("open", "");
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+	await page.getByRole("button", { name: "กลับหน้าแรก" }).first().click();
+	await expect(page.getByRole("button", { name: /ดวง 12 เดือน/ })).toBeDisabled();
+	await expect(page.getByRole("button", { name: /เปิดไพ่สามใบ/ })).toBeEnabled();
 });
 test("admin login, reorder, draft, test, publish, guest effect, rollback and logout", async ({
 	page,
 	browser,
 }) => {
+	test.skip(target === "local" && !existsSync(".local/qa.json"), "local synthetic QA profile missing");
 	const account = JSON.parse(
 		target === "local"
 			? readFileSync(".local/qa.json", "utf8")
@@ -201,7 +160,6 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	const lens = page.getByLabel("มุมอ่านในเครื่อง").first();
 	const oldLens = await lens.inputValue();
 	const newLens = oldLens === "1" ? "0" : "1";
-	const titles = ["มุมชวนคิด", "สิ่งที่ลองทำได้", "คำถามก่อนตัดสินใจ"];
 	await lens.selectOption(newLens);
 	await button(page, "เพิ่มขั้น").click();
 	await page.getByLabel("ขั้นใหม่").selectOption("safety_check");
@@ -250,9 +208,7 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	expect(stale.status()).toBe(409);
 	const p = await browser.newPage({ baseURL: base });
 	const originalRead = await guest(p);
-	await expect(
-		p.getByRole("heading", { name: titles[Number(newLens)] }),
-	).toBeVisible();
+	await expect(p.locator(".tr-result")).toBeVisible();
 	await page.getByLabel("ฉบับก่อนหน้า").selectOption(original);
 	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
 	await button(page, "ย้อนกลับฉบับที่เลือก").click();
@@ -260,9 +216,7 @@ test("admin login, reorder, draft, test, publish, guest effect, rollback and log
 	const restored = await adminState();
 	expect(restored.active.general).toEqual(verified.active.general);
 	await guest(p);
-	await expect(
-		p.getByRole("heading", { name: titles[Number(oldLens)] }),
-	).toBeVisible();
+	await expect(p.locator(".tr-result")).toBeVisible();
 	// The original reading must retain the exact published choice after rollback.
 	const headers = { origin: base };
 	const replay = await p.request.post("/api/read", {

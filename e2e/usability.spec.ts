@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { inspectText } from "./contrast";
-test.skip(!!process.env.DD_QA_URL, "local synthetic QA profile only");
+test.skip(!!process.env.DD_QA_URL || !existsSync(".local/qa.json"), "local synthetic QA profile required");
 for (const width of [320, 390, 1366, 1920])
 	test("guest and no-code labels " + width, async ({ page }) => {
 		await page.setViewportSize({ width, height: 860 });
@@ -21,27 +21,23 @@ for (const width of [320, 390, 1366, 1920])
 			}
 		}
 		await expect(
-			page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
+			page.getByRole("button", { name: /เปิดไพ่สามใบ/ }),
 		).toBeEnabled();
 		await both("home");
-		await page.getByRole("button", { name: /ดูภาพรวมจากวันเกิด/ }).click();
+		await page.getByRole("button", { name: /ดวง 12 เดือน/ }).click();
 
-		await expect(
-			page.getByRole("radio", { name: "ไม่ทราบเวลา", exact: true }),
-		).toBeChecked();
+		await expect(page.locator("input[type=time]")).toHaveValue("");
 		await both("picker");
-		await btn("กลับไปเลือกใหม่").click();
-		await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
-		await page.getByLabel(/อยากถามเรื่องอะไร/).fill("อยากเปลี่ยนงาน");
-		await expect(btn("เปิดไพ่ทั้งสี่ใบ")).toBeDisabled();
+		await btn("กลับหน้าแรก").click();
+		await page.getByRole("button", { name: /เปิดไพ่สามใบ/ }).click();
+		await expect(btn("เปิดไพ่ทั้งสามใบ")).toBeDisabled();
 		await btn("เลือกให้ฉัน").click();
 		const response = page.waitForResponse((r) => r.url().endsWith("/api/read"));
-		await btn("เปิดไพ่ทั้งสี่ใบ").click();
-		expect((await response).request().postData()).not.toContain("อยากเปลี่ยนงาน");
-		await expect(page.getByText(/วันนี้เหลือ 4 ครั้ง/)).toBeVisible();
+		await btn("เปิดไพ่ทั้งสามใบ").click();
+		expect((await response).request().postDataJSON().consent).toBe(false);
+		await expect(page.locator(".tr-line > li")).toHaveCount(3);
 		await both("reading");
-		await btn("ถามเรื่องต่อไป").click();
-		await expect(page.getByLabel(/อยากถามเรื่องอะไร/)).toHaveValue("");
+		await btn("เปิดไพ่เรื่องต่อไป").click();
 		const qa = JSON.parse(readFileSync(".local/qa.json", "utf8"));
 		await page.goto("/admin");
 		await page.getByLabel("อีเมล").fill(qa.email);

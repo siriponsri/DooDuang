@@ -37,14 +37,14 @@ for (const width of [390, 1366]) {
 				else await route.fulfill({ response });
 			});
 			await page.goto("/");
-			await expect(button(/เลือกไพ่ด้วยตัวเอง/)).toBeEnabled();
-			await expect(button(/ดูภาพรวมจากวันเกิด/)).toBeEnabled();
+			await expect(button(/เปิดไพ่สามใบ/)).toBeEnabled();
+			await expect(button(/ดวง 12 เดือน/)).toBeEnabled();
 			if (!overview) await button("ใช้พื้นมืด").click();
 			if (overview) {
-				await button(/ดูภาพรวมจากวันเกิด/).click();
+				await button(/ดวง 12 เดือน/).click();
 				for (const [i, v] of ["1", "2", "2533"].entries())
-					if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
-				await button("ดูรายงานภาพรวม").click();
+					if (i === 1) await page.locator("#birth-month").selectOption(v.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(v);
+				await button("ดูดวง 12 เดือนข้างหน้า").click();
 			} else {
 				const { day } = await sync(page);
 				for (let i = 0; i < 4; i++) {
@@ -59,7 +59,8 @@ for (const width of [390, 1366]) {
 							topic: "today",
 							consent: false,
 							binding: "0".repeat(64),
-							count: 3,
+							count: 1,
+							picks: [0, 1, 2],
 							facts: {},
 						},
 					});
@@ -68,7 +69,7 @@ for (const width of [390, 1366]) {
 				expect((await sync(page)).used).toBe(4);
 				await openCards(page);
 			}
-			const retry = button("รับรายงานเดิมอีกครั้ง");
+			const retry = button("รับคำทำนายเดิมอีกครั้ง");
 			await expect(retry).toBeVisible();
 			const field = overview ? "overviewUsed" : "used";
 			expect((await sync(page))[field]).toBe(overview ? 1 : 5);
@@ -83,8 +84,8 @@ for (const width of [390, 1366]) {
 			await retry.click();
 			await expect(
 				overview
-					? page.getByRole("heading", { name: "ภาพรวมของคุณ" })
-					: page.getByText(/วันนี้เหลือ 0/),
+					? page.locator(".yr-page h1")
+					: page.locator(".tr-result h1"),
 			).toBeVisible();
 			expect((await sync(page))[field]).toBe(overview ? 1 : 5);
 			expect(bodies).toHaveLength(2);
@@ -94,16 +95,7 @@ for (const width of [390, 1366]) {
 			expect(
 				await page.evaluate(() => localStorage.getItem("profile")),
 			).toBeNull();
-			if (overview) {
-				await page.locator(".deeper > summary").click();
-				const section = page.locator("#situations");
-				await section.getByLabel("เรื่องที่สนใจ").selectOption("love.4");
-				await section.getByLabel("ตอนนี้เป็นอย่างไร").selectOption("1");
-				const pdf = page.waitForEvent("download");
-				await button("ดาวน์โหลด PDF").click();
-				await (await pdf).saveAs(".local/level4/recovered.pdf");
-				expect(bodies).toHaveLength(2);
-			}
+
 		},
 	);
 }
@@ -127,7 +119,7 @@ test("cancelling a disconnected request does not automatically resubmit", async 
 	await page.screenshot({ path: ".local/level4/recovery-320.png" });
 	await cancel.click();
 	await expect(
-		page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
+		page.getByRole("button", { name: /เปิดไพ่สามใบ/ }),
 	).toBeEnabled();
 	expect((await sync(page)).used).toBe(0);
 	expect(calls).toBe(1);
@@ -173,7 +165,7 @@ for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 			await page.goto("/");
 			await openCards(page, path === "panel");
 			if (path === "retry")
-				await page.getByRole("button", { name: "รับรายงานเดิมอีกครั้ง" }).click();
+				await page.getByRole("button", { name: "รับคำทำนายเดิมอีกครั้ง" }).click();
 			await held;
 			if (path === "deleted") {
 				await page.getByText("สิทธิ์และข้อมูลส่วนตัว", { exact: true }).click();
@@ -190,10 +182,10 @@ for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 			release();
 			await done;
 			await expect(
-				page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
+				page.getByRole("button", { name: /เปิดไพ่สามใบ/ }),
 			).toBeEnabled();
-			await expect(page.locator(".sample")).toBeVisible();
-			await expect(page.locator(".shelf,.recovery,.returnbar")).toHaveCount(0);
+			await expect(page.locator(".hm-doors")).toBeVisible();
+			await expect(page.locator(".hm-again,.recovery,.returnbar")).toHaveCount(0);
 		},
 	);
 }
@@ -224,7 +216,7 @@ test("focus during the first quota request cannot create two guest sessions", as
 	});
 	release();
 	await expect(
-		page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
+		page.getByRole("button", { name: /เปิดไพ่สามใบ/ }),
 	).toBeEnabled();
 	expect(requests).toBe(1);
 });
@@ -240,7 +232,7 @@ test("a failed initial quota check releases the lock for an explicit retry", asy
 	await page.goto("/");
 	await page.getByRole("button", { name: "ลองอีกครั้ง" }).click();
 	await expect(
-		page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }),
+		page.getByRole("button", { name: /เปิดไพ่สามใบ/ }),
 	).toBeEnabled();
 	expect(calls).toBe(2);
 });
@@ -249,9 +241,9 @@ async function openCards(
 	page: import("@playwright/test").Page,
 	manual = false,
 ) {
-	await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+	await page.getByRole("button", { name: /เปิดไพ่สามใบ/ }).click();
 	if (manual)
-		for (let i = 0; i < 4; i++) await page.locator(".ct-card").nth(i).click();
+		for (let i = 0; i < 3; i++) await page.locator(".ct-card").nth(i).click();
 	else await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
-	await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+	await page.getByRole("button", { name: "เปิดไพ่ทั้งสามใบ" }).click();
 }

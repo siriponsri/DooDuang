@@ -5,18 +5,18 @@ for (const width of [390, 1366]) for (const overview of [false, true]) {
 		let calls = 0;
 		page.on("request", (r) => { if (r.url().endsWith("/api/read")) calls++; });
 		await page.goto("/");
-		const cards = page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ });
+		const cards = page.getByRole("button", { name: /เปิดไพ่สามใบ/ });
 		await cards.click();
 		await expect(page).toHaveURL(/view=cards/);
 		await page.goBack();
 		await expect(cards).toBeVisible();
-		await page.getByRole("button", { name: overview ? /ดูภาพรวมจากวันเกิด/ : /เลือกไพ่ด้วยตัวเอง/ }).click();
+		await page.getByRole("button", { name: overview ? /ดวง 12 เดือน/ : /เปิดไพ่สามใบ/ }).click();
 		if (overview) {
-			for (const [i, value] of ["1", "2", "2533"].entries()) if (i === 1) await page.getByLabel("เดือน", { exact: true }).selectOption(value.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(value);
-			await page.getByRole("button", { name: "ดูรายงานภาพรวม" }).click();
+			for (const [i, value] of ["1", "2", "2533"].entries()) if (i === 1) await page.locator("#birth-month").selectOption(value.padStart(2, "0")); else await page.locator("input[inputmode=numeric]").nth(i === 0 ? 0 : 1).fill(value);
+			await page.getByRole("button", { name: "ดูดวง 12 เดือนข้างหน้า" }).click();
 		} else {
 			await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
-			await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+			await page.getByRole("button", { name: "เปิดไพ่ทั้งสามใบ" }).click();
 		}
 		await expect(page).toHaveURL(/view=result/);
 		const title = await page.locator("main h1").first().textContent();
@@ -53,13 +53,13 @@ test("a response after Back stays on the shelf", async ({ page }) => {
 		await route.fulfill({ response });
 	});
 	await page.goto("/");
-	await page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ }).click();
+	await page.getByRole("button", { name: /เปิดไพ่สามใบ/ }).click();
 	await page.getByRole("button", { name: "เลือกให้ฉัน" }).click();
-	await page.getByRole("button", { name: "เปิดไพ่ทั้งสี่ใบ" }).click();
+	await page.getByRole("button", { name: "เปิดไพ่ทั้งสามใบ" }).click();
 	await held;
 	await page.goBack();
-	await expect(page.getByRole("button", { name: /เลือกไพ่ด้วยตัวเอง/ })).toBeVisible();
+	await expect(page.getByRole("button", { name: /เปิดไพ่สามใบ/ })).toBeVisible();
 	release();
-	await expect(page.getByRole("button", { name: /อ่านอีกครั้ง/ })).toBeVisible();
+	await expect(page.locator(".hm-again button").first()).toBeVisible();
 	await expect(page).toHaveURL(/\/$/);
 });

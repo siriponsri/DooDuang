@@ -100,6 +100,9 @@ describe("card predictions", () => {
 			["cups-02/0/1", "  "],
 			["cups-02/0/1", "ก".repeat(241)],
 			["cups-02/0/1", "ดูที่ https://example.test"],
+			["cups-02/0/1", "ดูที่ example.com"],
+			["cups-02/0/1", "[อ่านต่อ](//example.test)"],
+			["cups-02/0/1", "**อ่านต่อ**"],
 			["cups-02/0/0", "1"],
 			["constructor/0/1", "x"],
 		])

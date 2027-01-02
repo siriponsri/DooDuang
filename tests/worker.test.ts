@@ -5,7 +5,7 @@ import { it, expect, afterEach, vi } from "vitest";
 import worker from "../src/worker";
 import { defaults } from "../src/config";
 import { dayKey, ownerStatement } from "../src/policy";
-import { predictions } from "../src/predictions";
+import { originals } from "../src/readings";
 
 // Run the actual HTTP handlers against the application migrations. This adapter
 // counts D1 round trips and supports deterministic failures inside transactions.
@@ -106,6 +106,7 @@ function setup() {
 	return { db, sql, query, call, issue, metrics, count: () => calls };
 }
 afterEach(() => {
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
@@ -167,18 +168,35 @@ it("publishes the owner's edited predictions to new readings only", async () => 
 		change({ action: "save", body: { ...first.draft, readings } });
 	expect((await save({ "cups-01/0/4": "no date" })).status).toBe(400);
 	expect((await save({ "unknown/0/1": "x" })).status).toBe(400);
-	// Edit every line of every card, so whichever three are drawn must show theirs.
+	// Every line edited at full length: the largest draft must fit, and any card shows its edits.
 	const readings = Object.fromEntries(
-		Object.keys(predictions).flatMap((id) =>
-			[0, 1].map((side) => [id + "/" + side + "/1", "edited " + id + " " + side]),
-		),
+		[...originals].map(([key, text]) => [
+			key,
+			(key + (text.match(/{[dm]}/)?.[0] ?? "")).padEnd(240, "ก"),
+		]),
 	);
-	expect((await save({ ...readings, "year/3/1": "edited year" })).status).toBe(200);
-	expect(await (await change({ action: "test" })).json()).toEqual({ error: "rights" });
+	const only = (...prefixes: string[]) =>
+		Object.fromEntries(
+			Object.entries(readings).filter(([key]) =>
+				prefixes.some((x) => key.startsWith(x)),
+			),
+		);
+	expect((await save(readings)).status).toBe(200);
+	expect(await (await change({ action: "test" })).json()).toEqual({
+		error: "rights",
+	});
 	expect(
 		(await change({ action: "approve", password, statement: ownerStatement })).status,
 	).toBe(200);
-	expect(await (await change({ action: "test" })).json()).toMatchObject({ passed: true });
+	expect(await (await change({ action: "test" })).json()).toMatchObject({
+		passed: true,
+	});
+	// A tested draft is still private.
+	expect(
+		await (
+			await call("read", await issue(), { ...query, id: randomUUID() })
+		).json(),
+	).toMatchObject({ readings: {} });
 	expect((await change({ action: "publish", password })).status).toBe(200);
 
 	expect(await (await call("read", token, query)).json()).toEqual(before);
@@ -186,12 +204,7 @@ it("publishes the owner's edited predictions to new readings only", async () => 
 		await call("read", token, { ...query, id: randomUUID() })
 	).json()) as { cards: { id: string; reversed: boolean }[]; readings: object };
 	expect(receipt.readings).toEqual(
-		Object.fromEntries(
-			receipt.cards.map((x) => {
-				const key = x.id + "/" + Number(x.reversed) + "/1";
-				return [key, readings[key]];
-			}),
-		),
+		only(...receipt.cards.map((x) => x.id + "/" + Number(x.reversed) + "/")),
 	);
 	const year = await call("read", token, {
 		...query,
@@ -201,7 +214,34 @@ it("publishes the owner's edited predictions to new readings only", async () => 
 		deck: "",
 		facts: { life: 3, thai: 4 },
 	});
-	expect(await year.json()).toMatchObject({ readings: { "year/3/1": "edited year" }, cards: [] });
+	expect(await year.json()).toMatchObject({
+		readings: only("year/"),
+		cards: [],
+	});
+	sql.close();
+});
+it("counts only wrong passwords toward the sign-in limit", async () => {
+	vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ["Date"] });
+	const { sql, call } = setup();
+	const email = "owner@example.test",
+		good = "a".repeat(64);
+	sql
+		.prepare(
+			"INSERT INTO admin_users(email,salt,verifier,enabled) VALUES(?,?,?,1)",
+		)
+		.run(
+			email,
+			"salt",
+			"v1:" +
+				createHash("sha256")
+					.update("DD1:salt:" + good)
+					.digest("hex"),
+		);
+	const login = async (password: string) =>
+		(await call("login", "", { email, password })).status;
+	for (let i = 0; i < 12; i++) expect(await login(good)).toBe(200);
+	for (let i = 0; i < 10; i++) expect(await login("b".repeat(64))).toBe(401);
+	expect(await login(good)).toBe(401);
 	sql.close();
 });
 it("resumes a reserved draw after a failed write and counts that fallback exactly once", async () => {

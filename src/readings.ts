@@ -36,8 +36,13 @@ export function readingError(key: string, text: string) {
 	const token = original.match(/\{[dm]\}/)?.[0];
 	if (token && text.split(token).length !== 2)
 		return `ต้องมี ${tokens[token]} หนึ่งแห่ง เว็บจะใส่ให้เอง`;
-	if (/[{}<>]|:\/\//.test(token ? text.replace(token, "") : text))
-		return token ? `ใช้วงเล็บปีกกาได้เฉพาะ ${tokens[token]}` : "ช่องนี้ใส่วันที่ วงเล็บปีกกา หรือลิงก์ไม่ได้";
+	const rest = token ? text.replace(token, "") : text;
+	if (/[{}]/.test(rest))
+		return token
+			? `ใช้วงเล็บปีกกาได้เฉพาะ ${tokens[token]}`
+			: "ช่องนี้ใส่วันที่หรือวงเล็บปีกกาไม่ได้";
+	if (/[<>[\]*_`#|\\]|\/\/|[a-z0-9]\.[a-z]{2}/i.test(rest))
+		return "ใส่ได้เฉพาะข้อความธรรมดา ไม่มีลิงก์หรือเครื่องหมายจัดรูปแบบ";
 	const word = text.replace(harmless, "").match(banned)?.[0];
 	return word ? `มีคำว่า “${word}” ซึ่งเป็นเรื่องที่เว็บนี้ไม่ทำนาย` : "";
 }

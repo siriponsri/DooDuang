@@ -134,12 +134,14 @@ async function published(db: D1Database) {
 	if (!row) throw Error("state");
 	return { active: row.active, cfg: decodeRevision(row.active, row.body) };
 }
-async function limited(c: C, kind: string, max: number) {
-	const k = await mac(
+function limitKey(c: C, kind: string) {
+	return mac(
 		c,
 		kind + dayKey() + ":" + (c.req.header("cf-connecting-ip") ?? "local"),
 	);
-	return !(await spend(c.env.DB, k, max, 172800000));
+}
+async function limited(c: C, kind: string, max: number) {
+	return !(await spend(c.env.DB, await limitKey(c, kind), max, 172800000));
 }
 app.onError((_e, c) => err(c, "unavailable", 503));
 app.use("*", async (c, next) => {
@@ -392,8 +394,8 @@ const login = z.strictObject({
 	password: z.string().regex(/^[a-f0-9]{64}$/),
 });
 async function verify(c: C, body: unknown) {
-	if (await limited(c, "login:" + Math.floor(Date.now() / 600000), 10))
-		return false;
+	const attempt = "login:" + Math.floor(Date.now() / 600000);
+	if (await limited(c, attempt, 10)) return false;
 	const info = login.safeParse(body);
 	if (!info.success) return false;
 	const { email, password } = info.data;
@@ -406,9 +408,13 @@ async function verify(c: C, body: unknown) {
 		"SHA-256",
 		enc.encode("DD1:" + (user?.salt ?? random()) + ":" + password),
 	);
-	return user && equal("v1:" + hex(new Uint8Array(bytes)), user.verifier)
-		? email
-		: false;
+	if (!user || !equal("v1:" + hex(new Uint8Array(bytes)), user.verifier))
+		return false;
+	// Only wrong passwords count, so the owner can publish as often as they need.
+	await c.env.DB.prepare("UPDATE limits SET n=n-1 WHERE k=?")
+		.bind(await limitKey(c, attempt))
+		.run();
+	return email;
 }
 app.post("/api/login", async (c) => {
 	const email = await verify(c, await c.req.json());

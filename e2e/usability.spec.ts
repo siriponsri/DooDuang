@@ -2,7 +2,7 @@ import { test, expect, type Cookie } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { inspectText } from "./contrast";
 test.skip(!!process.env.DD_QA_URL, "local synthetic QA profile only");
-// One admin session serves every width. Password checks are limited to 10 in 10 minutes.
+// One admin session serves every width. Signing in again would end it.
 let session: Cookie[] = [];
 for (const width of [320, 390, 1366, 1920])
 	test("guest and no-code labels " + width, async ({ page, context }) => {

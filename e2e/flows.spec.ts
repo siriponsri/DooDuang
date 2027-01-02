@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { contentEdition } from "../src/catalog";
+import { ownerStatement } from "../src/policy";
+import { originals } from "../src/readings";
+
 const base =
 	process.env.DD_QA_URL ?? process.env.DD_LOCAL_URL ?? "http://127.0.0.1:18763";
 const target = base.startsWith("https://") ? "stage" : "local";
@@ -292,7 +295,47 @@ test("the owner edits a prediction and guests read it until it is put back", asy
 	await expect(line).toHaveValue(edited);
 	await button(page, "กลับไปใช้ข้อความเดิม").click();
 	await page.getByLabel("ยืนยันรหัสผ่าน").fill(account.password);
+	const publishing = page.waitForRequest(
+		(r) => r.url().endsWith("/api/admin/change") && r.postDataJSON().action === "publish",
+	);
 	await publish.click();
+	// The page sends a derived password, so the requests below reuse it.
+	const { password } = (await publishing).postDataJSON();
 	await expect(page.getByRole("status")).toContainText("เผยแพร่แล้ว");
 	expect(await year()).toBe(shipped);
+
+	// Every line rewritten at full length is the heaviest release the host must accept.
+	async function release(readings: Record<string, string>) {
+		for (const action of ["save", "approve", "test", "publish"]) {
+			// The shipped texts need no approval.
+			if (action === "approve" && !Object.keys(readings).length) continue;
+			const now = await (await page.request.get("/api/admin/state")).json();
+			const sent = await page.request.post("/api/admin/change", {
+				headers: { origin: base, "X-CSRF": now.csrf },
+				data: {
+					action,
+					generation: now.generation,
+					...(action === "save" && { body: { ...now.draft, readings } }),
+					...(action === "approve" && { statement: ownerStatement }),
+					...(/approve|publish/.test(action) && { password }),
+				},
+			});
+			expect(sent.status(), action + " " + (await sent.text())).toBe(200);
+		}
+	}
+	const before = (await (await page.request.get("/api/admin/state")).json())
+		.active.readings;
+	try {
+		await release(
+			Object.fromEntries(
+				[...originals].map(([key, text]) => [
+					key,
+					(text.match(/{[dm]}/)?.[0] ?? "").padEnd(240, "ก"),
+				]),
+			),
+		);
+		expect(await year()).toMatch(/ก{200}$/);
+	} finally {
+		await release(before);
+	}
 });

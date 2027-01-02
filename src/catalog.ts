@@ -176,6 +176,26 @@ export const sources = {
 		"original",
 		"creative",
 	],
+	waite: [
+		"RWS-PKT",
+		"The Pictorial Key to the Tarot",
+		"A. E. Waite",
+		"1911",
+		"https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3",
+		"Part III, ความหมายไพ่ 78 ใบทั้งหัวตั้งและกลับหัว",
+		"public domain",
+		"rws",
+	],
+	prediction: [
+		"DD-PREDICT",
+		"เหตุการณ์ วันที่ และการวางดวง 12 เดือน",
+		"DooDuang",
+		"1",
+		"/method.html",
+		"วิธีของเว็บ ไม่ได้มาจากตำรา",
+		"original",
+		"site",
+	],
 } as const;
 export type Source = keyof typeof sources;
 export type System = keyof typeof systems;
@@ -210,6 +230,12 @@ export const rules: Record<Source, string[]> = {
 	tarot: ["rws.roster-78"],
 	lenormand: ["petit.roster-36"],
 	original: ["editorial.v1", "reflection.situation.v1"],
+	waite: ["waite.divinatory-meanings"],
+	prediction: [
+		"predict.card-date-window",
+		"predict.first-last-tone",
+		"predict.graph-on-months",
+	],
 };
 export const editorial: Record<string, string[]> = {
 	synthesis: ["reflection.pair.v1"],

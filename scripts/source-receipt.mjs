@@ -58,6 +58,10 @@ const original = [
 		.filter((f) => f.endsWith(".ts"))
 		.sort()
 		.map((f) => "src/interpretations/" + f),
+	"src/predictions.ts",
+	...readdirSync("src/predictions")
+		.sort()
+		.map((f) => "src/predictions/" + f),
 	"src/Almanac.tsx",
 	"src/almanacKnowledge.ts",
 	"src/historical.ts",

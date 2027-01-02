@@ -34,7 +34,7 @@ for (const width of [390, 1366]) for (const overview of [false, true]) {
 		await page.getByRole("button", { name: "ใช้พื้นมืด" }).click();
 		await page.reload();
 		await expect(page.getByRole("button", { name: "ใช้พื้นสว่าง" })).toBeVisible();
-		await page.getByText("สิทธิ์และข้อมูลส่วนตัว", { exact: true }).click();
+		await page.locator("#help summary").click();
 		await page.getByRole("button", { name: "ลบข้อมูลเกิดในเครื่อง" }).click();
 		await page.reload();
 		expect(await page.evaluate(() => sessionStorage.getItem("dooduang.readings"))).toBeNull();

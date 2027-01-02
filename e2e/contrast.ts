@@ -25,7 +25,7 @@ export async function inspectText(page: Page, name: string) {
 				!el.getClientRects().length ||
 				el.closest("svg") ||
 				el.tagName === "OPTION" ||
-				(el instanceof HTMLInputElement && el.type === "checkbox")
+				(el instanceof HTMLInputElement && /checkbox|radio/.test(el.type))
 			)
 				continue;
 			if (

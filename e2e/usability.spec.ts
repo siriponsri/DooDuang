@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { inspectText } from "./contrast";
-test.skip(!!process.env.DD_QA_URL || !existsSync(".local/qa.json"), "local synthetic QA profile required");
+test.skip(!!process.env.DD_QA_URL, "local synthetic QA profile only");
 for (const width of [320, 390, 1366, 1920])
 	test("guest and no-code labels " + width, async ({ page }) => {
 		await page.setViewportSize({ width, height: 860 });

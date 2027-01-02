@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { contentEdition } from "../src/catalog";
 const base =
 	process.env.DD_QA_URL ?? process.env.DD_LOCAL_URL ?? "http://127.0.0.1:18763";
@@ -23,7 +23,7 @@ test("public year reading preserves rights and privacy", async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
-	await expect(page.locator(".orbit")).toHaveCSS("animation-name", "none");
+	await expect(page.locator(".hm-year polyline")).toHaveCSS("animation-name", "none");
 	await page.getByRole("button", { name: /ดวง 12 เดือน/ }).click();
 	await page.locator("input[inputmode=numeric]").first().fill("15");
 	await page.locator("#birth-month").selectOption("09");
@@ -38,14 +38,13 @@ test("public year reading preserves rights and privacy", async ({ page }) => {
 	await expect(page.locator(".yr-source")).toHaveAttribute("open", "");
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 	await page.getByRole("button", { name: "กลับหน้าแรก" }).first().click();
-	await expect(page.getByRole("button", { name: /ดวง 12 เดือน/ })).toBeDisabled();
+	await expect(page.locator(".hm-year")).toBeDisabled();
 	await expect(page.getByRole("button", { name: /เปิดไพ่สามใบ/ })).toBeEnabled();
 });
-test("admin login, reorder, draft, test, publish, guest effect, rollback and logout", async ({
+test("admin login, reorder, draft, test, publish, guest read, rollback and logout", async ({
 	page,
 	browser,
 }) => {
-	test.skip(target === "local" && !existsSync(".local/qa.json"), "local synthetic QA profile missing");
 	const account = JSON.parse(
 		target === "local"
 			? readFileSync(".local/qa.json", "utf8")

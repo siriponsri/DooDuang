@@ -168,7 +168,7 @@ for (const path of ["quick", "interrupted", "panel", "deleted", "retry"]) {
 				await page.getByRole("button", { name: "รับคำทำนายเดิมอีกครั้ง" }).click();
 			await held;
 			if (path === "deleted") {
-				await page.getByText("สิทธิ์และข้อมูลส่วนตัว", { exact: true }).click();
+				await page.locator("#help summary").click();
 				await page.getByRole("button", { name: /ลบข้อมูลเกิด/ }).click();
 			} else {
 				tomorrow = true;

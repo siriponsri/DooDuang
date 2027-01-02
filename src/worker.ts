@@ -157,11 +157,12 @@ app.use("*", async (c, next) => {
 		return err(c, "origin", 403);
 	await next();
 });
+const maxBody = (maxSize: number) =>
+	bodyLimit({ maxSize, onError: (c) => err(c, "size") });
+const smallBody = maxBody(58000);
+// A draft is larger, so its own limit applies once the owner is known.
 app.use("*", (c, next) =>
-	bodyLimit({
-		maxSize: c.req.path === "/api/admin/change" ? draftLimit : 58000,
-		onError: (c) => err(c, "size"),
-	})(c, next),
+	c.req.path === "/api/admin/change" ? next() : smallBody(c, next),
 );
 app.get("/api/health", async (c) =>
 	c.json({
@@ -394,8 +395,8 @@ const login = z.strictObject({
 	password: z.string().regex(/^[a-f0-9]{64}$/),
 });
 async function verify(c: C, body: unknown) {
-	const attempt = "login:" + Math.floor(Date.now() / 600000);
-	if (await limited(c, attempt, 10)) return false;
+	const attempt = await limitKey(c, "login:" + Math.floor(Date.now() / 600000));
+	if (!(await spend(c.env.DB, attempt, 10, 172800000))) return false;
 	const info = login.safeParse(body);
 	if (!info.success) return false;
 	const { email, password } = info.data;
@@ -411,8 +412,8 @@ async function verify(c: C, body: unknown) {
 	if (!user || !equal("v1:" + hex(new Uint8Array(bytes)), user.verifier))
 		return false;
 	// Only wrong passwords count, so the owner can publish as often as they need.
-	await c.env.DB.prepare("UPDATE limits SET n=n-1 WHERE k=?")
-		.bind(await limitKey(c, attempt))
+	await c.env.DB.prepare("UPDATE limits SET n=n-1 WHERE k=? AND n>0")
+		.bind(attempt)
 		.run();
 	return email;
 }
@@ -448,6 +449,7 @@ app.use("/api/admin/*", async (c, next) => {
 	c.set("csrf", a.csrf);
 	await next();
 });
+app.use("/api/admin/change", maxBody(draftLimit));
 app.post("/api/admin/logout", async (c) => {
 	await c.env.DB.prepare("DELETE FROM admin_sessions WHERE id=?")
 		.bind(c.get("admin"))

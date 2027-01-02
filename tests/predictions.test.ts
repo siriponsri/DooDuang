@@ -102,11 +102,16 @@ describe("card predictions", () => {
 			["cups-02/0/1", "ดูที่ https://example.test"],
 			["cups-02/0/1", "ดูที่ example.com"],
 			["cups-02/0/1", "[อ่านต่อ](//example.test)"],
+			["cups-02/0/1", "ดูที่ ตัวอย่าง.ไทย"],
 			["cups-02/0/1", "**อ่านต่อ**"],
+			["cups-02/0/1", "1. งาน\n2. เงิน"],
+			["cups-02/0/1", "คนใกล้ตัวจะตายจาก"],
 			["cups-02/0/0", "1"],
 			["constructor/0/1", "x"],
 		])
 			expect(readingError(key, text), key + text).not.toBe("");
+		for (const text of ["สายตายังมองเห็นทางข้างหน้า", "นัดกันที่ศาลาริมน้ำช่วงต.ค.นี้"])
+			expect(readingError("cups-02/0/1", text)).toBe("");
 		expect(cardFields).toHaveLength(8);
 		expect(yearFields).toHaveLength(6);
 		for (const text of originals.values()) expect(fromForm(toForm(text))).toBe(text);

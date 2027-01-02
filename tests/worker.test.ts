@@ -181,6 +181,32 @@ it("publishes the owner's edited predictions to new readings only", async () => 
 				prefixes.some((x) => key.startsWith(x)),
 			),
 		);
+	// The large limit is the owner's only, and every other field at its longest still fits.
+	const huge = { text: "ก".repeat(700000) };
+	expect((await call("admin/change", "", huge)).status).toBe(401);
+	expect(await (await change(huge)).json()).toEqual({ error: "size" });
+	const long = "ก".repeat(400),
+		ids = Array.from({ length: 60 }, (_, i) => "a".repeat(30) + i);
+	const largest = {
+		...defaults,
+		readings,
+		custom: ids.map((id) => ({ id, name: long, meaning: long })),
+		rules: ids.map((id) => ({
+			id,
+			system: "glossary",
+			topic: "choice",
+			title: long,
+			text: long,
+			source: "DD-ORIGINAL",
+			section: long,
+			rights: "original",
+			verified: false,
+		})),
+		blocked: Array(20).fill(long),
+		notice: long,
+		credit: long,
+	};
+	expect((await change({ action: "save", body: largest })).status).toBe(200);
 	expect((await save(readings)).status).toBe(200);
 	expect(await (await change({ action: "test" })).json()).toEqual({
 		error: "rights",
@@ -240,6 +266,16 @@ it("counts only wrong passwords toward the sign-in limit", async () => {
 	const login = async (password: string) =>
 		(await call("login", "", { email, password })).status;
 	for (let i = 0; i < 12; i++) expect(await login(good)).toBe(200);
+	// Midnight in Bangkok passes during a correct check: its own count is the one given back.
+	const midnight = Date.parse("2027-01-15T17:00:00Z");
+	vi.setSystemTime(midnight - 1);
+	const digest = crypto.subtle.digest;
+	vi.spyOn(crypto.subtle, "digest").mockImplementation((...args) => {
+		vi.setSystemTime(midnight);
+		return digest(...args);
+	});
+	expect(await login(good)).toBe(200);
+	expect(sql.prepare("SELECT max(n) AS n FROM limits").get()!.n).toBe(0);
 	for (let i = 0; i < 10; i++) expect(await login("b".repeat(64))).toBe(401);
 	expect(await login(good)).toBe(401);
 	sql.close();
